@@ -108,9 +108,13 @@ def gate_lists(ctx: Ctx, st: State, stable_ids: list[str], repeats: int) -> Gate
     feat_pass = [n for n in feat_ids if all(r.get(n) == "passed" for r in patched_runs)]
     feat_fail_patched = [n for n in feat_ids if n not in feat_pass]
     passes_at_base = sorted(n for n in feat_pass if any(r.get(n) == "passed" for r in base_runs))
+    # A feature test that passes with and without the patch checks that old behaviour is unchanged.
+    # It is kept as a pass-to-pass guard when it passed in every run; a mixed result is flaky.
+    guards = [n for n in passes_at_base if all(r.get(n) == "passed" for r in base_runs)]
+    flaky = [n for n in passes_at_base if n not in guards]
     f2p = [n for n in feat_pass if n not in passes_at_base]
     reg = [n for n in stable_ids if not all(r.get(n) == "passed" for r in patched_runs)]
-    data = {"feature_tests": len(feat_ids), "f2p": len(f2p), "passed_at_base_dropped": passes_at_base,
+    data = {"feature_tests": len(feat_ids), "f2p": len(f2p), "unchanged_behaviour_guards": guards, "flaky_at_base": flaky,
             "failed_with_patch": feat_fail_patched, "regressions": reg[:50],
             "regression_count": len(reg), "base_runs": repeats, "patched_runs": repeats}
     if reg:
@@ -122,14 +126,17 @@ def gate_lists(ctx: Ctx, st: State, stable_ids: list[str], repeats: int) -> Gate
         return Gate("fail_to_pass", False,
                     f"{len(feat_fail_patched)} feature tests fail with the reference patch: "
                     f"{feat_fail_patched[:8]}\n" + short_fail_text(last_tail), data)
-    if passes_at_base:
+    if flaky:
         return Gate("fail_to_pass", False,
-                    f"{len(passes_at_base)} feature tests already pass without the patch: "
-                    f"{passes_at_base[:8]}", {**data, "f2p_ids": f2p})
+                    f"{len(flaky)} feature tests pass in some runs without the patch (flaky): {flaky[:8]}",
+                    {**data, "f2p_ids": f2p})
     if len(f2p) < 8:
-        return Gate("fail_to_pass", False, f"only {len(f2p)} feature tests; need at least 8", data)
-    st.f2p, st.p2p = f2p, sorted(stable_ids)
-    return Gate("fail_to_pass", True, f"{len(f2p)} fail-to-pass, {len(stable_ids)} pass-to-pass",
+        return Gate("fail_to_pass", False,
+                    f"only {len(f2p)} feature tests fail without the patch and pass with it; need at least 8. "
+                    f"{len(guards)} tests passed without the patch too and only guard old behaviour.", data)
+    st.f2p, st.p2p = f2p, sorted(set(stable_ids) | set(guards))
+    return Gate("fail_to_pass", True,
+                f"{len(f2p)} fail-to-pass, {len(st.p2p)} pass-to-pass ({len(guards)} of them new guards)",
                 {**data, "f2p_ids": f2p})
 
 

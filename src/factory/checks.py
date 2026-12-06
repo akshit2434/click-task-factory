@@ -106,8 +106,12 @@ def leak_check(patch: str, spec_text: str, public_names: list[str], api_text: st
     for m in re.finditer(r"(?:src/click/)?\b[a-z_]+\.py\b", spec_text):
         leaks.append(f"file path in the spec: {m.group(0)}")
     flat_spec = re.sub(r"\s+", " ", spec_text)
+    in_src = False
     for line in patch.splitlines():
-        if line.startswith("+") and not line.startswith("+++"):
+        if line.startswith("diff --git"):
+            in_src = bool(re.match(r"diff --git a/src/\S+\.py ", line))
+            continue
+        if in_src and line.startswith("+") and not line.startswith("+++"):
             s = re.sub(r"\s+", " ", line[1:].strip())
             if len(s) >= 40 and not s.startswith(("#", '"', "'", ".. ", "-", "*")) and s in flat_spec:
                 leaks.append(f"line of patch code appears in the spec: {s[:60]}")

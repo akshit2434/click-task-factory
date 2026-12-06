@@ -170,11 +170,10 @@ def route(ctx, st, failed, out, log_repair, regen_tests, regen_patch, regen_spec
                    + ". State the end state in public terms instead.")
     elif name == "fail_to_pass":
         d = failed.data
-        if d.get("passed_at_base_dropped") and not d.get("failed_with_patch") and not d.get("regression_count"):
+        if d.get("flaky_at_base") and not d.get("failed_with_patch") and not d.get("regression_count"):
             log_repair(failed, "test", "rewrite tests")
-            regen_tests("These tests already pass on click 8.5.1 without the feature, so they do not test "
-                        "it: " + ", ".join(d["passed_at_base_dropped"][:10])
-                        + ". Rewrite them so that they check new behaviour, or remove them.")
+            regen_tests("These tests give different results on repeated runs without the feature: "
+                        + ", ".join(d["flaky_at_base"][:10]) + ". Make them deterministic.")
         elif d.get("f2p", 99) < 8 and not d.get("failed_with_patch") and not d.get("regression_count"):
             log_repair(failed, "test", "rewrite tests")
             regen_tests(detail + ". Write more focused tests for the requirements.")

@@ -64,3 +64,13 @@ def test_leak_check_finds_private_names_paths_and_code():
 def test_leak_check_allows_declared_public_names():
     patch = PATCH.replace("_hidden_helper", "PublicThing")
     assert not [x for x in leak_check(patch, "Add PublicThing.", ["PublicThing"], API) if "PublicThing" in x]
+
+
+def test_leak_check_ignores_docs_examples():
+    patch = (
+        "diff --git a/docs/utils.md b/docs/utils.md\n--- a/docs/utils.md\n+++ b/docs/utils.md\n"
+        "@@ -1,1 +1,3 @@\n+def hello_world_example_function(name):\n"
+        '+    return click.echo("this long example line is quoted from the docs page")\n'
+    )
+    spec = 'def hello_world_example_function(name):\n    return click.echo("this long example line is quoted from the docs page")'
+    assert leak_check(patch, spec, [], API) == []
