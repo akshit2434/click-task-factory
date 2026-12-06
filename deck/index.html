@@ -1,233 +1,285 @@
 <!doctype html><html><head><meta charset="utf-8"><title>click task factory: Langचेन</title>
+<!-- Values in double braces are filled by deck/build.py from cards/ and evidence/. Brand: deck/brand.md -->
 <style>
 @font-face{font-family:SG;src:url(fonts/SpaceGrotesk.ttf);font-weight:300 700}
 @font-face{font-family:IN;src:url(fonts/Inter.ttf);font-weight:100 900}
 @font-face{font-family:JB;src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
 @page{size:1280px 720px;margin:0}
-:root{--ink:#0E1116;--paper:#F4F1EA;--sig:#1FBF75;--fl:#FF5A36;--g:#6E7176;--gi:#8F8F8C}
+:root{--ink:#0E1116;--paper:#F4F1EA;--sig:#1FBF75;--fl:#FF5A36;--g:#6E7176;--gi:#8F8F8C;--rule:rgba(14,17,22,.14);--ruled:rgba(244,241,234,.16)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:IN,"Noto Sans Devanagari",sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.s{width:1280px;height:720px;padding:72px;position:relative;overflow:hidden;page-break-after:always;background:var(--paper)}
+/* grid: 72px margins, 8px unit; header block fixed at top, content starts at 216px */
+.s{width:1280px;height:720px;padding:64px 72px;position:relative;overflow:hidden;page-break-after:always;background:var(--paper)}
 .s.d{background:var(--ink);color:var(--paper)}
-.ft{position:absolute;left:72px;right:72px;bottom:32px;display:flex;justify-content:space-between;font:500 13px IN;color:var(--g)}
-.d .ft{color:var(--gi)}
-.ft .wm{font:700 13px JB}
-.ey{font:500 15px JB;color:var(--g);letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px}
+.ey{font:500 13px JB;color:var(--g);letter-spacing:.08em;text-transform:uppercase;display:flex;gap:12px;align-items:center}
+.ey:before{content:"";width:24px;height:2px;background:var(--sig)}
 .d .ey{color:var(--gi)}
-h2{font:700 48px/1.08 SG;letter-spacing:-.02em;max-width:1000px}
-.sub{font:400 20px/1.45 IN;color:var(--g);margin-top:16px;max-width:760px}
-.d .sub{color:var(--gi)}
-.mono{font-family:JB}
-.chip{display:inline-block;font:700 15px JB;padding:3px 10px;border-radius:99px;border:2px solid}
+h2{font:700 48px/1.08 SG;letter-spacing:-.025em;max-width:1040px;margin-top:20px}
+.body{position:absolute;left:72px;right:72px;top:216px;bottom:80px}
+.ft{position:absolute;left:72px;right:72px;bottom:32px;display:flex;justify-content:space-between;font:400 12px JB;color:var(--g)}
+.d .ft{color:var(--gi)}
+.ft .pg{color:var(--ink);font-weight:700}.d .ft .pg{color:var(--paper)}
+.lead{font:400 22px/1.45 IN;color:var(--g)}
+.d .lead{color:var(--gi)}
+.cap{font:500 15px/1.4 IN;color:var(--g)}
+.d .cap{color:var(--gi)}
+.mono{font-family:JB}.n{font-family:JB;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sig{color:var(--sig)}.fl{color:var(--fl)}
+.chip{display:inline-block;font:700 14px/1 JB;padding:5px 10px;border-radius:99px;border:2px solid;white-space:nowrap}
 .chip.pass{background:var(--sig);border-color:var(--sig);color:var(--ink)}
 .chip.fail{color:var(--fl);border-color:var(--fl)}
-.x{font:400 13px JB;color:var(--g);margin-left:6px}
-.big{font:700 120px/1 SG;letter-spacing:-.04em}
-.cap{font:500 15px IN;color:var(--g);margin-top:12px}
-.d .cap{color:var(--gi)}
-.sig{color:var(--sig)}.fl{color:var(--fl)}
-/* track */
-.track{position:relative;height:80px}
-.track .line{position:absolute;left:0;right:0;top:38px;height:2px;background:currentColor;opacity:.35}
-.track .tk{position:absolute;top:30px;width:2px;height:18px;background:var(--sig)}
-.track .tl{position:absolute;top:60px;transform:translateX(-50%);text-align:center;font:500 16px/1.35 IN;white-space:nowrap}
-.track .end{position:absolute;top:24px}
-/* title */
-.wm1{font:700 76px JB;letter-spacing:-.02em;display:flex;align-items:center;gap:28px}
-.wm1 span.c{opacity:.55}
-.meta{display:grid;grid-template-columns:200px 1fr;row-gap:10px;font:400 20px IN}
-.meta div:nth-child(odd){color:var(--gi)}
-/* tree */
-.code{background:var(--ink);color:var(--paper);border-radius:8px;padding:24px 28px;font:400 16px/1.6 JB;white-space:pre}
-.code .m{color:var(--gi)}.code .u{border-bottom:2px solid var(--sig)}.code .uf{border-bottom:2px solid var(--fl)}
+.chip.xl{font-size:32px;padding:8px 18px}
+.chip.sm{font-size:11px;padding:3px 7px}
+.pend{display:inline-block;font:500 12px/1 JB;color:var(--g);border:1.5px dashed var(--g);border-radius:99px;padding:5px 10px}
+.big{font:700 128px/.9 SG;letter-spacing:-.05em}
+.big i{font-style:normal;font-size:56px;letter-spacing:-.02em;opacity:.55}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+/* reward track */
+.trk{position:relative;height:120px}
+.trk .ln{position:absolute;left:28px;right:28px;top:20px;height:2px;background:currentColor;opacity:.3}
+.trk .lnp{position:absolute;left:28px;top:20px;height:2px;background:var(--sig)}
+.trk .e0{position:absolute;left:0;top:7px}.trk .e1{position:absolute;right:0;top:7px}
+.trk .t{position:absolute;top:12px;width:2px;height:18px;background:var(--sig);transform:translateX(-1px)}
+.trk .tl{position:absolute;top:44px;transform:translateX(-50%);text-align:center;font:500 15px/1.35 IN;white-space:nowrap}
+.trk .tn{position:absolute;top:-22px;transform:translateX(-50%);font:700 12px JB;color:var(--g)}
+.d .trk .tn{color:var(--gi)}
+/* code */
+.code{background:var(--ink);color:var(--paper);border-radius:8px;padding:24px 28px;font:400 16px/1.65 JB;white-space:pre}
+.d .code{background:#1A1F27}
+.code .m{color:var(--gi)}.code .u{border-bottom:2px solid var(--sig)}
 /* diagram */
-.bx{border:2px solid currentColor;border-radius:6px;padding:12px 14px;font:500 17px IN;text-align:center}
-.bx .f{display:block;font:400 13px JB;color:var(--g);margin-top:4px}
+.bx{border:2px solid currentColor;border-radius:6px;padding:12px 14px;font:600 16px IN;text-align:center;white-space:nowrap}
+.bx .f{display:block;font:400 12px/1.5 JB;color:var(--g);margin-top:4px}
 .d .bx .f{color:var(--gi)}
-.ar{width:28px;height:2px;background:currentColor;position:relative;flex:none}
-.ar:after{content:"";position:absolute;right:0;top:-5px;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.bx.k{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.bx.sg{border-color:var(--sig)}.bx.fx{border-color:var(--fl)}
+.ar{width:24px;height:2px;background:currentColor;position:relative;flex:none;opacity:.6}
+.ar:after{content:"";position:absolute;right:0;top:-4px;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
 .row{display:flex;align-items:center;gap:8px}
-.pkg{width:120px;height:120px;border:2px solid currentColor;clip-path:polygon(0 0,86% 0,100% 14%,100% 100%,0 100%);display:flex;align-items:flex-end;padding:10px;font:700 13px JB;position:relative}
+/* package glyph */
+.pkg{width:96px;height:96px;border:2px solid currentColor;clip-path:polygon(0 0,82% 0,100% 18%,100% 100%,0 100%);position:relative;display:flex;align-items:flex-end;justify-content:flex-start;padding:10px}
+.pkg:after{content:"";position:absolute;right:-2px;top:-2px;width:20px;height:20px;border-left:2px solid currentColor;border-bottom:2px solid currentColor}
+.pk{display:flex;flex-direction:column;gap:6px}
+.pkc{font:700 20px SG;margin-top:12px;letter-spacing:-.01em}
+.pki{font:400 12px JB;color:var(--g)}
+.pkf{font:400 12px/1.5 JB;color:var(--sig);margin-top:6px}
+/* table */
 table{border-collapse:collapse;width:100%}
-th{font:500 13px IN;color:var(--g);text-align:left;padding:0 10px 12px;border-bottom:2px solid var(--ink)}
-td{font:400 16px IN;padding:13px 10px;border-bottom:1px solid rgba(14,17,22,.15);vertical-align:middle}
-td.mono{font:700 15px JB}
-.num{font-family:JB;font-variant-numeric:tabular-nums;white-space:nowrap}
-.muted{color:var(--g)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.fun{display:flex;align-items:flex-end;gap:24px;height:380px}
-.fcol{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end}
-.fv{font:700 40px SG;margin-bottom:8px}
-.fb{background:var(--ink);opacity:.85}.fb.last{background:var(--sig);opacity:1}
-.fl2,.fl{}
-.fcol .fl{font:500 15px IN;color:var(--g);margin-top:12px;height:20px}
+th{font:500 12px JB;color:var(--g);text-align:left;padding:0 12px 12px;border-bottom:2px solid var(--ink);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td{font:400 16px IN;padding:12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.n{font-size:16px}td.n i{font-style:normal;color:var(--g)}
+.tid{font:700 14px JB}.tt{font:400 13px IN;color:var(--g);margin-top:2px}
+.ag{display:block;font:400 12px JB;white-space:nowrap}
+/* funnel */
+.fun{display:grid;grid-template-columns:repeat(7,1fr);gap:24px;height:400px}
+.fc{position:relative;height:400px}
+.fc .in{position:absolute;left:0;right:0;bottom:0}
+.fv{font:700 40px SG;letter-spacing:-.02em;margin-bottom:10px}.fv.acc{color:var(--sig)}
+.fbar{background:var(--ink)}.fbar.acc{background:var(--sig)}
+.flb{font:500 14px JB;color:var(--g);margin-top:12px;text-transform:uppercase;letter-spacing:.04em}
+/* screenshot with notes */
+.shot{position:absolute;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%}
+.note{position:absolute;font:600 14px IN;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.note .dot{width:12px;height:12px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(31,191,117,.25)}
+.note .ln2{height:2px;background:var(--sig)}
+.hl{position:absolute;border:2px solid var(--sig);border-radius:4px}
+/* model bars */
+.mb{display:grid;grid-template-columns:200px 1fr 96px;gap:16px;align-items:center;margin:14px 0}
+.mbl{font-size:14px}.mbt{height:12px;background:var(--ruled);border-radius:2px}.mbf{height:12px;background:var(--sig);border-radius:2px}.mbv{text-align:right;font-size:15px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:32px}
 </style></head><body>
 
-<!-- 1 title -->
+<!-- 1 cover -->
 <section class="s d">
-<div class="ey">Innodata AI Hackathon 2026 &middot; Track 1</div>
-<div class="wm1" style="margin-top:96px"><div><span class="c">click/</span>task-factory</div><span class="chip pass" style="font-size:40px;padding:6px 22px">1.0</span></div>
-<div class="sub" style="font-size:24px;margin-top:20px">Real feature tasks for coding agents, proven from 0.0 to 1.0.</div>
-<div class="meta" style="position:absolute;left:72px;bottom:96px">
-<div>Team</div><div>Langचेन</div><div>Problem statement</div><div>Coding Task Factory</div><div>Team leader</div><div>Nitya Arora</div><div>Member</div><div>Akshit Kumar Singh</div></div>
-<div class="ft"><span></span><span class="wm">pallets/click 8.5.1 &middot; cf19179e</span></div></section>
+<div class="ey">Innodata AI Hackathon 2026 &middot; Track 1 &middot; Coding Task Factory</div>
+<div style="position:absolute;left:72px;top:184px;font:700 84px/1 JB;letter-spacing:-.03em"><span style="opacity:.5">click/</span>task-factory</div>
+<div class="lead" style="position:absolute;left:72px;top:296px;font-size:26px;color:var(--paper)">Real feature tasks for coding agents,<br>each proven from <span class="fl mono">0.0</span> to <span class="sig mono">1.0</span>.</div>
+<div class="trk" style="position:absolute;left:72px;right:72px;top:448px;color:var(--paper)">
+ <div class="ln"></div><div class="lnp" style="width:calc(100% - 56px)"></div>
+ <span class="chip fail e0">0.0</span><span class="chip pass e1">1.0</span>
+ <div class="t" style="left:14%"></div><div class="t" style="left:26%"></div><div class="t" style="left:38%"></div><div class="t" style="left:50%"></div><div class="t" style="left:62%"></div><div class="t" style="left:74%"></div><div class="t" style="left:86%"></div>
+</div>
+<div style="position:absolute;left:72px;right:72px;bottom:72px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px">
+ <div><div class="cap">Team</div><div style="font:600 20px IN;margin-top:6px">Langचेन</div></div>
+ <div><div class="cap">Problem statement</div><div style="font:600 20px IN;margin-top:6px">Coding Task Factory</div></div>
+ <div><div class="cap">Team leader</div><div style="font:600 20px IN;margin-top:6px">Nitya Arora</div></div>
+ <div><div class="cap">Member</div><div style="font:600 20px IN;margin-top:6px">Akshit Kumar Singh</div></div></div>
+</section>
 
 <!-- 2 idea -->
 <section class="s">
 <div class="ey">The idea</div>
 <h2>One real repo in, graded coding tasks out</h2>
-<div style="display:grid;grid-template-columns:560px 1fr;gap:48px;margin-top:48px">
-<div class="code"><span class="m">tasks/</span>envvar-in-errors/
-├── <span class="u">instruction.md</span>       <span class="m">issue-style request</span>
-├── task.toml            <span class="m">base_commit</span>
-├── environment/Dockerfile
-├── solution/solution.patch
-└── tests/
+<div class="body" style="display:grid;grid-template-columns:600px 1fr;gap:64px">
+<div class="code" style="align-self:start"><span class="m">tasks/</span>envvar-in-errors/
+├── <span class="u">instruction.md</span>          <span class="m">the request</span>
+├── task.toml               <span class="m">base commit</span>
+├── environment/Dockerfile  <span class="m">click 8.5.1</span>
+├── solution/solution.patch <span class="m">reference</span>
+└── tests/                  <span class="m">hidden</span>
     ├── test_envvar_in_errors.py
     ├── fail_to_pass.json
-    ├── pass_to_pass.json
-    └── test.sh</div>
-<div style="padding-top:8px">
-<div class="sub" style="margin-top:0;color:var(--ink)">The factory reads <b>pallets/click</b> at a fixed release and writes Harbor 0.25 task packages.</div>
-<div class="row" style="margin-top:56px;gap:20px;align-items:center"><span class="chip fail" style="font-size:28px;padding:6px 18px">0.0</span><span class="sub" style="margin:0">untouched repo</span></div>
-<div class="row" style="margin-top:20px;gap:20px;align-items:center"><span class="chip pass" style="font-size:28px;padding:6px 18px">1.0</span><span class="sub" style="margin:0">reference patch</span></div>
-<div class="cap" style="margin-top:40px">Every task must score both, in Harbor, three times.</div></div></div>
-<div class="ft"><span>Langचेन</span><span class="wm">click/task-factory</span></div></section>
+    └── pass_to_pass.json</div>
+<div style="display:flex;flex-direction:column;gap:28px;padding-top:8px">
+ <div class="row" style="gap:20px"><span class="chip fail xl">0.0</span><div><div style="font:600 20px IN">nop</div><div class="cap">repo untouched</div></div></div>
+ <div class="row" style="gap:20px"><span class="chip pass xl">1.0</span><div><div style="font:600 20px IN">oracle</div><div class="cap">reference patch applied</div></div></div>
+ <div class="cap" style="margin-top:12px;max-width:340px">A Harbor 0.25 package. Both scores are required, 3 runs each.</div></div></div>
+<div class="ft"><span>click/task-factory</span><span class="pg">02</span></div></section>
 
 <!-- 3 opportunity -->
 <section class="s d">
-<div class="ey">Opportunity</div>
-<h2>Models write the task. Only execution decides if it is kept.</h2>
-<div class="grid3" style="margin-top:88px">
-<div><div class="big sig" style="font-size:72px">blind</div><div class="sub">Tests are written from the spec only. They never see the patch.</div></div>
-<div><div class="big fl" style="font-size:72px">strict</div><div class="sub">Mutants and breaker patches prove wrong code fails.</div></div>
-<div><div class="big" style="font-size:72px">free</div><div class="sub">Every model call is cached. Judges re-run the whole build with no key.</div></div></div>
-<div class="ft"><span>Langचेन</span><span class="wm">click/task-factory</span></div></section>
+<div class="ey">Opportunity &middot; USP</div>
+<h2>Models write the task. Execution decides if it ships.</h2>
+<div class="body g3" style="top:300px">
+<div><div class="big sig" style="font-size:80px">blind</div><div class="lead" style="margin-top:20px">Tests come from the spec. They never see the patch.</div></div>
+<div><div class="big fl" style="font-size:80px">strict</div><div class="lead" style="margin-top:20px">Mutants and wrong patches must fail.</div></div>
+<div><div class="big" style="font-size:80px">free</div><div class="lead" style="margin-top:20px">Every call is cached. Re-run it with no key.</div></div></div>
+<div class="ft"><span>click/task-factory</span><span class="pg">03</span></div></section>
 
-<!-- 4 features = gates -->
+<!-- 4 features: gates -->
 <section class="s">
 <div class="ey">Features</div>
-<h2>Every candidate must clear seven gates</h2>
-<div class="track" style="margin-top:120px;height:180px">
-<div class="line"></div>
-<span class="chip fail end" style="left:0">0.0</span><span class="chip pass end" style="right:0">1.0</span>
-<div class="tk" style="left:13%"></div><div class="tl" style="left:13%">fail before,<br>pass after</div>
-<div class="tk" style="left:25%"></div><div class="tl" style="left:25%">old tests<br>stay green</div>
-<div class="tk" style="left:37%"></div><div class="tl" style="left:37%">Harbor nop,<br>oracle x3</div>
-<div class="tk" style="left:49%"></div><div class="tl" style="left:49%">lint, name,<br>leak checks</div>
-<div class="tk" style="left:61%"></div><div class="tl" style="left:61%">changed-line<br>mutation</div>
-<div class="tk" style="left:73%"></div><div class="tl" style="left:73%">breakers<br>caught</div>
-<div class="tk" style="left:85%"></div><div class="tl" style="left:85%">second<br>solution 1.0</div></div>
-<div class="grid3" style="margin-top:24px">
-<div><b style="font:600 20px SG">Grounded ideas</b><div class="cap">from real click issues, checked against click main</div></div>
-<div><b style="font:600 20px SG">Self-repair</b><div class="cap">an adjudicator blames test, patch or spec; max 3 tries</div></div>
-<div><b style="font:600 20px SG">Evidence</b><div class="cap">a card per task, cost ledger, HTML report</div></div></div>
-<div class="ft"><span>Langचेन</span><span class="wm">click/task-factory</span></div></section>
+<h2>Every candidate has to clear seven gates</h2>
+<div class="trk" style="position:absolute;left:72px;right:72px;top:304px">
+ <div class="ln"></div><div class="lnp" style="width:calc(100% - 56px)"></div>
+ <span class="chip fail e0">0.0</span><span class="chip pass e1">1.0</span>
+ <div class="tn" style="left:14%">1</div><div class="t" style="left:14%"></div><div class="tl" style="left:14%">fails before,<br>passes after</div>
+ <div class="tn" style="left:26%">2</div><div class="t" style="left:26%"></div><div class="tl" style="left:26%">old tests<br>stay green</div>
+ <div class="tn" style="left:38%">3</div><div class="t" style="left:38%"></div><div class="tl" style="left:38%">nop 0.0,<br>oracle 1.0</div>
+ <div class="tn" style="left:50%">4</div><div class="t" style="left:50%"></div><div class="tl" style="left:50%">lint, name,<br>leak checks</div>
+ <div class="tn" style="left:62%">5</div><div class="t" style="left:62%"></div><div class="tl" style="left:62%">mutants<br>killed</div>
+ <div class="tn" style="left:74%">6</div><div class="t" style="left:74%"></div><div class="tl" style="left:74%">breakers<br>caught</div>
+ <div class="tn" style="left:86%">7</div><div class="t" style="left:86%"></div><div class="tl" style="left:86%">2nd solution<br>scores 1.0</div></div>
+<div class="g3" style="position:absolute;left:72px;right:72px;top:504px">
+ <div><div style="font:700 20px SG">Grounded ideas</div><div class="cap" style="margin-top:6px">From real click issues, checked against click main.</div></div>
+ <div><div style="font:700 20px SG">Self-repair</div><div class="cap" style="margin-top:6px">An adjudicator blames test, patch or spec. Max 3 tries.</div></div>
+ <div><div style="font:700 20px SG">Evidence</div><div class="cap" style="margin-top:6px">A card per task, a cost ledger, an HTML report.</div></div></div>
+<div class="ft"><span>click/task-factory</span><span class="pg">04</span></div></section>
 
 <!-- 5 process -->
 <section class="s">
 <div class="ey">Process flow</div>
 <h2>One command runs the whole factory</h2>
-<div class="code" style="display:inline-block;margin-top:28px;padding:12px 20px">uv run factory run --out work/runs/main</div>
-<div class="row" style="margin-top:64px">
-<div class="bx">prepare</div><div class="ar"></div><div class="bx">ideate</div><div class="ar"></div><div class="bx">select</div><div class="ar"></div>
-<div class="bx">spec</div><div class="ar"></div><div class="bx">patch</div><div class="ar"></div><div class="bx">tests</div><div class="ar"></div><div class="bx" style="border-color:var(--sig)">validate</div><div class="ar"></div>
-<div class="bx">calibrate</div><div class="ar"></div><div class="bx" style="background:var(--ink);color:var(--paper);border-color:var(--ink)">package</div></div>
-<div style="margin-left:357px;width:476px;height:28px;border:2px dashed var(--fl);border-top:none;margin-top:8px"></div>
-<div class="cap" style="margin-left:357px;color:var(--fl)">repair: failure goes back to the stage that caused it, max 3</div>
-<div class="grid3" style="margin-top:56px">
-<div><div class="cap">in</div><div class="sub" style="margin-top:4px;color:var(--ink)">click @ 8.5.1, issue snapshot, seed list</div></div>
-<div><div class="cap">per candidate</div><div class="sub" style="margin-top:4px;color:var(--ink)">spec to validate, in Docker</div></div>
-<div><div class="cap">out</div><div class="sub" style="margin-top:4px;color:var(--ink)">tasks/, cards/, evidence/, report/</div></div></div>
-<div class="ft"><span>Langचेन</span><span class="wm">click/task-factory</span></div></section>
+<div class="code" style="position:absolute;left:72px;top:216px;padding:12px 20px;font-size:15px">$ uv run factory run --out work/runs/main</div>
+<div class="row" style="position:absolute;left:72px;right:72px;top:336px;justify-content:space-between">
+ <div class="bx">prepare</div><div class="ar"></div><div class="bx">ideate</div><div class="ar"></div><div class="bx">select</div><div class="ar"></div>
+ <div class="bx">spec</div><div class="ar"></div><div class="bx">patch</div><div class="ar"></div><div class="bx">tests</div><div class="ar"></div><div class="bx sg">validate</div><div class="ar"></div>
+ <div class="bx">calibrate</div><div class="ar"></div><div class="bx k">package</div></div>
+<div id="loop" style="position:absolute;top:388px;left:388px;width:472px;height:36px;border:2px dashed var(--fl);border-top:none;border-radius:0 0 6px 6px"></div>
+<div class="cap fl" style="position:absolute;top:436px;left:388px;color:var(--fl)">repair loop: back to the stage at fault, max 3</div>
+<div class="g3" style="position:absolute;left:72px;right:72px;top:528px">
+ <div><div class="cap">in</div><div style="font:500 18px IN;margin-top:6px">click 8.5.1, issue snapshot, seeds</div></div>
+ <div><div class="cap">each candidate</div><div style="font:500 18px IN;margin-top:6px">spec to validate, in Docker</div></div>
+ <div><div class="cap">out</div><div class="mono" style="font-size:15px;margin-top:8px">tasks/ cards/ evidence/ report/</div></div></div>
+<div class="ft"><span>click/task-factory</span><span class="pg">05</span></div></section>
 
 <!-- 6 architecture -->
 <section class="s d">
 <div class="ey">Architecture</div>
 <h2>Ten stages, each a real file in src/factory</h2>
-<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:24px 16px;margin-top:48px">
-<div class="bx">prepare<span class="f">prepare.py</span></div>
-<div class="bx">ideate<span class="f">ideate.py</span></div>
-<div class="bx">select<span class="f">select.py</span></div>
-<div class="bx">spec + tests<span class="f">spec.py</span></div>
-<div class="bx">reference patch<span class="f">agent.py</span></div>
-<div class="bx" style="border-color:var(--sig)">validate<span class="f">gates.py mutate.py<br>checks.py harbor_run.py</span></div>
-<div class="bx" style="border-color:var(--fl)">repair<span class="f">build.py</span></div>
-<div class="bx">calibrate<span class="f">calibrate.py</span></div>
-<div class="bx">report<span class="f">report.py publish.py</span></div>
-<div class="bx">cache<span class="f">replay/</span></div></div>
-<div class="grid3" style="margin-top:40px">
-<div><div class="cap">Opus 5.5</div><div class="sub" style="margin-top:4px">ideas, specs, tests, breakers, adjudicator</div></div>
-<div><div class="cap">Claude Code + Sonnet 5.5</div><div class="sub" style="margin-top:4px">reference patch, second solution</div></div>
-<div><div class="cap">Docker + Harbor 0.25</div><div class="sub" style="margin-top:4px">every pass or fail decision</div></div></div>
-<div class="ft"><span>Langचेन</span><span class="wm">click/task-factory</span></div></section>
+<div class="body" style="top:232px">
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px">
+ <div class="bx">prepare<span class="f">prepare.py</span></div><div class="bx">ideate<span class="f">ideate.py</span></div><div class="bx">select<span class="f">select.py</span></div>
+ <div class="bx">spec, tests<span class="f">spec.py</span></div><div class="bx">reference patch<span class="f">agent.py</span></div>
+ <div class="bx sg">validate<span class="f">gates.py mutate.py</span></div><div class="bx sg">run in Harbor<span class="f">harbor_run.py checks.py</span></div>
+ <div class="bx fx">repair<span class="f">build.py</span></div><div class="bx">calibrate<span class="f">calibrate.py</span></div><div class="bx">report<span class="f">report.py publish.py</span></div></div>
+<div style="height:2px;background:var(--ruled);margin:40px 0 32px"></div>
+<div class="g3">
+ <div><div class="cap">writes</div><div style="font:600 18px IN;margin-top:6px">Opus 5.5</div><div class="cap" style="margin-top:4px">ideas, specs, tests, breakers, adjudicator</div></div>
+ <div><div class="cap">codes</div><div style="font:600 18px IN;margin-top:6px">Claude Code, Sonnet 5.5</div><div class="cap" style="margin-top:4px">reference patch, second solution</div></div>
+ <div><div class="cap">decides</div><div style="font:600 18px IN;margin-top:6px" class="sig">Docker, Harbor 0.25</div><div class="cap" style="margin-top:4px">every pass and every fail</div></div></div></div>
+<div class="ft"><span>click/task-factory</span><span class="pg">06</span></div></section>
 
-<!-- 7 results table -->
+<!-- 7 variation -->
+<section class="s">
+<div class="ey">Variation</div>
+<h2>5 tasks from 5 different parts of click</h2>
+<div class="body" style="display:grid;grid-template-columns:repeat(5,1fr);gap:24px;top:248px"><div class="pk"><div class="pkg"><span class="chip pass sm">1.0</span></div><div class="pkc">decorators</div><div class="pki">async-command-callbacks</div><div class="pkf">core.py<br>decorators.py</div></div><div class="pk"><div class="pkg"><span class="chip pass sm">1.0</span></div><div class="pkc">parameter-types</div><div class="pki">choice-callable-choices</div><div class="pkf">termui.py<br>types.py</div></div><div class="pk"><div class="pkg"><span class="chip pass sm">1.0</span></div><div class="pkc">introspection</div><div class="pki">context-normalized-args</div><div class="pkf">core.py</div></div><div class="pk"><div class="pkg"><span class="chip pass sm">1.0</span></div><div class="pkc">env-and-config</div><div class="pki">envvar-in-errors</div><div class="pkf">core.py<br>exceptions.py</div></div><div class="pk"><div class="pkg"><span class="chip pass sm">1.0</span></div><div class="pkc">terminal-io</div><div class="pki">no-color-force-color-env</div><div class="pkf">_compat.py</div></div></div>
+<div class="cap" style="position:absolute;left:72px;bottom:80px">Closest pair of accepted tasks: distance 0.81 on a 0 to 1 scale (category, files, API area, difficulty levers). Source: evidence/selection.json</div>
+<div class="ft"><span>click/task-factory</span><span class="pg">07</span></div></section>
+
+<!-- 8 results table -->
 <section class="s">
 <div class="ey">Results</div>
-<h2>5 tasks, each 0.0 before and 1.0 after</h2>
-<table style="margin-top:36px"><tr><th>task</th><th>area</th><th>nop</th><th>oracle</th><th>feature tests</th><th>mutants killed</th><th>breakers</th><th>2nd solution</th><th>agent pass: calibration pending</th><th>cost</th></tr><tr><td class=mono>async-command-callbacks</td><td>decorators</td>
-<td><span class="chip fail">0.0</span><span class=x>x3</span></td><td><span class="chip pass">1.0</span><span class=x>x3</span></td>
-<td class=num>26</td><td class=num>22/23</td><td class=num>4/4</td>
-<td class=num>1.0</td><td class=num><span class="muted">pending</span></td><td class=num>$1.73</td></tr><tr><td class=mono>choice-callable-choices</td><td>parameter-types</td>
-<td><span class="chip fail">0.0</span><span class=x>x3</span></td><td><span class="chip pass">1.0</span><span class=x>x3</span></td>
-<td class=num>35</td><td class=num>18/19</td><td class=num>4/4</td>
-<td class=num>1.0</td><td class=num><span class="muted">pending</span></td><td class=num>$2.40</td></tr><tr><td class=mono>context-normalized-args</td><td>introspection</td>
-<td><span class="chip fail">0.0</span><span class=x>x3</span></td><td><span class="chip pass">1.0</span><span class=x>x3</span></td>
-<td class=num>39</td><td class=num>42/42</td><td class=num>4/4</td>
-<td class=num>1.0</td><td class=num><span class="muted">pending</span></td><td class=num>$1.65</td></tr><tr><td class=mono>envvar-in-errors</td><td>env-and-config</td>
-<td><span class="chip fail">0.0</span><span class=x>x3</span></td><td><span class="chip pass">1.0</span><span class=x>x3</span></td>
-<td class=num>27</td><td class=num>35/36</td><td class=num>4/4</td>
-<td class=num>1.0</td><td class=num><span class="muted">pending</span></td><td class=num>$1.78</td></tr><tr><td class=mono>no-color-force-color-env</td><td>terminal-io</td>
-<td><span class="chip fail">0.0</span><span class=x>x3</span></td><td><span class="chip pass">1.0</span><span class=x>x3</span></td>
-<td class=num>21</td><td class=num>5/6</td><td class=num>3/3</td>
-<td class=num>1.0</td><td class=num><span class="muted">pending</span></td><td class=num>$0.58</td></tr></table>
-<div class="ft"><span>source: cards/*.json</span><span class="wm">click/task-factory</span></div></section>
+<h2>Every task scores 0.0 before and 1.0 after</h2>
+<div class="body" style="top:208px">
+<table><tr><th>task</th><th>nop</th><th>oracle</th><th>feature tests</th><th>mutants</th><th>breakers</th><th>2nd solution</th><th>agent pass@1</th><th>cost</th></tr><tr><td><div class="tid">async-command-callbacks</div><div class="tt">Run coroutine function callbacks with asyncio</div></td>
+<td><span class="chip fail">0.0</span></td><td><span class="chip pass">1.0</span></td><td class=n>27</td>
+<td class=n>22<i>/23</i></td><td class=n>4<i>/4</i></td>
+<td><span class="chip pass">1.0</span></td><td><span class="pend">pending</span></td><td class=n>$2.07</td></tr><tr><td><div class="tid">choice-callable-choices</div><div class="tt">Let Choice take a callable that returns the choices from the context</div></td>
+<td><span class="chip fail">0.0</span></td><td><span class="chip pass">1.0</span></td><td class=n>35</td>
+<td class=n>18<i>/19</i></td><td class=n>4<i>/4</i></td>
+<td><span class="chip pass">1.0</span></td><td><span class="pend">pending</span></td><td class=n>$2.40</td></tr><tr><td><div class="tid">context-normalized-args</div><div class="tt">Return a normalized argument list that reproduces the params</div></td>
+<td><span class="chip fail">0.0</span></td><td><span class="chip pass">1.0</span></td><td class=n>39</td>
+<td class=n>42<i>/42</i></td><td class=n>4<i>/4</i></td>
+<td><span class="chip pass">1.0</span></td><td><span class="pend">pending</span></td><td class=n>$1.65</td></tr><tr><td><div class="tid">envvar-in-errors</div><div class="tt">Opt-in naming of the env var in invalid value errors</div></td>
+<td><span class="chip fail">0.0</span></td><td><span class="chip pass">1.0</span></td><td class=n>26</td>
+<td class=n>35<i>/36</i></td><td class=n>4<i>/4</i></td>
+<td><span class="chip pass">1.0</span></td><td><span class="pend">pending</span></td><td class=n>$2.55</td></tr><tr><td><div class="tid">no-color-force-color-env</div><div class="tt">Honour NO_COLOR and FORCE_COLOR environment variables</div></td>
+<td><span class="chip fail">0.0</span></td><td><span class="chip pass">1.0</span></td><td class=n>21</td>
+<td class=n>5<i>/6</i></td><td class=n>3<i>/3</i></td>
+<td><span class="chip pass">1.0</span></td><td><span class="pend">pending</span></td><td class=n>$0.58</td></tr></table>
+<div class="cap" style="margin-top:14px">3 Harbor runs each for nop and oracle. Mutants: killed / total on changed lines. agent pass@1: calibration still running.</div></div>
+<div class="ft"><span>source: cards/*.json</span><span class="pg">08</span></div></section>
 
-<!-- 8 big numbers -->
+<!-- 9 strictness -->
 <section class="s d">
 <div class="ey">Results</div>
 <h2>The tests reject wrong code and accept right code</h2>
-<div class="grid3" style="margin-top:80px">
-<div><div class="big fl">122<span style="font-size:56px">/126</span></div><div class="cap">mutants killed on changed lines (96.8%)</div></div>
-<div><div class="big fl">19<span style="font-size:56px">/19</span></div><div class="cap">breaker patches caught</div></div>
-<div><div class="big sig">5<span style="font-size:56px">/5</span></div><div class="cap">independent second solutions score 1.0</div></div></div>
-<div class="sub" style="margin-top:64px">148 feature tests. 5 automatic repairs. 0 manual fixes.</div>
-<div class="ft"><span>source: cards/*.json</span><span class="wm">click/task-factory</span></div></section>
+<div class="body g3" style="top:296px">
+ <div><div class="big fl">122<i>/126</i></div><div class="lead" style="margin-top:20px">mutants killed (97%)</div></div>
+ <div><div class="big fl">19<i>/19</i></div><div class="lead" style="margin-top:20px">wrong patches caught</div></div>
+ <div><div class="big sig">5<i>/5</i></div><div class="lead" style="margin-top:20px">independent solutions pass</div></div></div>
+<div class="cap" style="position:absolute;left:72px;bottom:80px">148 feature tests &middot; 6 automatic repairs &middot; 0 manual fixes</div>
+<div class="ft"><span>source: cards/*.json, evidence/summary.json</span><span class="pg">09</span></div></section>
 
-<!-- 9 funnel -->
+<!-- 10 funnel -->
 <section class="s">
 <div class="ey">Results</div>
 <h2>30 ideas in, 5 tasks out</h2>
-<div class="fun" style="margin-top:56px"><div class=fcol><div class=fv>30</div><div class="fb" style="height:300px"></div><div class=fl>ideas</div></div><div class=fcol><div class=fv>29</div><div class="fb" style="height:290px"></div><div class=fl>pass rules</div></div><div class=fcol><div class=fv>14</div><div class="fb" style="height:140px"></div><div class=fl>shortlist</div></div><div class=fcol><div class=fv>11</div><div class="fb" style="height:110px"></div><div class=fl>not upstream</div></div><div class=fcol><div class=fv>7</div><div class="fb" style="height:70px"></div><div class=fl>chosen</div></div><div class=fcol><div class=fv>6</div><div class="fb" style="height:60px"></div><div class=fl>built</div></div><div class=fcol><div class=fv>5</div><div class="fb last" style="height:50px"></div><div class=fl>accepted</div></div></div>
-<div class="ft"><span>source: evidence/summary.json</span><span class="wm">click/task-factory</span></div></section>
+<div class="body" style="top:208px"><div class="fun"><div class="fc"><div class="in"><div class="fv">30</div><div class="fbar" style="height:300px"></div><div class="flb">ideas</div></div></div><div class="fc"><div class="in"><div class="fv">29</div><div class="fbar" style="height:290px"></div><div class="flb">pass rules</div></div></div><div class="fc"><div class="in"><div class="fv">14</div><div class="fbar" style="height:140px"></div><div class="flb">shortlist</div></div></div><div class="fc"><div class="in"><div class="fv">11</div><div class="fbar" style="height:110px"></div><div class="flb">not upstream</div></div></div><div class="fc"><div class="in"><div class="fv">7</div><div class="fbar" style="height:70px"></div><div class="flb">chosen</div></div></div><div class="fc"><div class="in"><div class="fv">6</div><div class="fbar" style="height:60px"></div><div class="flb">built</div></div></div><div class="fc"><div class="in"><div class="fv acc">5</div><div class="fbar acc" style="height:50px"></div><div class="flb">accepted</div></div></div></div></div>
+<div class="ft"><span>source: evidence/summary.json</span><span class="pg">10</span></div></section>
 
-<!-- 10 report -->
+<!-- 11 report -->
 <section class="s">
-<div class="ey">Results</div>
-<h2>Every number traces back to a file</h2>
-<img src="img/report.png" style="position:absolute;left:72px;right:72px;top:220px;width:1136px;height:430px;object-fit:cover;object-position:top;border:1px solid rgba(14,17,22,.15);border-radius:6px">
-<div class="ft"><span>report/index.html</span><span class="wm">click/task-factory</span></div></section>
+<div class="ey">Evidence</div>
+<h2>Every gate result is on a page you can open</h2>
+<div class="shot" style="left:72px;top:208px;width:800px"><img src="img/report-checks.png"></div>
+<div style="position:absolute;left:904px;top:216px;width:304px;display:flex;flex-direction:column;gap:28px">
+ <div><div class="mono" style="font-size:13px;color:var(--g)">report/tasks/envvar-in-errors.html</div></div>
+ <div><div style="font:700 20px SG">10 gates, all pass</div><div class="cap" style="margin-top:6px">Each row is written by a test run, not by a model.</div></div>
+ <div><div style="font:700 20px SG">Repairs and survivors</div><div class="cap" style="margin-top:6px">Below the table: each repair with its log, each surviving mutant with its triage.</div></div>
+ <div><div style="font:700 20px SG">Built from the repo</div><div class="cap" style="margin-top:6px">report.py reads cards/ and evidence/. Nothing typed by hand.</div></div></div>
+<div class="ft"><span>click/task-factory</span><span class="pg">11</span></div></section>
 
-<!-- 11 tech + cost -->
+<!-- 12 tech + cost -->
 <section class="s d">
-<div class="ey">Technologies and cost</div>
-<h2>The whole build cost $14.59. A rerun costs nothing.</h2>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:48px">
-<div><table style="color:var(--paper)"><tr><th style="color:var(--gi);border-color:var(--paper)">model, final run</th><th style="color:var(--gi);border-color:var(--paper)">calls</th><th style="color:var(--gi);border-color:var(--paper)">usd</th></tr><tr><td class=mono>claude-haiku-5-5</td><td class=num>21</td><td class=num>$0.00</td></tr><tr><td class=mono>claude-opus-5-5</td><td class=num>43</td><td class=num>$7.54</td></tr><tr><td class=mono>claude-sonnet-5-5</td><td class=num>9</td><td class=num>$0.25</td></tr></table>
-<div class="cap" style="margin-top:20px">$1.63 per accepted task. Budget 60 USD.</div></div>
-<div class="sub" style="margin-top:0;line-height:1.9">Python 3.12 &middot; uv<br>Claude Code 2.1, headless<br>Harbor 0.25.0 &middot; Docker<br>pytest 8.4.1 &middot; ruff<br>own AST mutation tester<br>Typer &middot; Pydantic &middot; Jinja2</div></div>
-<div class="ft"><span>source: evidence/run.json, cost-ledger.jsonl</span><span class="wm">click/task-factory</span></div></section>
+<div class="ey">Technologies &middot; cost</div>
+<h2>$18.55 of API spend, all in. Reruns are free.</h2>
+<div class="body kv" style="top:232px;gap:64px">
+<div>
+ <div class="row" style="gap:48px;align-items:flex-end">
+  <div><div style="font:700 56px/1 SG;letter-spacing:-.03em">$18.55</div><div class="cap" style="margin-top:8px">all spend: every run,<br>dev and calibration</div></div>
+  <div><div class="sig" style="font:700 56px/1 SG;letter-spacing:-.03em">$9.26</div><div class="cap" style="margin-top:8px">main run: the 5 accepted<br>tasks, $1.85 each</div></div></div>
+ <div style="margin-top:40px"><div class="mb"><div class="mbl mono">claude-opus-5-5</div><div class="mbt"><div class="mbf" style="width:84.8%"></div></div><div class="mbv n">$15.74</div></div><div class="mb"><div class="mbl mono">claude-sonnet-5-5</div><div class="mbt"><div class="mbf" style="width:13.3%"></div></div><div class="mbv n">$2.47</div></div><div class="mb"><div class="mbl mono">claude-haiku-5-5</div><div class="mbt"><div class="mbf" style="width:1.9%"></div></div><div class="mbv n">$0.35</div></div></div>
+ <div class="cap" style="margin-top:8px">all spend by model, from evidence/cost-ledger.jsonl</div></div>
+<div>
+ <div class="cap">models</div>
+ <div class="mono" style="font-size:15px;line-height:2;margin-top:8px">claude-opus-5-5<br>claude-sonnet-5-5<br>claude-haiku-5-5</div>
+ <div class="cap" style="margin-top:28px">tools</div>
+ <div style="font:500 16px/1.9 IN;margin-top:8px">Claude Code 2.1 (headless) &middot; Harbor 0.25.0<br>Docker &middot; pytest 8.4.1 &middot; own AST mutation tester<br>Python 3.12 &middot; uv &middot; Pydantic &middot; Jinja2 &middot; ruff</div></div></div>
+<div class="ft"><span>source: evidence/cost-ledger.jsonl, cards/*.json</span><span class="pg">12</span></div></section>
 
-<!-- 12 next -->
+<!-- 13 next -->
 <section class="s">
 <div class="ey">What's next</div>
 <h2>Same gates, more repos, more tasks</h2>
-<div class="grid3" style="margin-top:72px">
-<div><div class="big" style="font-size:72px">scale</div><div class="sub">more candidates per batch, same gates</div></div>
-<div><div class="big" style="font-size:72px">+2</div><div class="sub">repos: zod and jsoncpp through the same stages</div></div>
-<div><div class="big" style="font-size:72px">curve</div><div class="sub">more agents and trials to grade difficulty</div></div></div>
-<div class="code" style="margin-top:64px;display:inline-block">make verify   <span class="m"># nop 0.0, oracle 1.0 on every task</span>
-make demo     <span class="m"># full rebuild from cache, no key</span></div>
-<div class="ft"><span>github.com/akshit2434/click-task-factory</span><span class="wm">click/task-factory</span></div></section>
+<div class="body g3" style="top:264px">
+ <div><div class="big" style="font-size:64px">scale</div><div class="lead" style="margin-top:16px">larger batches of candidates</div></div>
+ <div><div class="big" style="font-size:64px">+2 repos</div><div class="lead" style="margin-top:16px">zod and jsoncpp, same stages</div></div>
+ <div><div class="big" style="font-size:64px">curve</div><div class="lead" style="margin-top:16px">more agents and trials per task</div></div></div>
+<div class="code" style="position:absolute;left:72px;top:488px;font-size:15px;padding:18px 24px">$ make verify   <span class="m"># nop 0.0 and oracle 1.0 on every task</span>
+$ make demo     <span class="m"># rebuild everything from the cache, no key</span></div>
+<div class="ft"><span>github.com/akshit2434/click-task-factory</span><span class="pg">13</span></div></section>
 </body></html>
