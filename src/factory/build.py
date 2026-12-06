@@ -2,13 +2,12 @@
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass, field
 from typing import Any
 
 from . import gates as G
 from .ctx import Ctx
-from .models import Candidate, SpecDoc
+from .models import Candidate
 from .package import assemble
 from .spec import gen_patch, gen_spec, gen_tests, test_filename
 
@@ -82,7 +81,7 @@ def build_task(ctx: Ctx, cand: Candidate, stable_ids: list[str], api_text: str,
 
         def check(gate: G.Gate) -> bool:
             nonlocal failed
-            results[gate.name] = gate
+            results[gate.name] = gate  # noqa: B023
             ctx.say(f"  {'ok  ' if gate.passed else 'FAIL'} {gate.name} {gate.detail[:120]}")
             if not gate.passed:
                 failed = gate
@@ -110,7 +109,6 @@ def build_task(ctx: Ctx, cand: Candidate, stable_ids: list[str], api_text: str,
                 ctx.say("  harbor infrastructure error; retrying (not counted as a repair)")
                 hg = G.gate_harbor(ctx, st, ctx.repeats, tag=f"r{len(out.repairs)}x{harbor_retries}")
             check(hg)
-        mut_data: dict[str, Any] = {}
         if failed is None:
             mg, _ = G.gate_mutation(ctx, st)
             tri = G.triage_survivors(ctx, st, mg.data.get("survivors", []), f"r{len(out.repairs)}")

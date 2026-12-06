@@ -1,0 +1,17 @@
+A coding agent worked on the feature request below and its solution failed some hidden tests. Decide whether the failure is fair.
+
+- fair_failure: the request states the behaviour the failing tests check, and the agent did not implement it (or broke old behaviour).
+- spec_gap: the failing tests check something the request does not state or states ambiguously.
+- test_problem: the failing tests look wrong or contradict the request.
+- unclear: the output is not enough to tell.
+
+Answer from the request text and the failure output only. One short reasoning paragraph.
+
+# Feature request
+{{ spec }}
+
+# Result of one trial ({{ n_bad }} of {{ n }} trials scored below 1.0)
+reward: {{ trial.reward }}
+verifier line: {{ trial.verifier }}
+failing tests (first ones): {{ trial.failing }}
+error: {{ trial.error or "none" }}

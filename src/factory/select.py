@@ -3,12 +3,11 @@ from __future__ import annotations
 
 import gzip
 import itertools
-import json
 import re
 
 from . import config
 from .ctx import Ctx
-from .ideate import render, system_prompt
+from .ideate import system_prompt
 from .models import Candidate, Ideas, UpstreamCheck
 
 BANNED_PHRASES = {

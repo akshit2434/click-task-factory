@@ -3,12 +3,11 @@ from __future__ import annotations
 
 import json
 import shutil
-from pathlib import Path
 
 from .build import Outcome, build_task
 from .ctx import Ctx
 from .ideate import ideate
-from .models import Candidate, Ideas
+from .models import Candidate
 from .prepare import prepare
 from .select import select
 

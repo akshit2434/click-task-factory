@@ -93,3 +93,8 @@ class SurvivorVerdict(BaseModel):
 
 class SurvivorTriage(BaseModel):
     items: list[SurvivorVerdict]
+
+
+class TriageVerdict(BaseModel):
+    verdict: Literal["fair_failure", "spec_gap", "test_problem", "unclear"]
+    reasoning: str

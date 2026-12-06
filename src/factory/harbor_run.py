@@ -65,10 +65,11 @@ def read_job(job_dir: Path) -> list[Trial]:
 
 
 def run_job(task_dir: Path, agent: str, out_dir: Path, k: int = 1, model: str | None = None,
-            env: dict[str, str] | None = None, timeout: int = 3600, extra: list[str] | None = None) -> Job:
+            env: dict[str, str] | None = None, timeout: int = 3600, extra: list[str] | None = None,
+            n: int = 1) -> Job:
     out_dir.mkdir(parents=True, exist_ok=True)
     before = {p.name for p in out_dir.iterdir()}
-    cmd = [harbor_bin(), "run", "-p", str(task_dir.resolve()), "-a", agent, "-k", str(k), "-n", "1",
+    cmd = [harbor_bin(), "run", "-p", str(task_dir.resolve()), "-a", agent, "-k", str(k), "-n", str(n),
            "-o", str(out_dir.resolve()), "-y", "-q"]
     if model:
         cmd += ["-m", model]

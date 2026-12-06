@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>{{ c.id }}</title>
+<style>{{ css }}</style><main>
+<nav><a href="../index.html">overview</a><a href="../failures.html">failures and fixes</a></nav>
+<h1>{{ c.id }}</h1><p>{{ c.title }}<br><span class="muted">category {{ c.category }}; levers {{ c.levers|join(', ') }}; issues {{ c.issue_refs|join(', ') or 'none' }}</span></p>
+
+<h2>Checks</h2>
+<table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
+{% for name, g in gates.items() %}<tr><td>{{ name }}</td><td class="{{ 'ok' if g.passed else 'bad' }}">{{ 'pass' if g.passed else 'fail' }}</td><td>{{ g.detail }}</td></tr>{% endfor %}
+</table>
+<p>Harbor: nop {{ c.harbor.nop_rewards }}, oracle {{ c.harbor.oracle_rewards }}. Lint ignored rules: {{ c.harbor.lint_clean_except }}.
+Mutation {{ c.mutation.killed }}/{{ c.mutation.total }}. Breakers caught {{ c.breakers.caught }}/{{ c.breakers.total }}.</p>
+
+<h2>Repairs</h2>
+{% if c.repairs %}<table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>
+{% for r in c.repairs %}<tr><td>{{ r.n }}</td><td>{{ r.gate }}</td><td>{{ r.blame }}</td><td>{{ r.action }}</td><td><pre>{{ r.failure }}</pre></td></tr>{% endfor %}</table>{% else %}<p>None.</p>{% endif %}
+
+<h2>Mutation survivors</h2>
+{% if c.mutation.survivors %}<table><tr><th>File</th><th>Line</th><th>Kind</th><th>Before</th><th>After</th><th>Triage</th></tr>
+{% for s in c.mutation.survivors %}<tr><td>{{ s.file }}</td><td>{{ s.line }}</td><td>{{ s.kind }}</td><td><code>{{ s.before }}</code></td><td><code>{{ s.after }}</code></td><td>{{ s.verdict }}</td></tr>{% endfor %}</table>{% else %}<p>None.</p>{% endif %}
+
+<h2>Breakers</h2>
+<table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
+{% for b in c.breakers.cases %}<tr><td>{{ b.name }}</td><td>{{ b.violates }}</td><td>{{ b.description }}</td><td class="{{ 'ok' if b.caught else 'bad' }}">{{ b.caught }}</td></tr>{% endfor %}</table>
+
+{% if c.calibration %}<h2>Agent runs</h2>
+<table><tr><th>Agent</th><th>pass@1</th><th>mean reward</th><th>trials (reward)</th><th>cost USD</th><th>Failure triage</th></tr>
+{% for k, v in c.calibration.items() %}<tr><td>{{ k }}</td><td>{{ v.pass_at_1 }}</td><td>{{ v.mean_reward }}</td><td>{% for t in v.trials %}{{ t.reward }}{{ ' (infra error)' if t.reward is none }} {% endfor %}</td><td>{{ v.cost_usd }}</td><td>{{ v.triage.verdict if v.triage else '' }}{{ ': ' ~ v.triage.reasoning if v.triage else '' }}</td></tr>{% endfor %}</table>{% endif %}
+
+<h2>Spec (instruction.md)</h2><pre>{{ spec }}</pre>
+<h2>Reference patch</h2><pre>{% for l in patch_lines %}<span class="{{ l.cls }}">{{ l.text }}</span>
+{% endfor %}</pre>
+<h2>Second independent solution (diff)</h2><pre>{% for l in second_lines %}<span class="{{ l.cls }}">{{ l.text }}</span>
+{% endfor %}</pre>
+<h2>Hidden tests</h2><pre>{{ tests }}</pre>
+<h2>Verifier logs</h2>
+{% for name, text in logs.items() %}<h3>{{ name }}</h3><pre>{{ text }}</pre>{% endfor %}
+</main>

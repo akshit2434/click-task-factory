@@ -13,9 +13,8 @@ from .checks import click_names_used, leak_check, name_check, patch_files, patch
 from .ctx import Ctx
 from .docker_env import Box
 from .ideate import render, system_prompt
-from .models import (Adjudication, Breakers, JudgeVerdict, SpecDoc, SurvivorTriage)
+from .models import Adjudication, Breakers, JudgeVerdict, SpecDoc, SurvivorTriage
 from .mutate import added_lines, make_mutants
-from .sh import run
 
 
 @dataclass
@@ -93,10 +92,10 @@ def gate_lists(ctx: Ctx, st: State, stable_ids: list[str], repeats: int) -> Gate
     target = f"tests/{file}"
     base_runs, patched_runs = [], []
     last_tail = ""
-    for i in range(repeats):
+    for _ in range(repeats):
         rep, tail = docker_env.run_pytest(tdir, feature_file=file, targets=target)
         base_runs.append(rep)
-    for i in range(repeats):
+    for _ in range(repeats):
         rep, tail = docker_env.run_pytest(tdir, patch=st.patch_path, feature_file=file)
         if not rep:
             return Gate("fail_to_pass", False,
@@ -138,6 +137,15 @@ def gate_harbor(ctx: Ctx, st: State, repeats: int, tag: str) -> Gate:
     out = ctx.path("raw", st.cand.id, f"harbor-{tag}", ".keep").parent
     nop = harbor_run.run_job(st.tdir, "nop", out / "nop", k=repeats)
     ora = harbor_run.run_job(st.tdir, "oracle", out / "oracle", k=repeats)
+    logs = ctx.path("tasks", st.cand.id, "harbor", ".keep").parent
+    for agent, job in (("nop", nop), ("oracle", ora)):
+        for i, t in enumerate(job.trials):
+            body = f"agent: {agent}\ntrial: {i + 1}\nreward: {t.reward}\nverifier: {t.verifier_log.strip()}\n"
+            pl = job.job_dir / t.name / "verifier" / "pytest.log" if job.job_dir else None
+            if pl and pl.exists():
+                txt = pl.read_text(errors="replace")
+                body += "\n--- end of pytest.log ---\n" + txt[-2500:]
+            (logs / f"{agent}-{i + 1}.log").write_text(body)
     data = {"nop_rewards": nop.rewards, "oracle_rewards": ora.rewards, "k": repeats,
             "nop_errors": [t.error for t in nop.trials if t.error],
             "oracle_errors": [t.error for t in ora.trials if t.error]}

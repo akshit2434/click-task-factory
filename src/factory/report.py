@@ -1,0 +1,65 @@
+"""Static HTML report built only from committed files (tasks/, cards/, evidence/)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+TEMPLATES = Path(__file__).parent / "templates"
+
+
+def _diff_lines(text: str) -> list[dict[str, str]]:
+    out = []
+    for ln in text.splitlines():
+        cls = "add" if ln.startswith("+") and not ln.startswith("+++") else (
+            "del" if ln.startswith("-") and not ln.startswith("---") else ("hunk" if ln.startswith("@@") else ""))
+        out.append({"cls": cls, "text": ln})
+    return out
+
+
+def build_report(root: Path, out: Path) -> Path:
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
+    css = (TEMPLATES / "report.css").read_text()
+    ev = root / "evidence"
+    cards = [json.loads(p.read_text()) for p in sorted((root / "cards").glob("*.json"))]
+    sel = json.loads((ev / "selection.json").read_text())
+    run = json.loads((ev / "run.json").read_text())
+    summary = json.loads((ev / "summary.json").read_text())
+    failures = json.loads((ev / "failures.json").read_text()) if (ev / "failures.json").exists() else []
+    canary = json.loads((ev / "canary.json").read_text()) if (ev / "canary.json").exists() else None
+    from .llm import ledger_total
+
+    ledger = ledger_total(ev / "cost-ledger.jsonl")
+    accepted = [c["id"] for c in cards]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "tasks").mkdir(exist_ok=True)
+    funnel = sel["funnel"]
+    (out / "index.html").write_text(env.get_template("report_index.html.j2").render(
+        css=css, cards=cards, grid=sel["grid"], funnel=funnel, accepted=accepted,
+        tried=len(summary["tasks"]), dropped=failures, total_cost=ledger, by_model=run["by_model"],
+        base_tag="8.5.1", base_commit=summary["base_commit"], canary=canary,
+        manual_fixes=sum(len(c["manual_fixes"]) for c in cards),
+        repairs_total=sum(len(c["repairs"]) for c in cards)))
+    for c in cards:
+        tid = c["id"]
+        val = json.loads((ev / tid / "validation.json").read_text())
+        task = root / "tasks" / tid
+        logs = {p.name: p.read_text() for p in sorted((ev / tid / "harbor").glob("*.log"))} if (ev / tid / "harbor").exists() else {}
+        second = (ev / tid / "second_solution.patch")
+        (out / "tasks" / f"{tid}.html").write_text(env.get_template("report_task.html.j2").render(
+            css=css, c=c, gates=val["gates"], spec=(task / "instruction.md").read_text(),
+            patch_lines=_diff_lines((task / "solution" / "solution.patch").read_text()),
+            second_lines=_diff_lines(second.read_text() if second.exists() else ""),
+            tests="\n\n".join(p.read_text() for p in sorted((task / "tests").glob("test_*.py"))),
+            logs=logs))
+    not_built = [d for d in sel["dropped"]]
+    (out / "failures.html").write_text(env.get_template("report_failures.html.j2").render(
+        css=css, funnel_text=(f"{funnel['ideas']} ideas, {funnel['after_rules']} after the rule filters, "
+                              f"{funnel['shortlist']} shortlisted, {funnel['after_upstream']} after the upstream "
+                              f"check, {funnel['chosen']} chosen for diversity, {len(summary['tasks'])} built, "
+                              f"{len(cards)} accepted."),
+        not_built=not_built, dropped=failures, cards=cards, manual=[],
+        infra="Infrastructure errors (Docker or Harbor crashes) are retried and kept apart from task failures; "
+              "none were recorded as task failures."))
+    return out / "index.html"

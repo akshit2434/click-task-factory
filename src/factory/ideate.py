@@ -7,7 +7,6 @@ from pathlib import Path
 from . import config
 from .ctx import Ctx
 from .models import Ideas
-from .prepare import jenv
 
 PROMPTS = Path(__file__).parent / "prompts"
 

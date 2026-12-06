@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>failures and fixes</title>
+<style>{{ css }}</style><main>
+<nav><a href="index.html">overview</a><a href="failures.html">failures and fixes</a></nav>
+<h1>Failures and fixes</h1>
+<h2>Funnel: ideas in, tasks out</h2>
+<p>{{ funnel_text }}</p>
+<h2>Candidates dropped before building</h2>
+<table><tr><th>Candidate</th><th>Reason</th></tr>{% for d in not_built %}<tr><td>{{ d.id }}</td><td>{{ d.reason }}</td></tr>{% endfor %}</table>
+<h2>Candidates built but not accepted</h2>
+{% if dropped %}{% for d in dropped %}<h3>{{ d.id }}</h3><p>{{ d.failure }} (repairs {{ d.repairs }})</p>
+{% if d.repair_log %}<table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>{% for r in d.repair_log %}<tr><td>{{ r.n }}</td><td>{{ r.gate }}</td><td>{{ r.blame }}</td><td>{{ r.action }}</td><td><pre>{{ r.failure }}</pre></td></tr>{% endfor %}</table>{% endif %}{% endfor %}{% else %}<p>None.</p>{% endif %}
+<h2>Repairs on accepted tasks</h2>
+{% for c in cards %}{% if c.repairs %}<h3>{{ c.id }}</h3><table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>{% for r in c.repairs %}<tr><td>{{ r.n }}</td><td>{{ r.gate }}</td><td>{{ r.blame }}</td><td>{{ r.action }}</td><td><pre>{{ r.failure }}</pre></td></tr>{% endfor %}</table>{% endif %}{% endfor %}
+<h2>Manual fixes</h2>
+{% if manual %}<ul>{% for m in manual %}<li>{{ m }}</li>{% endfor %}</ul>{% else %}<p>None. Every task package was produced by the pipeline.</p>{% endif %}
+<h2>Infrastructure errors</h2>
+<p>{{ infra }}</p>
+</main>

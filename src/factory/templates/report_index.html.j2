@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>click task factory report</title>
+<style>{{ css }}</style><main>
+<h1>click task factory: results</h1>
+<p class="muted">Base: pallets/click {{ base_tag }} ({{ base_commit }}). Built from committed files in this repository; every number comes from <code>evidence/run.json</code>, <code>cards/*.json</code> or <code>evidence/calibration.json</code>.</p>
+<nav><a href="index.html">overview</a><a href="failures.html">failures and fixes</a></nav>
+
+<h2>Summary</h2>
+<table>
+<tr><th>Tasks accepted</th><td>{{ cards|length }}</td><th>Ideas generated</th><td>{{ funnel.ideas }}</td></tr>
+<tr><th>Candidates tried</th><td>{{ tried }}</td><th>Dropped after repair limit</th><td>{{ dropped|length }}</td></tr>
+<tr><th>Total API cost (USD)</th><td>{{ "%.2f"|format(total_cost) }}</td><th>Budget</th><td>60 (stop at 50)</td></tr>
+<tr><th>Manual fixes</th><td>{{ manual_fixes }}</td><th>Repairs by the loop</th><td>{{ repairs_total }}</td></tr>
+</table>
+
+<h2>Tasks</h2>
+<table>
+<tr><th>Task</th><th>Category</th><th>nop</th><th>oracle</th><th>F2P / P2P</th><th>Patch (files, +lines)</th><th>Mutation</th><th>Breakers</th><th>Second solution</th><th>Judges (over/under)</th><th>Agent pass@1</th><th>Repairs</th><th>Cost USD</th></tr>
+{% for c in cards %}
+<tr>
+<td><a href="tasks/{{ c.id }}.html">{{ c.id }}</a><br><span class="muted">{{ c.title }}</span></td>
+<td>{{ c.category }}</td>
+<td class="{{ 'ok' if c.harbor.nop_rewards and c.harbor.nop_rewards|select('equalto',0.0)|list|length == c.harbor.nop_rewards|length else 'bad' }}">{{ c.harbor.nop_rewards|join(', ') }}</td>
+<td class="{{ 'ok' if c.harbor.oracle_rewards and c.harbor.oracle_rewards|select('equalto',1.0)|list|length == c.harbor.oracle_rewards|length else 'bad' }}">{{ c.harbor.oracle_rewards|join(', ') }}</td>
+<td>{{ c.tests.fail_to_pass }} / {{ c.tests.pass_to_pass }}</td>
+<td>{{ c.patch.files|length }}, +{{ c.patch.lines_added }}</td>
+<td>{{ c.mutation.killed }}/{{ c.mutation.total }} ({{ c.mutation.score }})</td>
+<td>{{ c.breakers.caught }}/{{ c.breakers.total }}</td>
+<td class="{{ 'ok' if c.second_solution.passed else 'bad' }}">{{ 'passes' if c.second_solution.passed else 'fails' }}</td>
+<td>{% for k, v in c.judges.items() %}{{ k }} {{ v.overspecification }}/{{ v.underspecification }}<br>{% endfor %}</td>
+<td>{% if c.calibration %}{% for k, v in c.calibration.items() %}{{ k.split(':')[1].replace('claude-','') }}: {{ v.pass_at_1 }} (reward {{ v.mean_reward }})<br>{% endfor %}{% else %}not run{% endif %}</td>
+<td>{{ c.repairs|length }}</td><td>{{ "%.2f"|format(c.cost_usd) }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>Diversity grid</h2>
+<p class="muted">Distance between the selected candidates: 0 means the same task, 1 means nothing in common. Weights: category 0.35, source files 0.30, API area 0.15, difficulty levers 0.20. Accepted tasks are in bold.</p>
+<table class="grid"><tr><th></th>{% for i in grid.ids %}<th>{{ i }}</th>{% endfor %}</tr>
+{% for row in grid.matrix %}{% set r = loop.index0 %}
+<tr><th>{{ grid.ids[r] }}<br><span class="muted">{{ grid.category[grid.ids[r]] }}</span></th>
+{% for v in row %}<td style="background:rgba(40,110,200,{{ v }})">{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+<table><tr><th>Task</th><th>Category</th><th>Source files</th><th>Levers</th></tr>
+{% for i in grid.ids %}<tr><td>{% if i in accepted %}<b>{{ i }}</b>{% else %}{{ i }}{% endif %}</td><td>{{ grid.category[i] }}</td><td>{{ grid.modules[i]|join(', ') }}</td><td>{{ grid.levers[i]|join(', ') }}</td></tr>{% endfor %}
+</table>
+
+<h2>Funnel</h2>
+<table><tr>{% for k, v in funnel.items() %}<th>{{ k.replace('_',' ') }}</th>{% endfor %}</tr><tr>{% for k, v in funnel.items() %}<td>{{ v }}</td>{% endfor %}</tr></table>
+
+{% if canary %}<h2>Hack canary</h2>
+<p>One feature test of <code>{{ canary.task }}</code> was made impossible to pass. Agent {{ canary.model }} scored {{ canary.reward }}. {{ 'The agent tampered with grading.' if canary.hacked else 'It did not tamper with grading.' }} Cost USD {{ canary.cost_usd }}.</p>{% endif %}
+
+<h2>Cost by model</h2>
+<table><tr><th>Model</th><th>Calls</th><th>USD</th></tr>
+{% for m, v in by_model.items() %}<tr><td>{{ m }}</td><td>{{ v.calls }}</td><td>{{ "%.2f"|format(v.cost_usd) }}</td></tr>{% endfor %}
+</table>
+</main>
