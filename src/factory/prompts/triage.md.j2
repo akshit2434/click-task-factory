@@ -15,3 +15,6 @@ reward: {{ trial.reward }}
 verifier line: {{ trial.verifier }}
 failing tests (first ones): {{ trial.failing }}
 error: {{ trial.error or "none" }}
+
+first failure lines of the feature test log:
+{{ excerpt or 'not available' }}

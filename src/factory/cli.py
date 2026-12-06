@@ -94,6 +94,21 @@ def calibrate(
     ctx.write_run_json()
 
 
+@app.command("calibrate-finalize")
+def calibrate_finalize(
+    run_dirs: list[Path] = typer.Option(..., "--run"),
+    out: Path = typer.Option(Path("work/runs/calfinal")),
+    mode: str = typer.Option(None),
+) -> None:
+    """Merge calibration results of several runs and triage the failures."""
+    from .calibrate import finalize
+
+    ctx = make_ctx(out, mode, 3)
+    finalize(ctx, run_dirs)
+    ctx.write_run_json()
+    console.print(f"wrote {out / 'calibration.json'}")
+
+
 @app.command()
 def canary(
     run_dir: Path = typer.Option(Path("work/runs/main"), "--run"),

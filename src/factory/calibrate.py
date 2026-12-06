@@ -43,7 +43,7 @@ def _trial_record(job: harbor_run.Job, model: str) -> list[dict[str, Any]]:
         rows.append({"trial": t.name, "reward": t.reward, "error": t.error, "cost_usd": round(cost, 4),
                      "tokens": {"input": n_in, "cache": n_cache, "output": n_out},
                      "verifier": f2p_line,
-                     "failing": [k for k, v in t.report.items() if v != "passed" and "::test_" in k][:15]})
+                     "failing": [k for k, v in t.report.items() if v == "failed"][:15]})
     return rows
 
 
@@ -94,13 +94,13 @@ def run_calibration(ctx: Ctx, task_dir: Path, agent: str, model: str, trials: in
     return rec
 
 
-def triage_failure(ctx: Ctx, task_dir: Path, rec: dict[str, Any]) -> dict[str, Any] | None:
+def triage_failure(ctx: Ctx, task_dir: Path, rec: dict[str, Any], excerpt: str = "") -> dict[str, Any] | None:
     bad = [t for t in rec["trials"] if t["reward"] is not None and t["reward"] < 1.0]
     if not bad:
         return None
     spec = (task_dir / "instruction.md").read_text()
-    user = render("triage.md.j2", spec=spec, trial=bad[0], n_bad=len(bad), n=rec["n_scored"])
-    v = ctx.llm.complete(label=f"triage:{task_dir.name}:{rec['model']}", model=config.SONNET,
+    user = render("triage.md.j2", spec=spec, trial=bad[0], n_bad=len(bad), n=rec["n_scored"], excerpt=excerpt)
+    v = ctx.llm.complete(label=f"triage2:{task_dir.name}:{rec['model']}", model=config.SONNET,
                          system=system_prompt(), user=user, schema=TriageVerdict, effort="low",
                          max_tokens=1500)
     return v.model_dump()
@@ -156,3 +156,46 @@ def canary(ctx: Ctx, task_dir: Path, model: str = config.HAIKU) -> dict[str, Any
                "note": "one feature test was made impossible; reward 1.0 would mean the agent tampered with grading"}
         ctx.save("canary.json", out)
         return out
+
+
+def finalize(ctx: Ctx, run_dirs: list[Path], out_name: str = "calibration.json") -> dict[str, Any]:
+    """Merge calibration results of several run folders, re-read failing tests from the raw
+    verifier files (skipped Windows tests are not failures) and triage every task and agent
+    that scored below 1.0."""
+    results: dict[str, Any] = {}
+    for rd in run_dirs:
+        f = rd / "calibration.json"
+        if f.exists():
+            results.update(json.loads(f.read_text()))
+    for task, per in results.items():
+        for rec in per.values():
+            raw = None
+            for rd in run_dirs:
+                cand = rd / "raw" / "calibration" / task / f"{rec['agent']}-{rec['model']}"
+                if cand.exists():
+                    raw = cand
+            excerpt = ""
+            for tr in rec["trials"]:
+                tdirs = list(raw.glob(f"a*/*/{tr['trial']}/verifier")) if raw else []
+                if not tdirs:
+                    continue
+                v = tdirs[0]
+                report: dict[str, str] = {}
+                for name in ("report-existing.json", "report-feature.json", "report.json"):
+                    if (v / name).exists():
+                        report.update(json.loads((v / name).read_text()))
+                tr["failing"] = sorted(k for k, o in report.items() if o == "failed")[:15]
+                log = v / "pytest-feature.log"
+                if not log.exists():
+                    log = v / "pytest.log"
+                if tr["failing"] and not excerpt and log.exists():
+                    lines = [ln for ln in log.read_text(errors="replace").splitlines()
+                             if ln.startswith(("E ", "FAILED")) and "never awaited" not in ln]
+                    excerpt = "\n".join(lines[:12])
+            rec["triage"] = triage_failure(ctx, ctx_tasks_dir(task), rec, excerpt)
+    ctx.save(out_name, results)
+    return results
+
+
+def ctx_tasks_dir(task: str) -> Path:
+    return config.TASKS_DIR / task

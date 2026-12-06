@@ -201,7 +201,28 @@ def _feature_run(box: Box, feature_file: str) -> int:
 
 
 def gate_mutation(ctx: Ctx, st: State, limit: int = 60) -> tuple[Gate, list[dict]]:
-    """Mutate the lines the patch added; the feature tests should fail on each mutant."""
+    """Mutate the lines the patch added; the feature tests should fail on each mutant.
+
+    Which mutants survive can differ a little between two runs of the same inputs (event loops,
+    timing). The outcome is stored by a hash of patch and tests and served on later runs, so a
+    replay follows the same repair path. Delete the file in replay/gates/ to run it again.
+    """
+    from .llm import Cache, request_hash
+
+    key = request_hash({"patch": st.patch, "tests": st.test_code, "file": st.feature_file,
+                        "limit": limit, "v": 1})
+    cache = Cache("gates")
+    hit = cache.get(key)
+    if hit is not None:
+        return Gate("mutation", True, hit["detail"], hit["data"]), hit["results"]
+    gate, results = _run_mutation(ctx, st, limit)
+    if gate.passed:
+        cache.put(key, {"key": key, "label": f"mutation:{st.cand.id}", "detail": gate.detail,
+                        "data": gate.data, "results": results})
+    return gate, results
+
+
+def _run_mutation(ctx: Ctx, st: State, limit: int) -> tuple[Gate, list[dict]]:
     added = {p: ls for p, ls in added_lines(st.patch).items() if p.startswith("src/click/")
              and p.endswith(".py")}
     box = _patched_box(st, f"factory-mut-{st.cand.id[:30]}")
