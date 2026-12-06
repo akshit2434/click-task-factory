@@ -23,8 +23,8 @@
   "has_changelog": true
  },
  "tests": {
-  "fail_to_pass": 27,
-  "pass_to_pass": 2436
+  "fail_to_pass": 26,
+  "pass_to_pass": 2437
  },
  "harbor": {
   "runs": 3,
@@ -129,13 +129,13 @@
   {
    "action": "rewrite tests",
    "blame": "test",
-   "failure": "1 feature tests fail with the reference patch: ['tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]']\n= FAILURES ===================================\n_________________ test_non_env_sources_have_no_suffix[prompt] __________________\ntests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix\n    assert result.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result SystemExit(1)>.exit_code\n=========================== short test summary info ============================\nFAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]\n1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed ",
+   "failure": "1 feature tests fail with the reference patch: ['tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]']\n= FAILURES ===================================\n_________________ test_non_env_sources_have_no_suffix[prompt] __________________\ntests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix\n    assert result.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result SystemExit(1)>.exit_code\n=========================== short test summary info ============================\nFAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]\n1 failed, 28 passed ",
    "gate": "fail_to_pass",
    "n": 1,
-   "note": "The prompt case fails because it assumes a callback `BadParameter` for a prompted value produces exit code 2 and an `Invalid value for '--port': nope` line. In click 8.5.1, a bad prompted value makes the prompt ask again. With only one line of input the prompt then aborts and exits with code 1. That behaviour has nothing to do with this feature. The request only says a value from a prompt gets no "
+   "note": "The prompt case of the test expects exit code 2 and the line `Error: Invalid value for '--port': nope`. In click, a `BadParameter` raised while handling a prompted value is not a final usage error. The prompt prints the error and asks again. With input `5\\n` only, the input runs out and click aborts with exit code 1. That is 8.5.1 behaviour, and the request asks for exactly that: for values from a"
   }
  ],
  "manual_fixes": [],
  "calibration": null,
- "cost_usd": 1.7754
+ "cost_usd": 2.5511
 }

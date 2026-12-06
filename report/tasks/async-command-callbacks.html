@@ -17,36 +17,32 @@ code{background:#eceff4;padding:1px 4px}
 
 <h2>Checks</h2>
 <table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
-<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>26 fail-to-pass, 2436 pass-to-pass (2 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>22/23 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
+<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>22/23 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
 </table>
 <p>Harbor: nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. Lint ignored rules: [&#39;shared-verifier&#39;].
 Mutation 22/23. Breakers caught 4/4.</p>
 
 <h2>Repairs</h2>
 <table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>
-<tr><td>1</td><td>fail_to_pass</td><td>patch</td><td>rewrite patch</td><td><pre>the reference patch breaks 1 existing tests, e.g. [&#39;tests/test_basic.py::test_param_named_help[no-collision]&#39;]
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/core.py:1565: in main
-    rv = self.invoke(ctx)
-         ^^^^^^^^^^^^^^^^
-src/click/core.py:2059: in invoke
-    return _process_result(sub_ctx.command.invoke(sub_ctx))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/core.py:2028: in _process_result
-    value = ctx.invoke(self._result_callback, value, **ctx.params)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/core.py:916: in invoke
-    return callback(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/core.py:195</pre></td></tr></table>
+<tr><td>1</td><td>fail_to_pass</td><td>patch</td><td>rewrite patch</td><td><pre>1 feature tests fail with the reference patch: [&#39;tests/test_async_command_callbacks.py::test_chained_result_callbacks_mixing_sync_and_async&#39;]
+ction(*args)
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/main.py&#34;, line 336, in pytest_cmdline_main
+  |     return wrap_session(config, _main)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/main.py&#34;, line 331, in wrap_session
+  |     config._ensure_unconfigure()
+  |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/config/__init__.py&#34;, line 1131, in _ensure_unconfigure
+  |     self._cleanup_stack.close()
+  |   File &#34;/usr/local/lib/pytho</pre></td></tr><tr><td>2</td><td>mutation_gaps</td><td>test</td><td>rewrite tests</td><td><pre>behaviours the spec states but no test checks: A decorator made with make_pass_decorator on an async def function must pass the found object as the first argument and return the coroutine&#39;s result, and must not raise an error when the object is present.</pre></td></tr></table>
 
 <h2>Mutation survivors</h2>
 <table><tr><th>File</th><th>Line</th><th>Kind</th><th>Before</th><th>After</th><th>Triage</th></tr>
-<tr><td>src/click/decorators.py</td><td>103</td><td>if-negate</td><td><code>if ensure:</code></td><td><code>if not ensure:</code></td><td>unstated</td></tr></table>
+<tr><td>src/click/decorators.py</td><td>107</td><td>if-negate</td><td><code>if ensure:</code></td><td><code>if not ensure:</code></td><td>stated</td></tr></table>
 
 <h2>Breakers</h2>
 <table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
-<tr><td>chained-result-callback-not-awaited</td><td>R4</td><td>When result callbacks are chained, the newly added callback is called directly instead of through _run_callback, so an async second callback returns an un-awaited coroutine.</td><td class="ok">True</td></tr><tr><td>async-pass-obj-passes-context</td><td>R6</td><td>The async branch of pass_obj passes the current Context as the first argument instead of ctx.obj.</td><td class="ok">True</td></tr><tr><td>shared-event-loop</td><td>R11</td><td>All async callbacks run on one cached module-level event loop instead of a new loop per callback, so a group and its subcommand share the same loop.</td><td class="ok">True</td></tr><tr><td>sync-returned-coroutine-awaited</td><td>R5</td><td>A plain def callback that returns a coroutine object has that coroutine run to completion instead of returning the object unchanged.</td><td class="ok">True</td></tr></table>
+<tr><td>chained-result-callback-not-awaited</td><td>R4</td><td>When result callbacks are chained, the earlier callback is called directly, so an async earlier callback passes an unawaited coroutine object to the next one.</td><td class="ok">True</td></tr><tr><td>async-pass-obj-passes-context</td><td>R6</td><td>The async branch of pass_obj passes the whole context instead of ctx.obj as the first argument.</td><td class="ok">True</td></tr><tr><td>sync-returned-coroutine-awaited</td><td>R5</td><td>A plain def callback that returns a coroutine object has that coroutine run and awaited instead of returned unchanged.</td><td class="ok">True</td></tr><tr><td>async-usage-error-rewrapped</td><td>R8</td><td>A UsageError raised inside an async callback is replaced with a plain ClickException, so it no longer propagates unchanged and gives exit code 1 instead of 2.</td><td class="ok">True</td></tr></table>
 
 
 
@@ -119,7 +115,7 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 | Group with `invoke_without_command=True` and an async callback, no subcommand | The group coroutine runs and its result goes to the result callback. |
 </pre>
 <h2>Reference patch</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
-<span class="">index 9fdc700..1ae6e22 100644</span>
+<span class="">index 9fdc700..155d11d 100644</span>
 <span class="">--- a/CHANGES.md</span>
 <span class="">+++ b/CHANGES.md</span>
 <span class="hunk">@@ -1,3 +1,13 @@</span>
@@ -127,94 +123,94 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 <span class="add">+</span>
 <span class="add">+Unreleased</span>
 <span class="add">+</span>
-<span class="add">+- Callbacks that are coroutine functions (`async def`) are run to completion in</span>
-<span class="add">+  a new event loop by {meth}`Context.invoke`, like `asyncio.run()`. This covers</span>
-<span class="add">+  command, group and result callbacks. `pass_context`, `pass_obj`,</span>
-<span class="add">+  `pass_meta_key` and `make_pass_decorator` keep `async def` functions async.</span>
-<span class="add">+  {issue}`2033`</span>
+<span class="add">+- A callback that is a coroutine function (`async def`) is run to completion</span>
+<span class="add">+  in a new event loop by {meth}`Context.invoke`, the same way `asyncio.run()`</span>
+<span class="add">+  does. This covers command, group and result callbacks. `pass_context`,</span>
+<span class="add">+  `pass_obj`, `pass_meta_key` and `make_pass_decorator` work with `async def`</span>
+<span class="add">+  functions. {issue}`2033`</span>
 <span class="add">+</span>
 <span class=""> ## Version 8.5.1</span>
 <span class=""> </span>
 <span class=""> Released 2026-11-09</span>
 <span class="">diff --git a/docs/commands.md b/docs/commands.md</span>
-<span class="">index ba064f5..777a851 100644</span>
+<span class="">index ba064f5..9125667 100644</span>
 <span class="">--- a/docs/commands.md</span>
 <span class="">+++ b/docs/commands.md</span>
-<span class="hunk">@@ -45,6 +45,29 @@ Here is what this looks like:</span>
-<span class="">     invoke(cli, prog_name=&#39;tool.py&#39;, args=[&#39;--debug&#39;, &#39;sync&#39;])</span>
-<span class=""> ```</span>
-<span class=""> </span>
+<span class="hunk">@@ -465,3 +465,36 @@ know:</span>
+<span class=""> - When a Click script is invoked as command line application (through</span>
+<span class="">   {meth}`Command.main`) the return value is ignored unless the</span>
+<span class="">   `standalone_mode` is disabled in which case it&#39;s bubbled through.</span>
+<span class="add">+</span>
 <span class="add">+## Async Callbacks</span>
 <span class="add">+</span>
-<span class="add">+A callback can be an `async def` function. Click runs the coroutine to</span>
-<span class="add">+completion in a new event loop, the same way `asyncio.run()` does, and uses its</span>
-<span class="add">+result as the return value. This works for command, group and result callbacks,</span>
-<span class="add">+and for {meth}`Context.invoke` and {meth}`Context.forward`. Each async callback</span>
-<span class="add">+gets its own event loop, so a group and its subcommand do not share a loop.</span>
+<span class="add">+```{versionadded} 8.6</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class="add">+A callback can be a coroutine function defined with `async def`. When</span>
+<span class="add">+{meth}`Context.invoke` calls such a callback, Click runs the coroutine to</span>
+<span class="add">+completion in a new event loop, the same way {func}`asyncio.run` does, and</span>
+<span class="add">+returns its result. This applies to command callbacks, group callbacks, result</span>
+<span class="add">+callbacks and functions or commands called with {meth}`Context.invoke` or</span>
+<span class="add">+{meth}`Context.forward`.</span>
 <span class="add">+</span>
 <span class="add">+```python</span>
 <span class="add">+import asyncio</span>
+<span class="add">+import click</span>
 <span class="add">+</span>
 <span class="add">+@click.command()</span>
 <span class="add">+@click.option(&#34;--name&#34;, default=&#34;world&#34;)</span>
 <span class="add">+async def hello(name):</span>
-<span class="add">+    await asyncio.sleep(1)</span>
+<span class="add">+    await asyncio.sleep(0)</span>
 <span class="add">+    click.echo(f&#34;Hello {name}!&#34;)</span>
 <span class="add">+```</span>
 <span class="add">+</span>
-<span class="add">+The `pass_context`, `pass_obj` and `make_pass_decorator` decorators work on</span>
-<span class="add">+`async def` functions too. Because Click starts a new event loop, an async</span>
-<span class="add">+callback can&#39;t be invoked while an event loop is already running in the</span>
-<span class="add">+current thread; that raises a `RuntimeError`.</span>
+<span class="add">+Each async callback gets its own event loop. A group callback and its</span>
+<span class="add">+subcommand callback do not share a loop. Because a new loop is started,</span>
+<span class="add">+invoking an async callback while an event loop is already running in the</span>
+<span class="add">+current thread raises a {exc}`RuntimeError`.</span>
 <span class="add">+</span>
-<span class=""> ## Nested Handling and Contexts</span>
-<span class=""> </span>
-<span class=""> As you can see from the earlier example, the basic command group accepts a</span>
+<span class="add">+{func}`pass_context`, {func}`pass_obj`, {func}`decorators.pass_meta_key` and</span>
+<span class="add">+decorators made with {func}`make_pass_decorator` work with `async def`</span>
+<span class="add">+functions as well. Sync callbacks are not changed; a plain `def` callback that</span>
+<span class="add">+returns a coroutine object returns it as is.</span>
 <span class="">diff --git a/src/click/core.py b/src/click/core.py</span>
-<span class="">index e4b6b57..e4a58d8 100644</span>
+<span class="">index e4b6b57..2db47c3 100644</span>
 <span class="">--- a/src/click/core.py</span>
 <span class="">+++ b/src/click/core.py</span>
-<span class="hunk">@@ -125,6 +125,32 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -&gt; list[tuple[V, ...]]:</span>
+<span class="hunk">@@ -125,6 +125,26 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -&gt; list[tuple[V, ...]]:</span>
 <span class="">     return list(zip(*repeat(iter(iterable), batch_size), strict=False))</span>
 <span class=""> </span>
 <span class=""> </span>
-<span class="add">+def _run_callback(</span>
-<span class="add">+    callback: t.Callable[..., t.Any], /, *args: t.Any, **kwargs: t.Any</span>
-<span class="add">+) -&gt; t.Any:</span>
-<span class="add">+    &#34;&#34;&#34;Call ``callback``. If it is a coroutine function, run the coroutine</span>
-<span class="add">+    to completion in a new event loop, like :func:`asyncio.run`, and</span>
-<span class="add">+    return its result.</span>
+<span class="add">+def _run_callback(callback: t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any) -&gt; V:</span>
+<span class="add">+    &#34;&#34;&#34;Call ``callback`` with the given arguments. If it is a coroutine</span>
+<span class="add">+    function, run the coroutine to completion in a new event loop, the</span>
+<span class="add">+    same way :func:`asyncio.run` does, and return its result.</span>
 <span class="add">+    &#34;&#34;&#34;</span>
 <span class="add">+    if not inspect.iscoroutinefunction(callback):</span>
 <span class="add">+        return callback(*args, **kwargs)</span>
 <span class="add">+</span>
 <span class="add">+    import asyncio</span>
 <span class="add">+</span>
-<span class="add">+    # Check before creating the coroutine, so that no un-awaited</span>
-<span class="add">+    # coroutine is left behind if a loop is already running.</span>
-<span class="add">+    try:</span>
-<span class="add">+        asyncio.get_running_loop()</span>
-<span class="add">+    except RuntimeError:</span>
-<span class="add">+        pass</span>
-<span class="add">+    else:</span>
-<span class="add">+        raise RuntimeError(</span>
-<span class="add">+            &#34;Cannot run an async callback while an event loop is running.&#34;</span>
-<span class="add">+        )</span>
+<span class="add">+    coro = callback(*args, **kwargs)</span>
 <span class="add">+</span>
-<span class="add">+    return asyncio.run(callback(*args, **kwargs))</span>
+<span class="add">+    try:</span>
+<span class="add">+        return asyncio.run(coro)  # type: ignore[no-any-return]</span>
+<span class="add">+    except BaseException:</span>
+<span class="add">+        # Avoid a &#34;never awaited&#34; warning if the loop could not start.</span>
+<span class="add">+        coro.close()</span>
+<span class="add">+        raise</span>
 <span class="add">+</span>
 <span class="add">+</span>
 <span class=""> @contextmanager</span>
 <span class=""> def augment_usage_errors(</span>
 <span class="">     ctx: Context, param: Parameter | None = None</span>
-<span class="hunk">@@ -871,6 +897,14 @@ class Context:</span>
+<span class="hunk">@@ -871,6 +891,13 @@ class Context:</span>
 <span class="">             (options and click arguments) must be keyword arguments and Click</span>
 <span class="">             will fill in defaults.</span>
 <span class=""> </span>
 <span class="add">+        If the callback is a coroutine function, it is run to completion</span>
-<span class="add">+        in a new event loop, like :func:`asyncio.run`, and its result is</span>
-<span class="add">+        returned. A :exc:`RuntimeError` is raised if an event loop is</span>
-<span class="add">+        already running in the current thread.</span>
+<span class="add">+        in a new event loop, the same way :func:`asyncio.run` does, and</span>
+<span class="add">+        the coroutine&#39;s result is returned.</span>
 <span class="add">+</span>
 <span class="add">+        .. versionchanged:: 8.6</span>
 <span class="add">+            Coroutine function callbacks are run in a new event loop.</span>
@@ -222,7 +218,7 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 <span class="">         .. versionchanged:: 8.0</span>
 <span class="">             All ``kwargs`` are tracked in :attr:`params` so they will be</span>
 <span class="">             passed if :meth:`forward` is called at multiple levels.</span>
-<span class="hunk">@@ -908,7 +942,7 @@ class Context:</span>
+<span class="hunk">@@ -908,7 +935,7 @@ class Context:</span>
 <span class="">             ctx = self</span>
 <span class=""> </span>
 <span class="">         with augment_usage_errors(self), ctx:</span>
@@ -231,18 +227,7 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 <span class=""> </span>
 <span class="">     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
 <span class="">         &#34;&#34;&#34;Similar to :meth:`invoke` but fills in default keyword</span>
-<span class="hunk">@@ -1934,6 +1968,10 @@ class Group(Command):</span>
-<span class="">         :param replace: if set to `True` an already existing result</span>
-<span class="">                         callback will be removed.</span>
-<span class=""> </span>
-<span class="add">+        .. versionchanged:: 8.6</span>
-<span class="add">+            The callback may be a coroutine function. Each chained</span>
-<span class="add">+            callback receives the awaited result of the previous one.</span>
-<span class="add">+</span>
-<span class="">         .. versionchanged:: 8.0</span>
-<span class="">             Renamed from ``resultcallback``.</span>
-<span class=""> </span>
-<span class="hunk">@@ -1948,8 +1986,8 @@ class Group(Command):</span>
+<span class="hunk">@@ -1948,8 +1975,8 @@ class Group(Command):</span>
 <span class="">                 return f</span>
 <span class=""> </span>
 <span class="">             def function(value: t.Any, /, *args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
@@ -254,7 +239,272 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 <span class="">             self._result_callback = rv = update_wrapper(t.cast(F, function), f)</span>
 <span class="">             return rv  # type: ignore[return-value]</span>
 <span class="">diff --git a/src/click/decorators.py b/src/click/decorators.py</span>
-<span class="">index 0c7b6c4..32c604e 100644</span>
+<span class="">index 0c7b6c4..73ed31c 100644</span>
+<span class="">--- a/src/click/decorators.py</span>
+<span class="">+++ b/src/click/decorators.py</span>
+<span class="hunk">@@ -10,6 +10,7 @@ from .core import Command</span>
+<span class=""> from .core import Context</span>
+<span class=""> from .core import Group</span>
+<span class=""> from .core import Option</span>
+<span class="add">+from .core import augment_usage_errors</span>
+<span class=""> from .core import Parameter</span>
+<span class=""> from .globals import get_current_context</span>
+<span class=""> from .utils import echo</span>
+<span class="hunk">@@ -28,8 +29,19 @@ FC = t.TypeVar(&#34;FC&#34;, bound=&#34;_AnyCallable | Command&#34;)</span>
+<span class=""> def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -&gt; t.Callable[P, R]:</span>
+<span class="">     &#34;&#34;&#34;Marks a callback as wanting to receive the current context</span>
+<span class="">     object as first argument.</span>
+<span class="add">+</span>
+<span class="add">+    .. versionchanged:: 8.6</span>
+<span class="add">+        Works with ``async def`` functions. The decorated function is a</span>
+<span class="add">+        coroutine function as well.</span>
+<span class="">     &#34;&#34;&#34;</span>
+<span class=""> </span>
+<span class="add">+    if inspect.iscoroutinefunction(f):</span>
+<span class="add">+</span>
+<span class="add">+        async def new_async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
+<span class="add">+            return await f(get_current_context(), *args, **kwargs)</span>
+<span class="add">+</span>
+<span class="add">+        return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, new_async_func), f)</span>
+<span class="add">+</span>
+<span class="">     def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
+<span class="">         return f(get_current_context(), *args, **kwargs)</span>
+<span class=""> </span>
+<span class="hunk">@@ -40,8 +52,19 @@ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
+<span class="">     &#34;&#34;&#34;Similar to :func:`pass_context`, but only pass the object on the</span>
+<span class="">     context onwards (:attr:`Context.obj`).  This is useful if that object</span>
+<span class="">     represents the state of a nested system.</span>
+<span class="add">+</span>
+<span class="add">+    .. versionchanged:: 8.6</span>
+<span class="add">+        Works with ``async def`` functions. The decorated function is a</span>
+<span class="add">+        coroutine function as well.</span>
+<span class="">     &#34;&#34;&#34;</span>
+<span class=""> </span>
+<span class="add">+    if inspect.iscoroutinefunction(f):</span>
+<span class="add">+</span>
+<span class="add">+        async def new_async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
+<span class="add">+            return await f(get_current_context().obj, *args, **kwargs)</span>
+<span class="add">+</span>
+<span class="add">+        return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, new_async_func), f)</span>
+<span class="add">+</span>
+<span class="">     def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
+<span class="">         return f(get_current_context().obj, *args, **kwargs)</span>
+<span class=""> </span>
+<span class="hunk">@@ -71,25 +94,43 @@ def make_pass_decorator(</span>
+<span class="">     :param object_type: the type of the object to pass.</span>
+<span class="">     :param ensure: if set to `True`, a new object will be created and</span>
+<span class="">                    remembered on the context if it&#39;s not there yet.</span>
+<span class="add">+</span>
+<span class="add">+    .. versionchanged:: 8.6</span>
+<span class="add">+        Works with ``async def`` functions. The decorated function is a</span>
+<span class="add">+        coroutine function as well.</span>
+<span class="">     &#34;&#34;&#34;</span>
+<span class=""> </span>
+<span class="add">+    def get_obj() -&gt; tuple[Context, T]:</span>
+<span class="add">+        ctx = get_current_context()</span>
+<span class="add">+</span>
+<span class="add">+        obj: T | None</span>
+<span class="add">+        if ensure:</span>
+<span class="add">+            obj = ctx.ensure_object(object_type)</span>
+<span class="add">+        else:</span>
+<span class="add">+            obj = ctx.find_object(object_type)</span>
+<span class="add">+</span>
+<span class="add">+        if obj is None:</span>
+<span class="add">+            raise RuntimeError(</span>
+<span class="add">+                &#34;Managed to invoke callback without a context&#34;</span>
+<span class="add">+                f&#34; object of type {object_type.__name__!r}&#34;</span>
+<span class="add">+                &#34; existing.&#34;</span>
+<span class="add">+            )</span>
+<span class="add">+</span>
+<span class="add">+        return ctx, obj</span>
+<span class="add">+</span>
+<span class="">     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
+<span class="del">-        def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
+<span class="del">-            ctx = get_current_context()</span>
+<span class="add">+        if inspect.iscoroutinefunction(f):</span>
+<span class=""> </span>
+<span class="del">-            obj: T | None</span>
+<span class="del">-            if ensure:</span>
+<span class="del">-                obj = ctx.ensure_object(object_type)</span>
+<span class="del">-            else:</span>
+<span class="del">-                obj = ctx.find_object(object_type)</span>
+<span class="add">+            async def new_async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
+<span class="add">+                ctx, obj = get_obj()</span>
+<span class=""> </span>
+<span class="del">-            if obj is None:</span>
+<span class="del">-                raise RuntimeError(</span>
+<span class="del">-                    &#34;Managed to invoke callback without a context&#34;</span>
+<span class="del">-                    f&#34; object of type {object_type.__name__!r}&#34;</span>
+<span class="del">-                    &#34; existing.&#34;</span>
+<span class="del">-                )</span>
+<span class="add">+                with augment_usage_errors(ctx), ctx:</span>
+<span class="add">+                    return await f(obj, *args, **kwargs)</span>
+<span class="add">+</span>
+<span class="add">+            return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, new_async_func), f)</span>
+<span class=""> </span>
+<span class="add">+        def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
+<span class="add">+            ctx, obj = get_obj()</span>
+<span class="">             return ctx.invoke(f, obj, *args, **kwargs)</span>
+<span class=""> </span>
+<span class="">         return update_wrapper(new_func, f)</span>
+<span class="hunk">@@ -109,10 +150,25 @@ def pass_meta_key(</span>
+<span class="">         inserted into the decorator&#39;s docstring. Defaults to &#34;the &#39;key&#39;</span>
+<span class="">         key from Context.meta&#34;.</span>
+<span class=""> </span>
+<span class="add">+    .. versionchanged:: 8.6</span>
+<span class="add">+        Works with ``async def`` functions. The decorated function is a</span>
+<span class="add">+        coroutine function as well.</span>
+<span class="add">+</span>
+<span class="">     .. versionadded:: 8.0</span>
+<span class="">     &#34;&#34;&#34;</span>
+<span class=""> </span>
+<span class="">     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
+<span class="add">+        if inspect.iscoroutinefunction(f):</span>
+<span class="add">+</span>
+<span class="add">+            async def new_async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
+<span class="add">+                ctx = get_current_context()</span>
+<span class="add">+                obj = ctx.meta[key]</span>
+<span class="add">+</span>
+<span class="add">+                with augment_usage_errors(ctx), ctx:</span>
+<span class="add">+                    return await f(obj, *args, **kwargs)</span>
+<span class="add">+</span>
+<span class="add">+            return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, new_async_func), f)</span>
+<span class="add">+</span>
+<span class="">         def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
+<span class="">             ctx = get_current_context()</span>
+<span class="">             obj = ctx.meta[key]</span>
+</pre>
+<h2>Second independent solution (diff)</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..8001408 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,13 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- Callbacks that are coroutine functions (`async def`) are run to completion</span>
+<span class="add">+  in a new event loop by {meth}`Context.invoke`, like {func}`asyncio.run`.</span>
+<span class="add">+  This covers command, group and result callbacks, and `ctx.invoke` /</span>
+<span class="add">+  `ctx.forward`. `pass_context`, `pass_obj`, `pass_meta_key` and</span>
+<span class="add">+  `make_pass_decorator` support `async def` functions. {issue}`2033`</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/commands.md b/docs/commands.md</span>
+<span class="">index ba064f5..8433dce 100644</span>
+<span class="">--- a/docs/commands.md</span>
+<span class="">+++ b/docs/commands.md</span>
+<span class="hunk">@@ -45,6 +45,33 @@ Here is what this looks like:</span>
+<span class="">     invoke(cli, prog_name=&#39;tool.py&#39;, args=[&#39;--debug&#39;, &#39;sync&#39;])</span>
+<span class=""> ```</span>
+<span class=""> </span>
+<span class="add">+## Async Callbacks</span>
+<span class="add">+</span>
+<span class="add">+Callbacks may be coroutine functions (`async def`). Whenever Click calls a</span>
+<span class="add">+callback through {meth}`Context.invoke`, which includes command and group</span>
+<span class="add">+callbacks, result callbacks, and `ctx.invoke` / `ctx.forward` calls, a</span>
+<span class="add">+coroutine function is run to completion in a new event loop, the same way</span>
+<span class="add">+{func}`asyncio.run` does, and its result is returned. Each async callback gets</span>
+<span class="add">+its own event loop, so a group callback and its subcommand callback do not</span>
+<span class="add">+share one. {func}`pass_context`, {func}`pass_obj`, {func}`make_pass_decorator`</span>
+<span class="add">+and {func}`decorators.pass_meta_key` work on `async def` functions too.</span>
+<span class="add">+</span>
+<span class="add">+```python</span>
+<span class="add">+import asyncio</span>
+<span class="add">+import click</span>
+<span class="add">+</span>
+<span class="add">+@click.command()</span>
+<span class="add">+@click.option(&#34;--name&#34;, default=&#34;world&#34;)</span>
+<span class="add">+async def hello(name):</span>
+<span class="add">+    await asyncio.sleep(0)</span>
+<span class="add">+    click.echo(f&#34;Hello {name}!&#34;)</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class="add">+Since a new event loop is started, invoking an async callback while an event</span>
+<span class="add">+loop is already running in the current thread raises {exc}`RuntimeError`.</span>
+<span class="add">+A regular `def` callback that returns a coroutine object is not affected; the</span>
+<span class="add">+object is returned as is.</span>
+<span class="add">+</span>
+<span class=""> ## Nested Handling and Contexts</span>
+<span class=""> </span>
+<span class=""> As you can see from the earlier example, the basic command group accepts a</span>
+<span class="">diff --git a/src/click/core.py b/src/click/core.py</span>
+<span class="">index e4b6b57..81c03c1 100644</span>
+<span class="">--- a/src/click/core.py</span>
+<span class="">+++ b/src/click/core.py</span>
+<span class="hunk">@@ -125,6 +125,29 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -&gt; list[tuple[V, ...]]:</span>
+<span class="">     return list(zip(*repeat(iter(iterable), batch_size), strict=False))</span>
+<span class=""> </span>
+<span class=""> </span>
+<span class="add">+def _call_callback(callback: t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any) -&gt; V:</span>
+<span class="add">+    &#34;&#34;&#34;Call ``callback``. If it is a coroutine function, run it to</span>
+<span class="add">+    completion in a new event loop, like :func:`asyncio.run`, and return</span>
+<span class="add">+    its result.</span>
+<span class="add">+    &#34;&#34;&#34;</span>
+<span class="add">+    if not inspect.iscoroutinefunction(callback):</span>
+<span class="add">+        return callback(*args, **kwargs)</span>
+<span class="add">+</span>
+<span class="add">+    import asyncio</span>
+<span class="add">+</span>
+<span class="add">+    async def run() -&gt; t.Any:</span>
+<span class="add">+        return await callback(*args, **kwargs)</span>
+<span class="add">+</span>
+<span class="add">+    coro = run()</span>
+<span class="add">+</span>
+<span class="add">+    try:</span>
+<span class="add">+        return asyncio.run(coro)  # type: ignore[no-any-return]</span>
+<span class="add">+    finally:</span>
+<span class="add">+        # Avoid a &#34;never awaited&#34; warning if asyncio.run refused to start,</span>
+<span class="add">+        # for example because an event loop is already running.</span>
+<span class="add">+        coro.close()</span>
+<span class="add">+</span>
+<span class="add">+</span>
+<span class=""> @contextmanager</span>
+<span class=""> def augment_usage_errors(</span>
+<span class="">     ctx: Context, param: Parameter | None = None</span>
+<span class="hunk">@@ -871,6 +894,13 @@ class Context:</span>
+<span class="">             (options and click arguments) must be keyword arguments and Click</span>
+<span class="">             will fill in defaults.</span>
+<span class=""> </span>
+<span class="add">+        If the callback is a coroutine function (``async def``), it is run</span>
+<span class="add">+        to completion in a new event loop, like :func:`asyncio.run`, and</span>
+<span class="add">+        its result is returned.</span>
+<span class="add">+</span>
+<span class="add">+        .. versionchanged:: 8.6</span>
+<span class="add">+            Coroutine function callbacks are run in a new event loop.</span>
+<span class="add">+</span>
+<span class="">         .. versionchanged:: 8.0</span>
+<span class="">             All ``kwargs`` are tracked in :attr:`params` so they will be</span>
+<span class="">             passed if :meth:`forward` is called at multiple levels.</span>
+<span class="hunk">@@ -908,7 +938,7 @@ class Context:</span>
+<span class="">             ctx = self</span>
+<span class=""> </span>
+<span class="">         with augment_usage_errors(self), ctx:</span>
+<span class="del">-            return callback(*args, **kwargs)</span>
+<span class="add">+            return _call_callback(callback, *args, **kwargs)</span>
+<span class=""> </span>
+<span class="">     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
+<span class="">         &#34;&#34;&#34;Similar to :meth:`invoke` but fills in default keyword</span>
+<span class="hunk">@@ -1948,10 +1978,13 @@ class Group(Command):</span>
+<span class="">                 return f</span>
+<span class=""> </span>
+<span class="">             def function(value: t.Any, /, *args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
+<span class="del">-                inner = old_callback(value, *args, **kwargs)</span>
+<span class="del">-                return f(inner, *args, **kwargs)</span>
+<span class="add">+                inner = _call_callback(old_callback, value, *args, **kwargs)</span>
+<span class="add">+                return _call_callback(f, inner, *args, **kwargs)</span>
+<span class=""> </span>
+<span class="">             self._result_callback = rv = update_wrapper(t.cast(F, function), f)</span>
+<span class="add">+            # The combined function is sync and awaits async callbacks itself;</span>
+<span class="add">+            # don&#39;t let a copied coroutine marker make it look async.</span>
+<span class="add">+            function.__dict__.pop(&#34;_is_coroutine_marker&#34;, None)</span>
+<span class="">             return rv  # type: ignore[return-value]</span>
+<span class=""> </span>
+<span class="">         return decorator</span>
+<span class="">diff --git a/src/click/decorators.py b/src/click/decorators.py</span>
+<span class="">index 0c7b6c4..cf7f4ea 100644</span>
 <span class="">--- a/src/click/decorators.py</span>
 <span class="">+++ b/src/click/decorators.py</span>
 <span class="hunk">@@ -6,6 +6,7 @@ from functools import update_wrapper</span>
@@ -265,278 +515,7 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 <span class=""> from .core import Command</span>
 <span class=""> from .core import Context</span>
 <span class=""> from .core import Group</span>
-<span class="hunk">@@ -28,7 +29,16 @@ FC = t.TypeVar(&#34;FC&#34;, bound=&#34;_AnyCallable | Command&#34;)</span>
-<span class=""> def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -&gt; t.Callable[P, R]:</span>
-<span class="">     &#34;&#34;&#34;Marks a callback as wanting to receive the current context</span>
-<span class="">     object as first argument.</span>
-<span class="add">+</span>
-<span class="add">+    .. versionchanged:: 8.6</span>
-<span class="add">+        If ``f`` is a coroutine function, the returned callback is one too.</span>
-<span class="">     &#34;&#34;&#34;</span>
-<span class="add">+    if inspect.iscoroutinefunction(f):</span>
-<span class="add">+</span>
-<span class="add">+        async def async_func(*args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
-<span class="add">+            return await f(get_current_context(), *args, **kwargs)</span>
-<span class="add">+</span>
-<span class="add">+        return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
-<span class=""> </span>
-<span class="">     def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
-<span class="">         return f(get_current_context(), *args, **kwargs)</span>
-<span class="hunk">@@ -40,7 +50,16 @@ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
-<span class="">     &#34;&#34;&#34;Similar to :func:`pass_context`, but only pass the object on the</span>
-<span class="">     context onwards (:attr:`Context.obj`).  This is useful if that object</span>
-<span class="">     represents the state of a nested system.</span>
-<span class="add">+</span>
-<span class="add">+    .. versionchanged:: 8.6</span>
-<span class="add">+        If ``f`` is a coroutine function, the returned callback is one too.</span>
-<span class="">     &#34;&#34;&#34;</span>
-<span class="add">+    if inspect.iscoroutinefunction(f):</span>
-<span class="add">+</span>
-<span class="add">+        async def async_func(*args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
-<span class="add">+            return await f(get_current_context().obj, *args, **kwargs)</span>
-<span class="add">+</span>
-<span class="add">+        return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
-<span class=""> </span>
-<span class="">     def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
-<span class="">         return f(get_current_context().obj, *args, **kwargs)</span>
-<span class="hunk">@@ -71,25 +90,43 @@ def make_pass_decorator(</span>
-<span class="">     :param object_type: the type of the object to pass.</span>
-<span class="">     :param ensure: if set to `True`, a new object will be created and</span>
-<span class="">                    remembered on the context if it&#39;s not there yet.</span>
-<span class="add">+</span>
-<span class="add">+    .. versionchanged:: 8.6</span>
-<span class="add">+        If the decorated function is a coroutine function, the returned</span>
-<span class="add">+        callback is one too.</span>
-<span class="">     &#34;&#34;&#34;</span>
-<span class=""> </span>
-<span class="add">+    def get_obj() -&gt; tuple[Context, T]:</span>
-<span class="add">+        ctx = get_current_context()</span>
-<span class="add">+</span>
-<span class="add">+        obj: T | None</span>
-<span class="add">+        if ensure:</span>
-<span class="add">+            obj = ctx.ensure_object(object_type)</span>
-<span class="add">+        else:</span>
-<span class="add">+            obj = ctx.find_object(object_type)</span>
-<span class="add">+</span>
-<span class="add">+        if obj is None:</span>
-<span class="add">+            raise RuntimeError(</span>
-<span class="add">+                &#34;Managed to invoke callback without a context&#34;</span>
-<span class="add">+                f&#34; object of type {object_type.__name__!r}&#34;</span>
-<span class="add">+                &#34; existing.&#34;</span>
-<span class="add">+            )</span>
-<span class="add">+</span>
-<span class="add">+        return ctx, obj</span>
-<span class="add">+</span>
-<span class="">     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
-<span class="del">-        def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
-<span class="del">-            ctx = get_current_context()</span>
-<span class="add">+        if inspect.iscoroutinefunction(f):</span>
-<span class=""> </span>
-<span class="del">-            obj: T | None</span>
-<span class="del">-            if ensure:</span>
-<span class="del">-                obj = ctx.ensure_object(object_type)</span>
-<span class="del">-            else:</span>
-<span class="del">-                obj = ctx.find_object(object_type)</span>
-<span class="add">+            async def async_func(*args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
-<span class="add">+                ctx, obj = get_obj()</span>
-<span class=""> </span>
-<span class="del">-            if obj is None:</span>
-<span class="del">-                raise RuntimeError(</span>
-<span class="del">-                    &#34;Managed to invoke callback without a context&#34;</span>
-<span class="del">-                    f&#34; object of type {object_type.__name__!r}&#34;</span>
-<span class="del">-                    &#34; existing.&#34;</span>
-<span class="del">-                )</span>
-<span class="add">+                with augment_usage_errors(ctx), ctx:</span>
-<span class="add">+                    return await f(obj, *args, **kwargs)</span>
-<span class="add">+</span>
-<span class="add">+            return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
-<span class=""> </span>
-<span class="add">+        def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
-<span class="add">+            ctx, obj = get_obj()</span>
-<span class="">             return ctx.invoke(f, obj, *args, **kwargs)</span>
-<span class=""> </span>
-<span class="">         return update_wrapper(new_func, f)</span>
-<span class="hunk">@@ -109,10 +146,25 @@ def pass_meta_key(</span>
-<span class="">         inserted into the decorator&#39;s docstring. Defaults to &#34;the &#39;key&#39;</span>
-<span class="">         key from Context.meta&#34;.</span>
-<span class=""> </span>
-<span class="add">+    .. versionchanged:: 8.6</span>
-<span class="add">+        If the decorated function is a coroutine function, the returned</span>
-<span class="add">+        callback is one too.</span>
-<span class="add">+</span>
-<span class="">     .. versionadded:: 8.0</span>
-<span class="">     &#34;&#34;&#34;</span>
-<span class=""> </span>
-<span class="">     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
-<span class="add">+        if inspect.iscoroutinefunction(f):</span>
-<span class="add">+</span>
-<span class="add">+            async def async_func(*args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
-<span class="add">+                ctx = get_current_context()</span>
-<span class="add">+                obj = ctx.meta[key]</span>
-<span class="add">+</span>
-<span class="add">+                with augment_usage_errors(ctx), ctx:</span>
-<span class="add">+                    return await f(obj, *args, **kwargs)</span>
-<span class="add">+</span>
-<span class="add">+            return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
-<span class="add">+</span>
-<span class="">         def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
-<span class="">             ctx = get_current_context()</span>
-<span class="">             obj = ctx.meta[key]</span>
-</pre>
-<h2>Second independent solution (diff)</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
-<span class="">index 9fdc700..3346930 100644</span>
-<span class="">--- a/CHANGES.md</span>
-<span class="">+++ b/CHANGES.md</span>
-<span class="hunk">@@ -1,3 +1,12 @@</span>
-<span class="add">+## Unreleased</span>
-<span class="add">+</span>
-<span class="add">+- `async def` callbacks are supported. When the callback given to</span>
-<span class="add">+  {meth}`Context.invoke` is a coroutine function, it is run to completion in a</span>
-<span class="add">+  new event loop, like `asyncio.run()`, and its result is returned. This covers</span>
-<span class="add">+  command, group and result callbacks, `ctx.invoke` and `ctx.forward`.</span>
-<span class="add">+  `pass_context`, `pass_obj`, `pass_meta_key` and `make_pass_decorator` work</span>
-<span class="add">+  on `async def` functions. {issue}`2033`</span>
-<span class="add">+</span>
-<span class=""> ## Version 8.5.1</span>
-<span class=""> </span>
-<span class=""> Released 2026-11-09</span>
-<span class="">diff --git a/docs/commands.md b/docs/commands.md</span>
-<span class="">index ba064f5..9e925fe 100644</span>
-<span class="">--- a/docs/commands.md</span>
-<span class="">+++ b/docs/commands.md</span>
-<span class="hunk">@@ -45,6 +45,32 @@ Here is what this looks like:</span>
-<span class="">     invoke(cli, prog_name=&#39;tool.py&#39;, args=[&#39;--debug&#39;, &#39;sync&#39;])</span>
-<span class=""> ```</span>
-<span class=""> </span>
-<span class="add">+## Async Callbacks</span>
-<span class="add">+</span>
-<span class="add">+A callback can be an `async def` coroutine function. When Click invokes it</span>
-<span class="add">+through {meth}`Context.invoke`, it runs the coroutine to completion in a new</span>
-<span class="add">+event loop, the same way {func}`asyncio.run` does, and uses the coroutine&#39;s</span>
-<span class="add">+result as the return value. This applies to command and group callbacks,</span>
-<span class="add">+result callbacks, and functions or commands passed to `ctx.invoke` and</span>
-<span class="add">+`ctx.forward`. Each async callback gets its own event loop, so a group</span>
-<span class="add">+callback and its subcommand callback do not share a loop.</span>
-<span class="add">+</span>
-<span class="add">+```python</span>
-<span class="add">+import asyncio</span>
-<span class="add">+</span>
-<span class="add">+@click.command()</span>
-<span class="add">+@click.option(&#34;--name&#34;, default=&#34;world&#34;)</span>
-<span class="add">+async def hello(name):</span>
-<span class="add">+    await asyncio.sleep(0)</span>
-<span class="add">+    click.echo(f&#34;Hello {name}!&#34;)</span>
-<span class="add">+```</span>
-<span class="add">+</span>
-<span class="add">+{func}`pass_context`, {func}`pass_obj`, {func}`make_pass_decorator` and</span>
-<span class="add">+{func}`~click.decorators.pass_meta_key` work on `async def` functions too.</span>
-<span class="add">+Invoking an async callback while an event loop is already running in the</span>
-<span class="add">+current thread raises a `RuntimeError`, as `asyncio.run` does. A plain `def`</span>
-<span class="add">+callback that returns a coroutine object is not awaited.</span>
-<span class="add">+</span>
-<span class=""> ## Nested Handling and Contexts</span>
-<span class=""> </span>
-<span class=""> As you can see from the earlier example, the basic command group accepts a</span>
-<span class="">diff --git a/src/click/core.py b/src/click/core.py</span>
-<span class="">index e4b6b57..572a5ed 100644</span>
-<span class="">--- a/src/click/core.py</span>
-<span class="">+++ b/src/click/core.py</span>
-<span class="hunk">@@ -125,6 +125,32 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -&gt; list[tuple[V, ...]]:</span>
-<span class="">     return list(zip(*repeat(iter(iterable), batch_size), strict=False))</span>
-<span class=""> </span>
-<span class=""> </span>
-<span class="add">+def _call_callback(</span>
-<span class="add">+    callback: t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any</span>
-<span class="add">+) -&gt; V:</span>
-<span class="add">+    &#34;&#34;&#34;Call ``callback`` with the given arguments. If it is a coroutine</span>
-<span class="add">+    function, run the coroutine to completion in a new event loop, the</span>
-<span class="add">+    same way :func:`asyncio.run` does, and return its result.</span>
-<span class="add">+    &#34;&#34;&#34;</span>
-<span class="add">+    if not inspect.iscoroutinefunction(callback):</span>
-<span class="add">+        return callback(*args, **kwargs)</span>
-<span class="add">+</span>
-<span class="add">+    import asyncio</span>
-<span class="add">+</span>
-<span class="add">+    try:</span>
-<span class="add">+        asyncio.get_running_loop()</span>
-<span class="add">+    except RuntimeError:</span>
-<span class="add">+        pass</span>
-<span class="add">+    else:</span>
-<span class="add">+        # Fail before creating the coroutine, to avoid a &#34;never awaited&#34;</span>
-<span class="add">+        # warning. This is the same error ``asyncio.run`` raises.</span>
-<span class="add">+        raise RuntimeError(</span>
-<span class="add">+            &#34;asyncio.run() cannot be called from a running event loop&#34;</span>
-<span class="add">+        )</span>
-<span class="add">+</span>
-<span class="add">+    return asyncio.run(callback(*args, **kwargs))  # type: ignore[no-any-return]</span>
-<span class="add">+</span>
-<span class="add">+</span>
-<span class=""> @contextmanager</span>
-<span class=""> def augment_usage_errors(</span>
-<span class="">     ctx: Context, param: Parameter | None = None</span>
-<span class="hunk">@@ -871,6 +897,13 @@ class Context:</span>
-<span class="">             (options and click arguments) must be keyword arguments and Click</span>
-<span class="">             will fill in defaults.</span>
-<span class=""> </span>
-<span class="add">+        If the callback is a coroutine function, it is run to completion in</span>
-<span class="add">+        a new event loop, the same way :func:`asyncio.run` does, and its</span>
-<span class="add">+        result is returned.</span>
-<span class="add">+</span>
-<span class="add">+        .. versionchanged:: 8.6</span>
-<span class="add">+            Coroutine function callbacks are run in a new event loop.</span>
-<span class="add">+</span>
-<span class="">         .. versionchanged:: 8.0</span>
-<span class="">             All ``kwargs`` are tracked in :attr:`params` so they will be</span>
-<span class="">             passed if :meth:`forward` is called at multiple levels.</span>
-<span class="hunk">@@ -908,7 +941,7 @@ class Context:</span>
-<span class="">             ctx = self</span>
-<span class=""> </span>
-<span class="">         with augment_usage_errors(self), ctx:</span>
-<span class="del">-            return callback(*args, **kwargs)</span>
-<span class="add">+            return _call_callback(callback, *args, **kwargs)</span>
-<span class=""> </span>
-<span class="">     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
-<span class="">         &#34;&#34;&#34;Similar to :meth:`invoke` but fills in default keyword</span>
-<span class="hunk">@@ -1948,8 +1981,8 @@ class Group(Command):</span>
-<span class="">                 return f</span>
-<span class=""> </span>
-<span class="">             def function(value: t.Any, /, *args: t.Any, **kwargs: t.Any) -&gt; t.Any:</span>
-<span class="del">-                inner = old_callback(value, *args, **kwargs)</span>
-<span class="del">-                return f(inner, *args, **kwargs)</span>
-<span class="add">+                inner = _call_callback(old_callback, value, *args, **kwargs)</span>
-<span class="add">+                return _call_callback(f, inner, *args, **kwargs)</span>
-<span class=""> </span>
-<span class="">             self._result_callback = rv = update_wrapper(t.cast(F, function), f)</span>
-<span class="">             return rv  # type: ignore[return-value]</span>
-<span class="">diff --git a/src/click/decorators.py b/src/click/decorators.py</span>
-<span class="">index 0c7b6c4..6b441a2 100644</span>
-<span class="">--- a/src/click/decorators.py</span>
-<span class="">+++ b/src/click/decorators.py</span>
-<span class="hunk">@@ -11,6 +11,7 @@ from .core import Context</span>
-<span class=""> from .core import Group</span>
-<span class=""> from .core import Option</span>
-<span class=""> from .core import Parameter</span>
-<span class="add">+from .core import augment_usage_errors</span>
-<span class=""> from .globals import get_current_context</span>
-<span class=""> from .utils import echo</span>
-<span class=""> </span>
-<span class="hunk">@@ -25,11 +26,29 @@ _AnyCallable = t.Callable[..., t.Any]</span>
-<span class=""> FC = t.TypeVar(&#34;FC&#34;, bound=&#34;_AnyCallable | Command&#34;)</span>
-<span class=""> </span>
-<span class=""> </span>
-<span class="add">+async def _await_in_context(</span>
-<span class="add">+    ctx: Context, f: t.Callable[..., t.Any], /, *args: t.Any, **kwargs: t.Any</span>
-<span class="add">+) -&gt; t.Any:</span>
-<span class="add">+    &#34;&#34;&#34;Await the coroutine function ``f`` the same way</span>
-<span class="add">+    :meth:`Context.invoke` calls a callback, without starting a new event</span>
-<span class="add">+    loop since one is already running.</span>
-<span class="add">+    &#34;&#34;&#34;</span>
-<span class="add">+    with augment_usage_errors(ctx), ctx:</span>
-<span class="add">+        return await f(*args, **kwargs)</span>
-<span class="add">+</span>
-<span class="add">+</span>
-<span class=""> def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -&gt; t.Callable[P, R]:</span>
-<span class="">     &#34;&#34;&#34;Marks a callback as wanting to receive the current context</span>
+<span class="hunk">@@ -30,6 +31,13 @@ def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -&gt; t.Callable[P,</span>
 <span class="">     object as first argument.</span>
 <span class="">     &#34;&#34;&#34;</span>
 <span class=""> </span>
@@ -545,12 +524,12 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 <span class="add">+        async def async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
 <span class="add">+            return await f(get_current_context(), *args, **kwargs)</span>
 <span class="add">+</span>
-<span class="add">+        return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, async_func), f)</span>
+<span class="add">+        return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
 <span class="add">+</span>
 <span class="">     def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
 <span class="">         return f(get_current_context(), *args, **kwargs)</span>
 <span class=""> </span>
-<span class="hunk">@@ -42,6 +61,13 @@ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
+<span class="hunk">@@ -42,6 +50,13 @@ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
 <span class="">     represents the state of a nested system.</span>
 <span class="">     &#34;&#34;&#34;</span>
 <span class=""> </span>
@@ -559,76 +538,67 @@ with click.Context(click.Command(&#34;x&#34;)) as ctx:
 <span class="add">+        async def async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
 <span class="add">+            return await f(get_current_context().obj, *args, **kwargs)</span>
 <span class="add">+</span>
-<span class="add">+        return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, async_func), f)</span>
+<span class="add">+        return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
 <span class="add">+</span>
 <span class="">     def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
 <span class="">         return f(get_current_context().obj, *args, **kwargs)</span>
 <span class=""> </span>
-<span class="hunk">@@ -73,23 +99,35 @@ def make_pass_decorator(</span>
-<span class="">                    remembered on the context if it&#39;s not there yet.</span>
+<span class="hunk">@@ -74,9 +89,7 @@ def make_pass_decorator(</span>
 <span class="">     &#34;&#34;&#34;</span>
 <span class=""> </span>
-<span class="add">+    def get_obj() -&gt; tuple[Context, T]:</span>
-<span class="add">+        ctx = get_current_context()</span>
-<span class="add">+</span>
-<span class="add">+        obj: T | None</span>
-<span class="add">+        if ensure:</span>
-<span class="add">+            obj = ctx.ensure_object(object_type)</span>
-<span class="add">+        else:</span>
-<span class="add">+            obj = ctx.find_object(object_type)</span>
-<span class="add">+</span>
-<span class="add">+        if obj is None:</span>
-<span class="add">+            raise RuntimeError(</span>
-<span class="add">+                &#34;Managed to invoke callback without a context&#34;</span>
-<span class="add">+                f&#34; object of type {object_type.__name__!r}&#34;</span>
-<span class="add">+                &#34; existing.&#34;</span>
-<span class="add">+            )</span>
-<span class="add">+</span>
-<span class="add">+        return ctx, obj</span>
-<span class="add">+</span>
 <span class="">     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
 <span class="del">-        def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
 <span class="del">-            ctx = get_current_context()</span>
-<span class="add">+        if inspect.iscoroutinefunction(f):</span>
+<span class="del">-</span>
+<span class="add">+        def _find_obj(ctx: Context) -&gt; T:</span>
+<span class="">             obj: T | None</span>
+<span class="">             if ensure:</span>
+<span class="">                 obj = ctx.ensure_object(object_type)</span>
+<span class="hunk">@@ -90,8 +103,25 @@ def make_pass_decorator(</span>
+<span class="">                     &#34; existing.&#34;</span>
+<span class="">                 )</span>
 <span class=""> </span>
-<span class="del">-            obj: T | None</span>
-<span class="del">-            if ensure:</span>
-<span class="del">-                obj = ctx.ensure_object(object_type)</span>
-<span class="del">-            else:</span>
-<span class="del">-                obj = ctx.find_object(object_type)</span>
-<span class="add">+            async def async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
-<span class="add">+                ctx, obj = get_obj()</span>
-<span class="add">+                return await _await_in_context(ctx, f, obj, *args, **kwargs)</span>
-<span class=""> </span>
-<span class="del">-            if obj is None:</span>
-<span class="del">-                raise RuntimeError(</span>
-<span class="del">-                    &#34;Managed to invoke callback without a context&#34;</span>
-<span class="del">-                    f&#34; object of type {object_type.__name__!r}&#34;</span>
-<span class="del">-                    &#34; existing.&#34;</span>
-<span class="del">-                )</span>
-<span class="add">+            return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, async_func), f)</span>
-<span class=""> </span>
+<span class="add">+            return obj</span>
+<span class="add">+</span>
 <span class="add">+        def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
-<span class="add">+            ctx, obj = get_obj()</span>
+<span class="add">+            ctx = get_current_context()</span>
+<span class="add">+            obj = _find_obj(ctx)</span>
 <span class="">             return ctx.invoke(f, obj, *args, **kwargs)</span>
 <span class=""> </span>
+<span class="add">+        if inspect.iscoroutinefunction(f):</span>
+<span class="add">+</span>
+<span class="add">+            async def async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
+<span class="add">+                ctx = get_current_context()</span>
+<span class="add">+                obj = _find_obj(ctx)</span>
+<span class="add">+</span>
+<span class="add">+                # Same as ctx.invoke, but awaited in the already running loop.</span>
+<span class="add">+                with augment_usage_errors(ctx), ctx:</span>
+<span class="add">+                    return await f(obj, *args, **kwargs)</span>
+<span class="add">+</span>
+<span class="add">+            return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
+<span class="add">+</span>
 <span class="">         return update_wrapper(new_func, f)</span>
-<span class="hunk">@@ -113,6 +151,15 @@ def pass_meta_key(</span>
-<span class="">     &#34;&#34;&#34;</span>
 <span class=""> </span>
-<span class="">     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -&gt; t.Callable[P, R]:</span>
+<span class="">     return decorator</span>
+<span class="hunk">@@ -118,6 +148,18 @@ def pass_meta_key(</span>
+<span class="">             obj = ctx.meta[key]</span>
+<span class="">             return ctx.invoke(f, obj, *args, **kwargs)</span>
+<span class=""> </span>
 <span class="add">+        if inspect.iscoroutinefunction(f):</span>
 <span class="add">+</span>
 <span class="add">+            async def async_func(*args: P.args, **kwargs: P.kwargs) -&gt; t.Any:</span>
 <span class="add">+                ctx = get_current_context()</span>
 <span class="add">+                obj = ctx.meta[key]</span>
-<span class="add">+                return await _await_in_context(ctx, f, obj, *args, **kwargs)</span>
 <span class="add">+</span>
-<span class="add">+            return update_wrapper(t.cast(&#34;t.Callable[P, R]&#34;, async_func), f)</span>
+<span class="add">+                # Same as ctx.invoke, but awaited in the already running loop.</span>
+<span class="add">+                with augment_usage_errors(ctx), ctx:</span>
+<span class="add">+                    return await f(obj, *args, **kwargs)</span>
 <span class="add">+</span>
-<span class="">         def new_func(*args: P.args, **kwargs: P.kwargs) -&gt; R:</span>
-<span class="">             ctx = get_current_context()</span>
-<span class="">             obj = ctx.meta[key]</span>
+<span class="add">+            return update_wrapper(async_func, f)  # type: ignore[return-value]</span>
+<span class="add">+</span>
+<span class="">         return update_wrapper(new_func, f)</span>
+<span class=""> </span>
+<span class="">     if doc_description is None:</span>
 </pre>
 <h2>Hidden tests</h2><pre>from __future__ import annotations
 
@@ -854,9 +824,8 @@ def test_pass_decorators_keep_coroutine_function(decorator):
         (click.pass_context, &#34;ctx&#34;),
         (click.pass_obj, &#34;thing&#34;),
         (pass_meta_key(&#34;k&#34;), &#34;meta-value&#34;),
-        (click.make_pass_decorator(Thing), &#34;thing&#34;),
     ],
-    ids=[&#34;pass_context&#34;, &#34;pass_obj&#34;, &#34;pass_meta_key&#34;, &#34;make_pass_decorator&#34;],
+    ids=[&#34;pass_context&#34;, &#34;pass_obj&#34;, &#34;pass_meta_key&#34;],
 )
 def test_pass_decorators_on_async_receive_extra_argument(decorator, expected):
     &#34;&#34;&#34;R6&#34;&#34;&#34;
@@ -879,6 +848,49 @@ def test_pass_decorators_on_async_receive_extra_argument(decorator, expected):
         assert first is thing
     else:
         assert first == &#34;meta-value&#34;
+
+
+def test_make_pass_decorator_async_direct_invoke_passes_object_and_returns_result():
+    &#34;&#34;&#34;R6: make_pass_decorator on async def gets the found object first and
+    invoke returns the awaited result, not a coroutine.&#34;&#34;&#34;
+    pass_thing = click.make_pass_decorator(Thing)
+    thing = Thing(&#34;t&#34;)
+
+    @pass_thing
+    async def f(obj, extra):
+        await asyncio.sleep(0)
+        return obj, extra
+
+    with click.Context(click.Command(&#34;x&#34;), obj=thing) as ctx:
+        rv = ctx.invoke(f, extra=&#34;e&#34;)
+
+    assert not inspect.iscoroutine(rv)
+    assert rv[0] is thing
+    assert rv[1] == &#34;e&#34;
+
+
+def test_make_pass_decorator_async_subcommand_finds_object_from_parent(runner):
+    &#34;&#34;&#34;R6: async subcommand with make_pass_decorator finds the object set by
+    the group and runs without error.&#34;&#34;&#34;
+    pass_thing = click.make_pass_decorator(Thing)
+
+    @click.group()
+    @click.pass_context
+    async def cli(ctx):
+        ctx.obj = Thing(&#34;db&#34;)
+
+    @cli.command()
+    @click.argument(&#34;n&#34;, type=int)
+    @pass_thing
+    async def sub(thing, n):
+        await asyncio.sleep(0)
+        click.echo(f&#34;value={thing.value}&#34;)
+        return f&#34;{thing.value}:{n}&#34;
+
+    result = runner.invoke(cli, [&#34;sub&#34;, &#34;3&#34;], standalone_mode=False)
+    assert result.exception is None
+    assert result.output == &#34;value=db\n&#34;
+    assert result.return_value == &#34;db:3&#34;
 
 
 def test_ctx_invoke_and_forward_async_command():
@@ -1041,212 +1053,230 @@ def test_invoke_async_callback_inside_running_loop_raises_runtime_error():
 <h3>nop-1.log</h3><pre>agent: nop
 trial: 1
 reward: 0.0
-verifier: f2p 0/26  p2p 2434/2436  reward 0.0
+verifier: f2p 0/27  p2p 2436/2436  reward 0.0
 
---- end of pytest.log ---
-make_pass_decorator]
-FAILED tests/test_async_command_callbacks.py::test_ctx_invoke_and_forward_async_command
-FAILED tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
-FAILED tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
-FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[usage-error]
-FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[click-exception]
-FAILED tests/test_async_command_callbacks.py::test_async_ctx_exit_sets_exit_code
-FAILED tests/test_async_command_callbacks.py::test_async_abort_prints_aborted
-FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_command
-FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
-FAILED tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
-FAILED tests/test_async_command_callbacks.py::test_invoke_async_callback_inside_running_loop_raises_runtime_error
-FAILED tests/test_basic.py::test_float_option[--f=23.5-F:[23.5]] - pytest.Pyt...
-FAILED tests/test_stream_lifecycle.py::test_wrapper_del_does_not_close_underlying_buffer
-ERROR tests/test_async_command_callbacks.py::test_async_group_callback_runs_before_subcommand
-ERROR tests/test_async_command_callbacks.py::test_chain_group_async_callbacks_and_async_result_callback
-ERROR tests/test_async_command_callbacks.py::test_invoke_without_command_async_group_result_goes_to_result_callback
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_context]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_obj]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_meta_key]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[make_pass_decorator]
-ERROR tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
-ERROR tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
-ERROR tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
-ERROR tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
-28 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed, 11 errors in 5.84s
+--- end of pytest-feature.log ---
+&#34;, line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x76a5594d1f20&gt;
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File &#34;/usr/local/lib/python3.12/warnings.py&#34;, line 555, in _warn_unawaited_coroutine
+    |     warn(msg, category=RuntimeWarning, stacklevel=2, source=coro)
+    | RuntimeWarning: coroutine &#39;test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub&#39; was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py&#34;, line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x76a558bc8580&gt;
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    +------------------------------------
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.70s
 </pre><h3>nop-2.log</h3><pre>agent: nop
 trial: 2
 reward: 0.0
-verifier: f2p 0/26  p2p 2434/2436  reward 0.0
+verifier: f2p 0/27  p2p 2436/2436  reward 0.0
 
---- end of pytest.log ---
-make_pass_decorator]
-FAILED tests/test_async_command_callbacks.py::test_ctx_invoke_and_forward_async_command
-FAILED tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
-FAILED tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
-FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[usage-error]
-FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[click-exception]
-FAILED tests/test_async_command_callbacks.py::test_async_ctx_exit_sets_exit_code
-FAILED tests/test_async_command_callbacks.py::test_async_abort_prints_aborted
-FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_command
-FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
-FAILED tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
-FAILED tests/test_async_command_callbacks.py::test_invoke_async_callback_inside_running_loop_raises_runtime_error
-FAILED tests/test_basic.py::test_float_option[--f=23.5-F:[23.5]] - pytest.Pyt...
-FAILED tests/test_stream_lifecycle.py::test_wrapper_del_does_not_close_underlying_buffer
-ERROR tests/test_async_command_callbacks.py::test_async_group_callback_runs_before_subcommand
-ERROR tests/test_async_command_callbacks.py::test_chain_group_async_callbacks_and_async_result_callback
-ERROR tests/test_async_command_callbacks.py::test_invoke_without_command_async_group_result_goes_to_result_callback
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_context]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_obj]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_meta_key]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[make_pass_decorator]
-ERROR tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
-ERROR tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
-ERROR tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
-ERROR tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
-28 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed, 11 errors in 5.79s
+--- end of pytest-feature.log ---
+&#34;, line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x7fc1d2945f20&gt;
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File &#34;/usr/local/lib/python3.12/warnings.py&#34;, line 555, in _warn_unawaited_coroutine
+    |     warn(msg, category=RuntimeWarning, stacklevel=2, source=coro)
+    | RuntimeWarning: coroutine &#39;test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub&#39; was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py&#34;, line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x7fc1d2038580&gt;
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    +------------------------------------
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.03s
 </pre><h3>nop-3.log</h3><pre>agent: nop
 trial: 3
 reward: 0.0
-verifier: f2p 0/26  p2p 2434/2436  reward 0.0
+verifier: f2p 0/27  p2p 2436/2436  reward 0.0
 
---- end of pytest.log ---
-make_pass_decorator]
-FAILED tests/test_async_command_callbacks.py::test_ctx_invoke_and_forward_async_command
-FAILED tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
-FAILED tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
-FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[usage-error]
-FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[click-exception]
-FAILED tests/test_async_command_callbacks.py::test_async_ctx_exit_sets_exit_code
-FAILED tests/test_async_command_callbacks.py::test_async_abort_prints_aborted
-FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_command
-FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
-FAILED tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
-FAILED tests/test_async_command_callbacks.py::test_invoke_async_callback_inside_running_loop_raises_runtime_error
-FAILED tests/test_basic.py::test_float_option[--f=23.5-F:[23.5]] - pytest.Pyt...
-FAILED tests/test_stream_lifecycle.py::test_wrapper_del_does_not_close_underlying_buffer
-ERROR tests/test_async_command_callbacks.py::test_async_group_callback_runs_before_subcommand
-ERROR tests/test_async_command_callbacks.py::test_chain_group_async_callbacks_and_async_result_callback
-ERROR tests/test_async_command_callbacks.py::test_invoke_without_command_async_group_result_goes_to_result_callback
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_context]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_obj]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_meta_key]
-ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[make_pass_decorator]
-ERROR tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
-ERROR tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
-ERROR tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
-ERROR tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
-28 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed, 11 errors in 5.84s
+--- end of pytest-feature.log ---
+&#34;, line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x70eb02b6df20&gt;
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File &#34;/usr/local/lib/python3.12/warnings.py&#34;, line 555, in _warn_unawaited_coroutine
+    |     warn(msg, category=RuntimeWarning, stacklevel=2, source=coro)
+    | RuntimeWarning: coroutine &#39;test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub&#39; was never awaited
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py&#34;, line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x70eb02248580&gt;
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    +------------------------------------
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.92s
 </pre><h3>oracle-1.log</h3><pre>agent: oracle
 trial: 1
 reward: 1.0
-verifier: f2p 26/26  p2p 2436/2436  reward 1.0
+verifier: f2p 27/27  p2p 2436/2436  reward 1.0
 
---- end of pytest.log ---
-.............................. [ 14%]
-........................................................................ [ 17%]
-........................................................................ [ 20%]
-........................................................................ [ 23%]
-........................................................................ [ 26%]
-........................................................................ [ 28%]
-........................................................................ [ 31%]
-........................................................................ [ 34%]
-........................................................................ [ 37%]
-........................................................................ [ 40%]
-........................................................................ [ 43%]
-........................................................................ [ 46%]
-........................................................................ [ 49%]
-........................................................................ [ 52%]
+--- end of pytest-feature.log ---
+.............................                                            [100%]
+29 passed in 0.10s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
 ........................................................................ [ 55%]
-........................................................................ [ 57%]
-........................................................................ [ 60%]
-................................................................ssssssss [ 63%]
-sssssssssssss..................ss....................................... [ 66%]
-........................................................................ [ 69%]
-........................................................................ [ 72%]
-...................................s.................................... [ 75%]
-........................................................................ [ 78%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
 ........................................................................ [ 81%]
-........................................................................ [ 83%]
-........................................................................ [ 86%]
-........................................................................ [ 89%]
-........................................................................ [ 92%]
-........................................................................ [ 95%]
-........................................................................ [ 98%]
-.......................................                                  [100%]
-2462 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.79s
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.91s
 </pre><h3>oracle-2.log</h3><pre>agent: oracle
 trial: 2
 reward: 1.0
-verifier: f2p 26/26  p2p 2436/2436  reward 1.0
+verifier: f2p 27/27  p2p 2436/2436  reward 1.0
 
---- end of pytest.log ---
-.............................. [ 14%]
-........................................................................ [ 17%]
-........................................................................ [ 20%]
-........................................................................ [ 23%]
-........................................................................ [ 26%]
-........................................................................ [ 28%]
-........................................................................ [ 31%]
-........................................................................ [ 34%]
-........................................................................ [ 37%]
-........................................................................ [ 40%]
-........................................................................ [ 43%]
-........................................................................ [ 46%]
-........................................................................ [ 49%]
-........................................................................ [ 52%]
+--- end of pytest-feature.log ---
+.............................                                            [100%]
+29 passed in 0.07s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
 ........................................................................ [ 55%]
-........................................................................ [ 57%]
-........................................................................ [ 60%]
-................................................................ssssssss [ 63%]
-sssssssssssss..................ss....................................... [ 66%]
-........................................................................ [ 69%]
-........................................................................ [ 72%]
-...................................s.................................... [ 75%]
-........................................................................ [ 78%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
 ........................................................................ [ 81%]
-........................................................................ [ 83%]
-........................................................................ [ 86%]
-........................................................................ [ 89%]
-........................................................................ [ 92%]
-........................................................................ [ 95%]
-........................................................................ [ 98%]
-.......................................                                  [100%]
-2462 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.78s
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.79s
 </pre><h3>oracle-3.log</h3><pre>agent: oracle
 trial: 3
 reward: 1.0
-verifier: f2p 26/26  p2p 2436/2436  reward 1.0
+verifier: f2p 27/27  p2p 2436/2436  reward 1.0
 
---- end of pytest.log ---
-.............................. [ 14%]
-........................................................................ [ 17%]
-........................................................................ [ 20%]
-........................................................................ [ 23%]
-........................................................................ [ 26%]
-........................................................................ [ 28%]
-........................................................................ [ 31%]
-........................................................................ [ 34%]
-........................................................................ [ 37%]
-........................................................................ [ 40%]
-........................................................................ [ 43%]
-........................................................................ [ 46%]
-........................................................................ [ 49%]
-........................................................................ [ 52%]
+--- end of pytest-feature.log ---
+.............................                                            [100%]
+29 passed in 0.07s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
 ........................................................................ [ 55%]
-........................................................................ [ 57%]
-........................................................................ [ 60%]
-................................................................ssssssss [ 63%]
-sssssssssssss..................ss....................................... [ 66%]
-........................................................................ [ 69%]
-........................................................................ [ 72%]
-...................................s.................................... [ 75%]
-........................................................................ [ 78%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
 ........................................................................ [ 81%]
-........................................................................ [ 83%]
-........................................................................ [ 86%]
-........................................................................ [ 89%]
-........................................................................ [ 92%]
-........................................................................ [ 95%]
-........................................................................ [ 98%]
-.......................................                                  [100%]
-2462 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.02s
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.79s
 </pre>
 </main>

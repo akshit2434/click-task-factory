@@ -19,13 +19,13 @@
    "src/click/core.py",
    "src/click/decorators.py"
   ],
-  "lines_added": 139,
+  "lines_added": 142,
   "lines_removed": 16,
   "has_docs": true,
   "has_changelog": true
  },
  "tests": {
-  "fail_to_pass": 26,
+  "fail_to_pass": 27,
   "pass_to_pass": 2436
  },
  "harbor": {
@@ -58,11 +58,11 @@
   "survivors": [
    {
     "file": "src/click/decorators.py",
-    "line": 103,
+    "line": 107,
     "kind": "if-negate",
     "before": "if ensure:",
     "after": "if not ensure:",
-    "verdict": "unstated"
+    "verdict": "stated"
    }
   ]
  },
@@ -72,7 +72,7 @@
   "cases": [
    {
     "caught": true,
-    "description": "When result callbacks are chained, the newly added callback is called directly instead of through _run_callback, so an async second callback returns an un-awaited coroutine.",
+    "description": "When result callbacks are chained, the earlier callback is called directly, so an async earlier callback passes an unawaited coroutine object to the next one.",
     "file": "src/click/core.py",
     "imports": true,
     "name": "chained-result-callback-not-awaited",
@@ -80,7 +80,7 @@
    },
    {
     "caught": true,
-    "description": "The async branch of pass_obj passes the current Context as the first argument instead of ctx.obj.",
+    "description": "The async branch of pass_obj passes the whole context instead of ctx.obj as the first argument.",
     "file": "src/click/decorators.py",
     "imports": true,
     "name": "async-pass-obj-passes-context",
@@ -88,19 +88,19 @@
    },
    {
     "caught": true,
-    "description": "All async callbacks run on one cached module-level event loop instead of a new loop per callback, so a group and its subcommand share the same loop.",
-    "file": "src/click/core.py",
-    "imports": true,
-    "name": "shared-event-loop",
-    "violates": "R11"
-   },
-   {
-    "caught": true,
-    "description": "A plain def callback that returns a coroutine object has that coroutine run to completion instead of returning the object unchanged.",
+    "description": "A plain def callback that returns a coroutine object has that coroutine run and awaited instead of returned unchanged.",
     "file": "src/click/core.py",
     "imports": true,
     "name": "sync-returned-coroutine-awaited",
     "violates": "R5"
+   },
+   {
+    "caught": true,
+    "description": "A UsageError raised inside an async callback is replaced with a plain ClickException, so it no longer propagates unchanged and gives exit code 1 instead of 2.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "async-usage-error-rewrapped",
+    "violates": "R8"
    }
   ]
  },
@@ -113,7 +113,7 @@
    "src/click/core.py",
    "src/click/decorators.py"
   ],
-  "lines_added": 131
+  "lines_added": 118
  },
  "judges": {
   "opus": {
@@ -122,7 +122,7 @@
    "uncovered": []
   },
   "sonnet": {
-   "overspecification": 1,
+   "overspecification": 2,
    "underspecification": 2,
    "uncovered": []
   }
@@ -131,13 +131,21 @@
   {
    "action": "rewrite patch",
    "blame": "patch",
-   "failure": "the reference patch breaks 1 existing tests, e.g. ['tests/test_basic.py::test_param_named_help[no-collision]']\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1565: in main\n    rv = self.invoke(ctx)\n         ^^^^^^^^^^^^^^^^\nsrc/click/core.py:2059: in invoke\n    return _process_result(sub_ctx.command.invoke(sub_ctx))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:2028: in _process_result\n    value = ctx.invoke(self._result_callback, value, **ctx.params)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:916: in invoke\n    return callback(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:195",
+   "failure": "1 feature tests fail with the reference patch: ['tests/test_async_command_callbacks.py::test_chained_result_callbacks_mixing_sync_and_async']\nction(*args)\n  |           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  |   File \"/usr/local/lib/python3.12/site-packages/_pytest/main.py\", line 336, in pytest_cmdline_main\n  |     return wrap_session(config, _main)\n  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  |   File \"/usr/local/lib/python3.12/site-packages/_pytest/main.py\", line 331, in wrap_session\n  |     config._ensure_unconfigure()\n  |   File \"/usr/local/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 1131, in _ensure_unconfigure\n  |     self._cleanup_stack.close()\n  |   File \"/usr/local/lib/pytho",
    "gate": "fail_to_pass",
    "n": 1,
-   "note": "The request's edge-case table says that when several result callbacks are chained with `result_callback()` (no `replace`), some async and some sync, each one runs in order and receives the awaited result of the previous one. The test checks exactly this and expects \"x123\". The reference only awaits coroutine functions passed directly to `Context.invoke`. The chaining wrapper built by `result_callb"
+   "note": "The edge case table says that when several result callbacks are chained with `result_callback()` (no `replace`) and some are async and some sync, each one runs in order and receives the awaited result of the previous one. The test checks exactly this and expects \"x123\". The reference patch only changes `Context.invoke` and the pass decorators. It does not change how `Group.result_callback()` combi"
+  },
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "behaviours the spec states but no test checks: A decorator made with make_pass_decorator on an async def function must pass the found object as the first argument and return the coroutine's result, and must not raise an error when the object is present.",
+   "gate": "mutation_gaps",
+   "n": 2,
+   "note": ""
   }
  ],
  "manual_fixes": [],
  "calibration": null,
- "cost_usd": 1.7309
+ "cost_usd": 2.0728
 }

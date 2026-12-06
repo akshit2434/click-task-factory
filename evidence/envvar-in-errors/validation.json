@@ -6,19 +6,19 @@
      "opus": {
       "open_tests": [],
       "overspecification": 1,
-      "reasoning": "Every requirement R1 to R14 has at least one test. R5 is checked in test_main_extra_keyword_enables_suffix_and_keeps_message and R13 in test_missing_parameter_from_env_value_unchanged. The exact lines asserted come straight from the request's examples. These are NEW_LINE, OLD_LINE, the APP_RUN_PORT line, the argument line \"Invalid value for 'SRC' (from env var 'SRC'): ...\" and the param_hint case \"Invalid value for 'custom': bad\". test_main_extra_keyword checks format_message() and e.message, and the request names both. The prompt and MissingParameter tests compare output with the setting on against output with it off, so they do not depend on exact wording the request leaves open. test_setting_off_with_show_envvar_keeps_old_hint asserts that '(env var:' appears with the setting off. The request states this as 8.5.1 behaviour (\"the usual (env var: ...) list\"), so it is not a new demand. The envvar list cases (first set, first unset, first empty) and the unset or empty explicit envvar falling back to the auto env var match the edge case table and click's existing resolve logic. No test depends on a choice the request does not make.",
+      "reasoning": "Every assertion follows from the request. The exact lines checked (NEW_LINE, OLD_LINE, the APP_RUN_PORT line, the 'SRC' argument line, the 'must be even' callback line) all match the format given in the request: one space before the suffix, the '(from env var 'NAME')' wording and the 8.5.1 'Error: Invalid value for ...' layout. test_main_extra_keyword_enables_suffix_and_keeps_message checks e.message, format_message() and exit_code 2, which R4 and R5 state directly. The context-attribute tests (root default False, explicit values, inheritance, child override) match R1 and R2 word for word. The edge-case tests also follow the edge-case table: envvar list including unset and empty first entries, auto env var used when the explicit one is unset or empty, show_envvar replaced by the suffix, explicit param_hint left alone, MissingParameter output identical with the setting on and off. The default_map and default tests expect \"Invalid value for '--port': nope\" from a callback, which is the normal 8.5.1 hint for an option. test_setting_off_with_show_envvar_keeps_old_hint asserts that '(env var:' appears with the setting off. The request implies this when it calls that list 'usual', and R7 says off-mode output equals 8.5.1. test_prompt_value_has_no_suffix is weak because it only checks that the suffix is absent and does not check the exit code. That makes it lenient, not unfair. Every requirement R1 to R14 has at least one test, and no test depends on a decision the request leaves open.",
       "uncovered_requirements": [],
       "underspecification": 1
      },
      "sonnet": {
       "open_tests": [
-       "test_non_env_sources_have_no_suffix",
-       "test_prompt_value_same_as_without_setting",
-       "test_setting_off_with_show_envvar_keeps_old_hint",
-       "test_callback_error_gets_suffix"
+       "test_prompt_value_has_no_suffix",
+       "test_default_sources_have_no_suffix",
+       "test_auto_envvar_used_when_explicit_unset_or_empty",
+       "test_missing_parameter_from_env_value_unchanged"
       ],
       "overspecification": 1,
-      "reasoning": "Every requirement R1 to R14 has at least one test, and most assertions follow directly from the request examples and edge-case table. Overspecification is low. Assertions on exact lines such as 'Error: Invalid value for ... nope' use the format the request says is unchanged from 8.5.1, so they are fair. test_envvar_list_reports_variable_used checks that an empty first variable is skipped, which the request states ('first non-empty'). test_auto_envvar_used_when_explicit_unset_or_empty asserts 'CUSTOM' not in output, which follows from naming the auto var. Some underspecification remains. test_non_env_sources_have_no_suffix passes env={'APP_PORT': None} and default_map={'port': '5'}, and the 'default' case uses default=5 with a callback that always raises; these rely on the request's 'default' and 'default_map' rows plus the unstated assumption that callbacks run on those values, which is standard click behaviour. test_prompt_value_same_as_without_setting relies on prompt input handling and on a callback running after prompt, which is standard but not described. test_setting_off_with_show_envvar_keeps_old_hint asserts '(env var:' appears in output, which relies on 8.5.1 behaviour that the request mentions only indirectly (the R7 'exactly as in 8.5.1' wording and the show_envvar row). test_callback_error_gets_suffix uses a callback that gets an int value, which follows from type=int, so it is fine. Overall the tests are fair, with only minor reliance on standard click behaviour.",
+      "reasoning": "Assertions mostly follow from the request: the exact message format, the hint, exit code 2, the e.message check and the auto env names are all given in examples or edge-case rows. Every requirement R1 to R14 has at least one test, so nothing is uncovered. Overspecification is low. The tests use exact lines like \"Error: Invalid value for '--port': nope\", but this matches the 8.5.1 format the request calls unchanged. Minor open points, one line each. test_prompt_value_has_no_suffix: it uses prompt=True with envvar unset and a callback that always raises, and it only checks that the suffix is absent. It assumes a prompt still happens when the env var is None, which is standard click behaviour but not in the request. test_default_sources_have_no_suffix: it relies on the callback raising on a default or default_map value. It also assumes env={'APP_PORT': None} unsets the variable, which is a CliRunner detail. test_auto_envvar_used_when_explicit_unset_or_empty: the empty explicit var falling back to the auto var is stated. The assertion that 'CUSOM' never appears is slightly broader than the request but is fine. test_missing_parameter_from_env_value_unchanged: it compares outputs against the setting-off case, which is consistent with the request. It raises MissingParameter from a callback with a value from env, a contrived but valid case. Underspecification is low. The request is detailed and covers the cases the tests use. Small gaps are that main() with standalone_mode=False raises BadParameter with the suffix already in format_message, and that the callback-raised error is annotated at the point of param processing.",
       "uncovered_requirements": [],
       "underspecification": 2
      }
@@ -75,7 +75,7 @@
   "fail_to_pass": {
    "data": {
     "base_runs": 3,
-    "f2p": 27,
+    "f2p": 26,
     "f2p_ids": [
      "tests/test_envvar_in_errors.py::test_argument_suffix",
      "tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand",
@@ -92,6 +92,8 @@
      "tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]",
      "tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root",
      "tests/test_envvar_in_errors.py::test_context_settings_enables_suffix",
+     "tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default]",
+     "tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default_map]",
      "tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-empty]",
      "tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]",
      "tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-unset]",
@@ -99,9 +101,6 @@
      "tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand",
      "tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message",
      "tests/test_envvar_in_errors.py::test_missing_parameter_from_env_value_unchanged",
-     "tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]",
-     "tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]",
-     "tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting",
      "tests/test_envvar_in_errors.py::test_show_envvar_replaced_by_suffix",
      "tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true"
     ],
@@ -112,11 +111,12 @@
     "regression_count": 0,
     "regressions": [],
     "unchanged_behaviour_guards": [
+     "tests/test_envvar_in_errors.py::test_prompt_value_has_no_suffix",
      "tests/test_envvar_in_errors.py::test_setting_off_keeps_old_message",
      "tests/test_envvar_in_errors.py::test_setting_off_with_show_envvar_keeps_old_hint"
     ]
    },
-   "detail": "27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)",
+   "detail": "26 fail-to-pass, 2437 pass-to-pass (3 of them new guards)",
    "name": "fail_to_pass",
    "passed": true
   },
@@ -257,10 +257,10 @@
   {
    "action": "rewrite tests",
    "blame": "test",
-   "failure": "1 feature tests fail with the reference patch: ['tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]']\n= FAILURES ===================================\n_________________ test_non_env_sources_have_no_suffix[prompt] __________________\ntests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix\n    assert result.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result SystemExit(1)>.exit_code\n=========================== short test summary info ============================\nFAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]\n1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed ",
+   "failure": "1 feature tests fail with the reference patch: ['tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]']\n= FAILURES ===================================\n_________________ test_non_env_sources_have_no_suffix[prompt] __________________\ntests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix\n    assert result.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result SystemExit(1)>.exit_code\n=========================== short test summary info ============================\nFAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]\n1 failed, 28 passed ",
    "gate": "fail_to_pass",
    "n": 1,
-   "note": "The prompt case fails because it assumes a callback `BadParameter` for a prompted value produces exit code 2 and an `Invalid value for '--port': nope` line. In click 8.5.1, a bad prompted value makes the prompt ask again. With only one line of input the prompt then aborts and exits with code 1. That behaviour has nothing to do with this feature. The request only says a value from a prompt gets no "
+   "note": "The prompt case of the test expects exit code 2 and the line `Error: Invalid value for '--port': nope`. In click, a `BadParameter` raised while handling a prompted value is not a final usage error. The prompt prints the error and asks again. With input `5\\n` only, the input runs out and click aborts with exit code 1. That is 8.5.1 behaviour, and the request asks for exactly that: for values from a"
   }
  ]
 }

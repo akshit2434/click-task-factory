@@ -68,6 +68,17 @@ def publish(
 
 
 @app.command()
+def merge(
+    run_dirs: list[Path] = typer.Option(..., "--run", help="run folders, first one holds the selection"),
+    out: Path = typer.Option(Path("work/runs/merged")),
+) -> None:
+    """Merge run folders (for example a candidate re-run alone after an infrastructure error)."""
+    from .publish import merge_runs
+
+    console.print(f"merged into {merge_runs(run_dirs, out)}")
+
+
+@app.command()
 def calibrate(
     run_dir: Path = typer.Option(Path("work/runs/main"), "--run"),
     tasks_dir: Path = typer.Option(config.TASKS_DIR, "--tasks"),

@@ -17,7 +17,7 @@ code{background:#eceff4;padding:1px 4px}
 
 <h2>Checks</h2>
 <table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
-<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>35/36 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
+<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>26 fail-to-pass, 2437 pass-to-pass (3 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>35/36 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
 </table>
 <p>Harbor: nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. Lint ignored rules: [&#39;shared-verifier&#39;].
 Mutation 35/36. Breakers caught 4/4.</p>
@@ -33,7 +33,7 @@ E   assert 1 == 2
 E    +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
 =========================== short test summary info ============================
 FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]
-1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed </pre></td></tr></table>
+1 failed, 28 passed </pre></td></tr></table>
 
 <h2>Mutation survivors</h2>
 <table><tr><th>File</th><th>Line</th><th>Kind</th><th>Before</th><th>After</th><th>Triage</th></tr>
@@ -565,6 +565,10 @@ def lines(result):
     return result.output.splitlines()
 
 
+def _reject(ctx, param, value):
+    raise click.BadParameter(&#34;nope&#34;)
+
+
 def test_context_attribute_defaults_to_false_on_root():
     &#34;&#34;&#34;R1&#34;&#34;&#34;
     ctx = click.Context(click.Command(&#34;c&#34;))
@@ -627,10 +631,6 @@ def test_command_line_value_has_no_suffix(runner):
     assert &#34;from env var&#34; not in result.output
 
 
-def _reject(ctx, param, value):
-    raise click.BadParameter(&#34;nope&#34;)
-
-
 @pytest.mark.parametrize(
     (&#34;option_attrs&#34;, &#34;invoke_kwargs&#34;),
     [
@@ -639,7 +639,7 @@ def _reject(ctx, param, value):
     ],
     ids=[&#34;default_map&#34;, &#34;default&#34;],
 )
-def test_non_env_sources_have_no_suffix(runner, option_attrs, invoke_kwargs):
+def test_default_sources_have_no_suffix(runner, option_attrs, invoke_kwargs):
     &#34;&#34;&#34;R6&#34;&#34;&#34;
     serve = make_serve(
         {&#34;show_envvar_in_errors&#34;: True}, callback=_reject, **option_attrs
@@ -650,23 +650,13 @@ def test_non_env_sources_have_no_suffix(runner, option_attrs, invoke_kwargs):
     assert &#34;from env var&#34; not in result.output
 
 
-def test_prompt_value_same_as_without_setting(runner):
+def test_prompt_value_has_no_suffix(runner):
     &#34;&#34;&#34;R6&#34;&#34;&#34;
-    off = runner.invoke(
-        make_serve(callback=_reject, prompt=True),
-        [],
-        input=&#34;5\n&#34;,
-        env={&#34;APP_PORT&#34;: None},
+    serve = make_serve(
+        {&#34;show_envvar_in_errors&#34;: True}, callback=_reject, prompt=True
     )
-    on = runner.invoke(
-        make_serve({&#34;show_envvar_in_errors&#34;: True}, callback=_reject, prompt=True),
-        [],
-        input=&#34;5\n&#34;,
-        env={&#34;APP_PORT&#34;: None},
-    )
-    assert on.exit_code == off.exit_code
-    assert on.output == off.output
-    assert &#34;from env var&#34; not in on.output
+    result = runner.invoke(serve, [], input=&#34;5\n&#34;, env={&#34;APP_PORT&#34;: None})
+    assert &#34;from env var&#34; not in result.output
 
 
 def test_setting_off_keeps_old_message(runner):
@@ -874,24 +864,13 @@ def test_subcommand_false_overrides_group_true(runner):
 <h3>nop-1.log</h3><pre>agent: nop
 trial: 1
 reward: 0.0
-verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+verifier: f2p 0/26  p2p 2437/2437  reward 0.0
 
---- end of pytest.log ---
-r
-=========================== short test summary info ============================
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]
-FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]
-FAILED tests/test_envvar_in_errors.py::test_context_settings_enables_suffix
-FAILED tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message
+--- end of pytest-feature.log ---
+nables_suffix_and_keeps_message
 FAILED tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix
-FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]
-FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]
-FAILED tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting
+FAILED tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default_map]
+FAILED tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default]
 FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_reported - asser...
 FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand
 FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]
@@ -906,28 +885,38 @@ FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
 FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
 FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
 FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
-27 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.96s
+26 failed, 3 passed in 0.27s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.52s
 </pre><h3>nop-2.log</h3><pre>agent: nop
 trial: 2
 reward: 0.0
-verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+verifier: f2p 0/26  p2p 2437/2437  reward 0.0
 
---- end of pytest.log ---
-r
-=========================== short test summary info ============================
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]
-FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]
-FAILED tests/test_envvar_in_errors.py::test_context_settings_enables_suffix
-FAILED tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message
+--- end of pytest-feature.log ---
+nables_suffix_and_keeps_message
 FAILED tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix
-FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]
-FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]
-FAILED tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting
+FAILED tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default_map]
+FAILED tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default]
 FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_reported - asser...
 FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand
 FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]
@@ -942,28 +931,38 @@ FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
 FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
 FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
 FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
-27 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.97s
+26 failed, 3 passed in 0.27s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.03s
 </pre><h3>nop-3.log</h3><pre>agent: nop
 trial: 3
 reward: 0.0
-verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+verifier: f2p 0/26  p2p 2437/2437  reward 0.0
 
---- end of pytest.log ---
-r
-=========================== short test summary info ============================
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]
-FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]
-FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]
-FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]
-FAILED tests/test_envvar_in_errors.py::test_context_settings_enables_suffix
-FAILED tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message
+--- end of pytest-feature.log ---
+nables_suffix_and_keeps_message
 FAILED tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix
-FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]
-FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]
-FAILED tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting
+FAILED tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default_map]
+FAILED tests/test_envvar_in_errors.py::test_default_sources_have_no_suffix[default]
 FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_reported - asser...
 FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand
 FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]
@@ -978,120 +977,114 @@ FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
 FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
 FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
 FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
-27 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.95s
+26 failed, 3 passed in 0.29s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.00s
 </pre><h3>oracle-1.log</h3><pre>agent: oracle
 trial: 1
 reward: 1.0
-verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+verifier: f2p 26/26  p2p 2437/2437  reward 1.0
 
---- end of pytest.log ---
-.............................. [ 14%]
-........................................................................ [ 17%]
-........................................................................ [ 20%]
-........................................................................ [ 23%]
-........................................................................ [ 26%]
-........................................................................ [ 28%]
-........................................................................ [ 31%]
-........................................................................ [ 34%]
-........................................................................ [ 37%]
-........................................................................ [ 40%]
-........................................................................ [ 43%]
-........................................................................ [ 46%]
-........................................................................ [ 49%]
-........................................................................ [ 52%]
-........................................................................ [ 54%]
-........................................................................ [ 57%]
-........................................................................ [ 60%]
-.................................................................sssssss [ 63%]
-ssssssssssssss..................ss...................................... [ 66%]
-........................................................................ [ 69%]
-........................................................................ [ 72%]
-....................................s................................... [ 75%]
-........................................................................ [ 78%]
+--- end of pytest-feature.log ---
+.............................                                            [100%]
+29 passed in 0.07s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
 ........................................................................ [ 81%]
-........................................................................ [ 83%]
-........................................................................ [ 86%]
-........................................................................ [ 89%]
-........................................................................ [ 92%]
-........................................................................ [ 95%]
-........................................................................ [ 98%]
-........................................                                 [100%]
-2463 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.82s
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.41s
 </pre><h3>oracle-2.log</h3><pre>agent: oracle
 trial: 2
 reward: 1.0
-verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+verifier: f2p 26/26  p2p 2437/2437  reward 1.0
 
---- end of pytest.log ---
-.............................. [ 14%]
-........................................................................ [ 17%]
-........................................................................ [ 20%]
-........................................................................ [ 23%]
-........................................................................ [ 26%]
-........................................................................ [ 28%]
-........................................................................ [ 31%]
-........................................................................ [ 34%]
-........................................................................ [ 37%]
-........................................................................ [ 40%]
-........................................................................ [ 43%]
-........................................................................ [ 46%]
-........................................................................ [ 49%]
-........................................................................ [ 52%]
-........................................................................ [ 54%]
-........................................................................ [ 57%]
-........................................................................ [ 60%]
-.................................................................sssssss [ 63%]
-ssssssssssssss..................ss...................................... [ 66%]
-........................................................................ [ 69%]
-........................................................................ [ 72%]
-....................................s................................... [ 75%]
-........................................................................ [ 78%]
+--- end of pytest-feature.log ---
+.............................                                            [100%]
+29 passed in 0.06s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
 ........................................................................ [ 81%]
-........................................................................ [ 83%]
-........................................................................ [ 86%]
-........................................................................ [ 89%]
-........................................................................ [ 92%]
-........................................................................ [ 95%]
-........................................................................ [ 98%]
-........................................                                 [100%]
-2463 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.00s
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.45s
 </pre><h3>oracle-3.log</h3><pre>agent: oracle
 trial: 3
 reward: 1.0
-verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+verifier: f2p 26/26  p2p 2437/2437  reward 1.0
 
---- end of pytest.log ---
-.............................. [ 14%]
-........................................................................ [ 17%]
-........................................................................ [ 20%]
-........................................................................ [ 23%]
-........................................................................ [ 26%]
-........................................................................ [ 28%]
-........................................................................ [ 31%]
-........................................................................ [ 34%]
-........................................................................ [ 37%]
-........................................................................ [ 40%]
-........................................................................ [ 43%]
-........................................................................ [ 46%]
-........................................................................ [ 49%]
-........................................................................ [ 52%]
-........................................................................ [ 54%]
-........................................................................ [ 57%]
-........................................................................ [ 60%]
-.................................................................sssssss [ 63%]
-ssssssssssssss..................ss...................................... [ 66%]
-........................................................................ [ 69%]
-........................................................................ [ 72%]
-....................................s................................... [ 75%]
-........................................................................ [ 78%]
+--- end of pytest-feature.log ---
+.............................                                            [100%]
+29 passed in 0.08s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
 ........................................................................ [ 81%]
-........................................................................ [ 83%]
-........................................................................ [ 86%]
-........................................................................ [ 89%]
-........................................................................ [ 92%]
-........................................................................ [ 95%]
-........................................................................ [ 98%]
-........................................                                 [100%]
-2463 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.77s
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.59s
 </pre>
 </main>

@@ -3,18 +3,8 @@ trial: 2
 reward: 0.0
 verifier: f2p 0/35  p2p 2436/2436  reward 0.0
 
---- end of pytest.log ---
-llable_choices.py::test_choices_depend_on_earlier_option[args0-0]
-FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args1-2]
-FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args2-0]
-FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args3-2]
-FAILED tests/test_choice_callable_choices.py::test_completion_reads_earlier_option
-FAILED tests/test_choice_callable_choices.py::test_completion_filters_computed_choices_by_incomplete
-FAILED tests/test_choice_callable_choices.py::test_get_metavar_without_context_returns_none
-FAILED tests/test_choice_callable_choices.py::test_get_choices_static_returns_tuple
-FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[list]
-FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[generator]
-FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[dict-keys]
+--- end of pytest-feature.log ---
+es_returns_tuple_of_result[dict-keys]
 FAILED tests/test_choice_callable_choices.py::test_get_choices_not_cached - T...
 FAILED tests/test_choice_callable_choices.py::test_none_context_passed_to_function
 FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]
@@ -30,4 +20,25 @@ FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_cho
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
-35 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.84s
+35 failed, 2 passed in 0.69s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.97s

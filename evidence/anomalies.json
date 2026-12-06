@@ -1,0 +1,22 @@
+[
+ {"what": "async-command-callbacks: claude-sonnet-5-5 scored 1 of 3 while claude-haiku-5-5 scored 3 of 3 (preliminary calibration, before the grading fix).",
+  "checked": "Read verifier logs and the agent trajectory of both failed Sonnet trials. Both missed the same two feature tests (result callbacks chained with a mix of sync and async functions; ctx.exit inside an async callback). Both are written in the request. The agent's final message says it did not run the request's edge-case table. The reference patch's first draft made the same mistake on the chained result callbacks test (repair 1 in the card).",
+  "cls": "real miss (agent under-verified) and harness fault",
+  "action": "Kept as a real miss. The same trials also showed a harness fault: an un-awaited coroutine leaked by a failing feature test was reported by pytest inside an unrelated existing test (test_param_named_help), which turned a partial score into reward 0.0. Feature tests now run in their own pytest process (tests/test.sh and the pipeline's container script), for all tasks. All tasks were re-validated and re-calibrated after the change; the preliminary numbers are not used."},
+ {"what": "First calibration attempt: pass@1 None for every trial of several task and agent pairs.",
+  "checked": "Trial result.json files show AgentSetupTimeoutError (Harbor installing Claude Code in the container timed out after 360 s with 3 trials in parallel) and, at one point, a full root disk on the host.",
+  "cls": "infrastructure",
+  "action": "Excluded from all scores and never cached. Re-run with 2 parallel trials and a 4x agent setup timeout. The pipeline now waits when the root disk has under 3 GB free and removes trial images and containers after each Harbor job."},
+ {"what": "envvar-in-errors was dropped in one run with APIConnectionError (peer closed connection).",
+  "checked": "The error is raised by the Anthropic SDK after its own retries; no gate had failed.",
+  "cls": "infrastructure",
+  "action": "Model calls now retry connection errors with backoff and the pipeline retries the candidate; infrastructure drops are listed under infrastructure_errors in run.json and are not counted in the funnel. The task was re-run alone and merged (factory merge)."},
+ {"what": "Several repairs in the first development runs (async-command-callbacks, choice-callable-choices) were caused by our own checks, not by the tasks.",
+  "checked": "The leak check flagged a docs example line as copied code; the fail-to-pass gate treated tests that pass before and after the patch (backward compatibility guards) as errors; breaker generation gave up after two attempts.",
+  "cls": "harness fault",
+  "action": "The leak check now looks at library code only; unchanged-behaviour tests become pass-to-pass guards; breakers accumulate valid wrong versions over 3 attempts. Unit tests cover the first two."},
+ {"what": "no-color-force-color-env has a very small reference patch (27 added lines).",
+  "checked": "Read the patch and spec. The rule is small but has many edge cases (precedence, empty values, explicit colour, CliRunner).",
+  "cls": "expected (small by design)",
+  "action": "Kept and labelled in its card. It is the easiest task of the five; see calibration."}
+]

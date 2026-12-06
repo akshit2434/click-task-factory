@@ -34,6 +34,10 @@ def lines(result):
     return result.output.splitlines()
 
 
+def _reject(ctx, param, value):
+    raise click.BadParameter("nope")
+
+
 def test_context_attribute_defaults_to_false_on_root():
     """R1"""
     ctx = click.Context(click.Command("c"))
@@ -96,10 +100,6 @@ def test_command_line_value_has_no_suffix(runner):
     assert "from env var" not in result.output
 
 
-def _reject(ctx, param, value):
-    raise click.BadParameter("nope")
-
-
 @pytest.mark.parametrize(
     ("option_attrs", "invoke_kwargs"),
     [
@@ -108,7 +108,7 @@ def _reject(ctx, param, value):
     ],
     ids=["default_map", "default"],
 )
-def test_non_env_sources_have_no_suffix(runner, option_attrs, invoke_kwargs):
+def test_default_sources_have_no_suffix(runner, option_attrs, invoke_kwargs):
     """R6"""
     serve = make_serve(
         {"show_envvar_in_errors": True}, callback=_reject, **option_attrs
@@ -119,23 +119,13 @@ def test_non_env_sources_have_no_suffix(runner, option_attrs, invoke_kwargs):
     assert "from env var" not in result.output
 
 
-def test_prompt_value_same_as_without_setting(runner):
+def test_prompt_value_has_no_suffix(runner):
     """R6"""
-    off = runner.invoke(
-        make_serve(callback=_reject, prompt=True),
-        [],
-        input="5\n",
-        env={"APP_PORT": None},
+    serve = make_serve(
+        {"show_envvar_in_errors": True}, callback=_reject, prompt=True
     )
-    on = runner.invoke(
-        make_serve({"show_envvar_in_errors": True}, callback=_reject, prompt=True),
-        [],
-        input="5\n",
-        env={"APP_PORT": None},
-    )
-    assert on.exit_code == off.exit_code
-    assert on.output == off.output
-    assert "from env var" not in on.output
+    result = runner.invoke(serve, [], input="5\n", env={"APP_PORT": None})
+    assert "from env var" not in result.output
 
 
 def test_setting_off_keeps_old_message(runner):

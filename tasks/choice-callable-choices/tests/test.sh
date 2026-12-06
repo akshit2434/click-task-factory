@@ -8,6 +8,13 @@ git checkout -q -- tests pyproject.toml
 git clean -fdq tests
 rm -f /app/conftest.py
 cp /tests/test_choice_callable_choices.py tests/test_choice_callable_choices.py
-export HARBOR_REPORT=/logs/verifier/report.json PYTHONPATH=/tests
-pytest -p harbor_report -p no:cacheprovider -q tests > /logs/verifier/pytest.log 2>&1
-python /tests/grade.py "$HARBOR_REPORT" || echo 0 > /logs/verifier/reward.txt
+export PYTHONPATH=/tests
+# Existing tests and feature tests run in separate pytest processes. A failing solution can leak
+# warnings from a feature test (for example a coroutine that is never awaited); that must not
+# turn an unrelated existing test red.
+HARBOR_REPORT=/logs/verifier/report-existing.json pytest -p harbor_report -p no:cacheprovider -q tests \
+  --ignore=tests/test_choice_callable_choices.py > /logs/verifier/pytest-existing.log 2>&1
+HARBOR_REPORT=/logs/verifier/report-feature.json pytest -p harbor_report -p no:cacheprovider -q \
+  tests/test_choice_callable_choices.py > /logs/verifier/pytest-feature.log 2>&1
+python /tests/grade.py /logs/verifier/report-existing.json /logs/verifier/report-feature.json \
+  || echo 0 > /logs/verifier/reward.txt

@@ -64,18 +64,27 @@ def run_calibration(ctx: Ctx, task_dir: Path, agent: str, model: str, trials: in
     check_budget()
     out = ctx.path("raw", "calibration", task_dir.name, f"{agent}-{model}{tag}", ".keep").parent
     shutil.rmtree(out, ignore_errors=True)
-    job = harbor_run.run_job(task_dir, agent, out, k=trials, model=f"anthropic/{model}",
-                             n=parallel, timeout=7200,
-                             extra=["--agent-setup-timeout-multiplier", "4"])
-    rows = _trial_record(job, model)
-    scored = [r for r in rows if r["reward"] is not None]
+    rows: list[dict[str, Any]] = []
+    infra_rows: list[dict[str, Any]] = []
+    for attempt in range(4):  # trials that crash for infrastructure reasons are run again
+        need = trials - len(rows)
+        if need <= 0:
+            break
+        job = harbor_run.run_job(task_dir, agent, out / f"a{attempt}", k=need, model=f"anthropic/{model}",
+                                 n=min(parallel, need), timeout=7200,
+                                 extra=["--agent-setup-timeout-multiplier", "4"])
+        got = _trial_record(job, model)
+        rows += [r for r in got if r["reward"] is not None]
+        infra_rows += [r for r in got if r["reward"] is None]
+    scored = rows
     passes = sum(1 for r in scored if r["reward"] == 1.0)
     rec = {
         "key": key, "label": label, "task": task_dir.name, "agent": agent, "model": model,
-        "trials": rows, "n_trials": len(rows), "n_scored": len(scored), "n_infra_errors": len(rows) - len(scored),
+        "trials": rows, "n_trials": len(rows), "n_scored": len(scored), "n_infra_errors": max(0, trials - len(rows)),
+        "infra_retries": [{"trial": r["trial"], "error": r["error"][:160]} for r in infra_rows],
         "pass_at_1": round(passes / len(scored), 3) if scored else None,
         "mean_reward": round(sum(r["reward"] for r in scored) / len(scored), 3) if scored else None,
-        "cost_usd": round(sum(r["cost_usd"] for r in rows), 4), "task_hash": task_hash(task_dir),
+        "cost_usd": round(sum(r["cost_usd"] for r in rows + infra_rows), 4), "task_hash": task_hash(task_dir),
     }
     if rec["n_infra_errors"] == 0:  # never cache a result that includes a crashed trial
         cache.put(key, rec)

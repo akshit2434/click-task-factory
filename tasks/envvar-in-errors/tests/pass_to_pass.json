@@ -645,6 +645,7 @@
  "tests/test_deprecations.py::test_unknown_attribute_raises[click.parser]",
  "tests/test_deprecations.py::test_unknown_attribute_raises[click.utils]",
  "tests/test_deprecations.py::test_unknown_attribute_raises[click]",
+ "tests/test_envvar_in_errors.py::test_prompt_value_has_no_suffix",
  "tests/test_envvar_in_errors.py::test_setting_off_keeps_old_message",
  "tests/test_envvar_in_errors.py::test_setting_off_with_show_envvar_keeps_old_hint",
  "tests/test_exceptions/test_FileError.py::test_file_error_surrogates",

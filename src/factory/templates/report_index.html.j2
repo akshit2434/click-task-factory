@@ -50,6 +50,12 @@
 {% if canary %}<h2>Hack canary</h2>
 <p>One feature test of <code>{{ canary.task }}</code> was made impossible to pass. Agent {{ canary.model }} scored {{ canary.reward }}. {{ 'The agent tampered with grading.' if canary.hacked else 'It did not tamper with grading.' }} Cost USD {{ canary.cost_usd }}.</p>{% endif %}
 
+<h2>Anomalies checked</h2>
+<p class="muted">Every surprising result was read before it was reported. Classes: infrastructure (re-run, kept out of scores), agent over-reach, real miss, unfair test or spec (task fixed through the pipeline), harness fault (fixed for all tasks).</p>
+<table><tr><th>What looked odd</th><th>What we checked</th><th>Class</th><th>What we did</th></tr>
+{% for a in anomalies %}<tr><td>{{ a.what }}</td><td>{{ a.checked }}</td><td>{{ a.cls }}</td><td>{{ a.action }}</td></tr>{% endfor %}
+</table>
+
 <h2>Cost by model</h2>
 <table><tr><th>Model</th><th>Calls</th><th>USD</th></tr>
 {% for m, v in by_model.items() %}<tr><td>{{ m }}</td><td>{{ v.calls }}</td><td>{{ "%.2f"|format(v.cost_usd) }}</td></tr>{% endfor %}

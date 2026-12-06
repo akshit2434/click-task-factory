@@ -28,6 +28,7 @@ def build_report(root: Path, out: Path) -> Path:
     summary = json.loads((ev / "summary.json").read_text())
     failures = json.loads((ev / "failures.json").read_text()) if (ev / "failures.json").exists() else []
     canary = json.loads((ev / "canary.json").read_text()) if (ev / "canary.json").exists() else None
+    anomalies = json.loads((ev / "anomalies.json").read_text()) if (ev / "anomalies.json").exists() else []
     from .llm import ledger_total
 
     ledger = ledger_total(ev / "cost-ledger.jsonl")
@@ -38,7 +39,7 @@ def build_report(root: Path, out: Path) -> Path:
     (out / "index.html").write_text(env.get_template("report_index.html.j2").render(
         css=css, cards=cards, grid=sel["grid"], funnel=funnel, accepted=accepted,
         tried=len(summary["tasks"]), dropped=failures, total_cost=ledger, by_model=run["by_model"],
-        base_tag="8.5.1", base_commit=summary["base_commit"], canary=canary,
+        base_tag="8.5.1", base_commit=summary["base_commit"], canary=canary, anomalies=anomalies,
         manual_fixes=sum(len(c["manual_fixes"]) for c in cards),
         repairs_total=sum(len(c["repairs"]) for c in cards)))
     for c in cards:

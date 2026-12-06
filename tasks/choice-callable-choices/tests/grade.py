@@ -13,7 +13,12 @@ def compute(report, f2p, p2p):
 
 
 def main():
-    report = json.load(open(sys.argv[1]))
+    report = {}
+    for path in sys.argv[1:]:  # one report per pytest process; a missing file counts as no results
+        try:
+            report.update(json.load(open(path)))
+        except (OSError, ValueError):
+            pass
     f2p = json.load(open("/tests/fail_to_pass.json"))
     p2p = json.load(open("/tests/pass_to_pass.json"))
     reward = compute(report, f2p, p2p)

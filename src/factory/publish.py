@@ -110,3 +110,61 @@ def tree_hashes(root: Path) -> dict[str, str]:
     for p in sorted(x for x in root.rglob("*") if x.is_file()):
         out[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
     return out
+
+
+INFRA_FAILURES = ("APIConnectionError", "APITimeoutError", "InternalServerError", "RateLimitError")
+
+
+def merge_runs(runs: list[Path], out: Path) -> Path:
+    """Combine run folders into one (a candidate that hit an infrastructure error is re-run alone).
+
+    Candidates dropped only because of an infrastructure error are left out of the funnel; they
+    are listed under infrastructure_errors in run.json.
+    """
+    from .llm import ledger_total
+
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    first = runs[0]
+    for name in ("selection.json", "ideas.json", "prepare.json", "api_index.json"):
+        if (first / name).exists():
+            shutil.copy(first / name, out / name)
+    tasks, calls, infra = [], [], []
+    stage: dict[str, float] = {}
+    for r in runs:
+        summ = json.loads((r / "summary.json").read_text())
+        rj = json.loads((r / "run.json").read_text())
+        calls += rj["calls"]
+        infra += rj.get("infrastructure_errors", [])
+        for k, v in rj.get("stage_seconds", {}).items():
+            stage[k] = round(stage.get(k, 0) + v, 1)
+        for t in summ["tasks"]:
+            if not t["ok"] and t["failure"].startswith(INFRA_FAILURES):
+                infra.append({"candidate": t["id"], "error": t["failure"][:200], "action": "re-run alone"})
+                continue
+            if any(x["id"] == t["id"] for x in tasks):
+                tasks = [x for x in tasks if x["id"] != t["id"]]
+            tasks.append(t)
+            for sub in ("final", "tasks"):
+                src = r / sub / t["id"]
+                if src.exists():
+                    dst = out / sub / t["id"]
+                    if dst.exists():
+                        shutil.rmtree(dst)
+                    shutil.copytree(src, dst)
+    order = json.loads((out / "selection.json").read_text())["chosen"]
+    tasks.sort(key=lambda t: order.index(t["id"]) if t["id"] in order else 99)
+    summ0 = json.loads((first / "summary.json").read_text())
+    (out / "summary.json").write_text(json.dumps({**summ0, "tasks": tasks}, indent=1))
+    by_model: dict[str, dict[str, float]] = {}
+    for c in calls:
+        m = by_model.setdefault(c["model"], {"calls": 0, "cost_usd": 0.0})
+        m["calls"] += 1
+        if not c.get("replayed"):
+            m["cost_usd"] = round(m["cost_usd"] + c["cost_usd"], 4)
+    (out / "run.json").write_text(json.dumps({
+        "calls": calls, "by_model": by_model, "stage_seconds": stage, "infrastructure_errors": infra,
+        "cost_usd_this_run": round(sum(c["cost_usd"] for c in calls if not c.get("replayed")), 4),
+        "ledger_total_usd": ledger_total()}, indent=1, sort_keys=True))
+    return out

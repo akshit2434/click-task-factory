@@ -222,9 +222,8 @@ def test_pass_decorators_keep_coroutine_function(decorator):
         (click.pass_context, "ctx"),
         (click.pass_obj, "thing"),
         (pass_meta_key("k"), "meta-value"),
-        (click.make_pass_decorator(Thing), "thing"),
     ],
-    ids=["pass_context", "pass_obj", "pass_meta_key", "make_pass_decorator"],
+    ids=["pass_context", "pass_obj", "pass_meta_key"],
 )
 def test_pass_decorators_on_async_receive_extra_argument(decorator, expected):
     """R6"""
@@ -247,6 +246,49 @@ def test_pass_decorators_on_async_receive_extra_argument(decorator, expected):
         assert first is thing
     else:
         assert first == "meta-value"
+
+
+def test_make_pass_decorator_async_direct_invoke_passes_object_and_returns_result():
+    """R6: make_pass_decorator on async def gets the found object first and
+    invoke returns the awaited result, not a coroutine."""
+    pass_thing = click.make_pass_decorator(Thing)
+    thing = Thing("t")
+
+    @pass_thing
+    async def f(obj, extra):
+        await asyncio.sleep(0)
+        return obj, extra
+
+    with click.Context(click.Command("x"), obj=thing) as ctx:
+        rv = ctx.invoke(f, extra="e")
+
+    assert not inspect.iscoroutine(rv)
+    assert rv[0] is thing
+    assert rv[1] == "e"
+
+
+def test_make_pass_decorator_async_subcommand_finds_object_from_parent(runner):
+    """R6: async subcommand with make_pass_decorator finds the object set by
+    the group and runs without error."""
+    pass_thing = click.make_pass_decorator(Thing)
+
+    @click.group()
+    @click.pass_context
+    async def cli(ctx):
+        ctx.obj = Thing("db")
+
+    @cli.command()
+    @click.argument("n", type=int)
+    @pass_thing
+    async def sub(thing, n):
+        await asyncio.sleep(0)
+        click.echo(f"value={thing.value}")
+        return f"{thing.value}:{n}"
+
+    result = runner.invoke(cli, ["sub", "3"], standalone_mode=False)
+    assert result.exception is None
+    assert result.output == "value=db\n"
+    assert result.return_value == "db:3"
 
 
 def test_ctx_invoke_and_forward_async_command():

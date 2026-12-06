@@ -6,19 +6,20 @@
      "opus": {
       "open_tests": [],
       "overspecification": 1,
-      "reasoning": "Every requirement R1 to R11 has at least one test. R1 is covered by test_async_command_output_and_return_value. R2 by test_context_invoke_async_function_with_args_and_kwargs. R3 by the group, chain and invoke_without_command tests. R4 by the result_callback argument test and the mixed chained result callbacks test. R5 by the coroutine-object passthrough test and the sync command test. R6 by the two parametrized decorator tests. R7 by test_ctx_invoke_and_forward_async_command. R8 by the propagation tests and the standalone exit code tests. R9 by the ctx.exit and Abort tests. R10 by the two get_current_context tests. R11 by the separate-loops test and the running-loop RuntimeError test. Each assertion follows from the request or from existing click behaviour. Output strings come straight from the examples. Exit codes 2 and 1 and the 'Aborted!' text are stated in the edge-case table. The RuntimeError message is not checked, as the request says. The loop-identity check only requires distinct loops, which the request states. The result-callback chaining order relies on existing click semantics, and the request restates it. Error messages are checked with 'in result.output', which is existing CliRunner behaviour. I found no test that depends on an unstated naming, ordering or formatting choice.",
+      "reasoning": "Every requirement R1 to R11 has at least one test. R1 is checked by test_async_command_output_and_return_value. R2 by the ctx.invoke add test. R3 by the group, chain and invoke_without_command tests. R4 by the result_callback= argument test and the chained mixed sync/async test. R5 by the coroutine-object and plain sync tests. R6 by the parametrized decorator tests plus the two make_pass_decorator tests. R7 by test_ctx_invoke_and_forward_async_command. R8 by the propagation tests and the standalone exit-code tests. R9 by the ctx.exit and Abort tests. R10 by the two get_current_context tests. R11 by the distinct-loop test and the running-loop RuntimeError test. The assertions use only values the request states or that follow from existing click behaviour: example outputs, exit codes 1, 2 and 3, 'Aborted!', the exception message appearing in output, identity of the propagated exception, and forward reusing the caller's params (count=3 gives 6). The chained result callback test depends on awaiting inside the existing result_callback composition. The request states this outcome explicitly in its edge-case table, so it is not hidden. The RuntimeError test checks only the type, as the request says. No test depends on wording, naming or ordering the request leaves open.",
       "uncovered_requirements": [],
       "underspecification": 1
      },
      "sonnet": {
       "open_tests": [
-       "test_pass_decorators_on_async_receive_extra_argument",
+       "test_group_and_subcommand_use_different_event_loops",
        "test_async_click_errors_in_standalone_mode",
-       "test_async_abort_prints_aborted",
-       "test_group_and_subcommand_use_different_event_loops"
+       "test_pass_decorators_on_async_receive_extra_argument",
+       "test_pass_decorators_keep_coroutine_function",
+       "test_async_abort_prints_aborted"
       ],
-      "overspecification": 1,
-      "reasoning": "Every requirement R1 to R11 has at least one test, and most assertions follow from the request. Overspecification is low. Tests use the exact exit codes and outputs the request gives. The RuntimeError test does not check the message, as the request says. The loop-identity test follows the 'own new event loop' rule, though a closed loop could in theory share an id; it compares objects that are both alive in the list, so that is fine.\n\nUnderspecification is mild. Open tests:\n- test_pass_decorators_on_async_receive_extra_argument: calls ctx.invoke(wrapped, extra='e') and uses pass_meta_key('k') with ctx.meta, and expects make_pass_decorator(Thing) to find the Thing in ctx.obj. The request says 'same extra first argument as today' but does not spell out these lookups. They match existing click behaviour, so they are only implicit.\n- test_async_click_errors_in_standalone_mode: asserts exc.message appears in result.output. The request gives exit codes but not that the message is printed. This is existing sync behaviour, so it is implied.\n- test_async_abort_prints_aborted: asserts 'Aborted!' in output. The request mentions 'Aborted!', so this is fine.\n- test_group_and_subcommand_use_different_event_loops: needs the group loop and subcommand loop to be different objects. The request states this directly.\n\nNone of these would reject a correct solution.",
+      "overspecification": 2,
+      "reasoning": "All requirements R1-R11 have at least one test. Most assertions follow from the request. Some points are open or slightly beyond it.\n\ntest_group_and_subcommand_use_different_event_loops: it asserts `loops[0] is not loops[1]`. A loop that was created, closed and garbage collected could in theory be reused at the same identity, but this is unlikely. The request says the loops are separate, so the assertion is fair.\n\ntest_async_click_errors_in_standalone_mode: it asserts `exc.message in result.output`. The request only gives the exit codes, not the output text, though this matches normal click sync behaviour, so it is mild.\n\ntest_async_abort_prints_aborted: the request says \"Aborted!\" with exit code 1, so this is fine.\n\ntest_pass_decorators_on_async_receive_extra_argument: it calls `ctx.invoke(wrapped, extra=\"e\")` with a keyword argument and assumes pass_meta_key reads `ctx.meta[\"k\"]`. The request says pass_meta_key keeps working and receives the same extra first argument as today, so this is acceptable.\n\ntest_pass_decorators_keep_coroutine_function: it applies `pass_meta_key(\"k\")` and `make_pass_decorator(Thing)` and checks `inspect.iscoroutinefunction`. This follows from the request. Using `pass_meta_key` imported from `click.decorators` is existing API.\n\ntest_invoke_async_callback_inside_running_loop_raises_runtime_error: the request states that RuntimeError is raised. There is a filterwarnings guard for the un-awaited coroutine warning, so it is fine.\n\ntest_sync_callback_returning_coroutine_object_is_unchanged: it matches the request.\n\nThere is little underspecification. The request is explicit on the key behaviours: new loop per callback, awaited results chained, and the exceptions that propagate.",
       "uncovered_requirements": [],
       "underspecification": 2
      }
@@ -34,7 +35,7 @@
     "results": [
      {
       "caught": true,
-      "description": "When result callbacks are chained, the newly added callback is called directly instead of through _run_callback, so an async second callback returns an un-awaited coroutine.",
+      "description": "When result callbacks are chained, the earlier callback is called directly, so an async earlier callback passes an unawaited coroutine object to the next one.",
       "file": "src/click/core.py",
       "imports": true,
       "name": "chained-result-callback-not-awaited",
@@ -42,7 +43,7 @@
      },
      {
       "caught": true,
-      "description": "The async branch of pass_obj passes the current Context as the first argument instead of ctx.obj.",
+      "description": "The async branch of pass_obj passes the whole context instead of ctx.obj as the first argument.",
       "file": "src/click/decorators.py",
       "imports": true,
       "name": "async-pass-obj-passes-context",
@@ -50,19 +51,19 @@
      },
      {
       "caught": true,
-      "description": "All async callbacks run on one cached module-level event loop instead of a new loop per callback, so a group and its subcommand share the same loop.",
-      "file": "src/click/core.py",
-      "imports": true,
-      "name": "shared-event-loop",
-      "violates": "R11"
-     },
-     {
-      "caught": true,
-      "description": "A plain def callback that returns a coroutine object has that coroutine run to completion instead of returning the object unchanged.",
+      "description": "A plain def callback that returns a coroutine object has that coroutine run and awaited instead of returned unchanged.",
       "file": "src/click/core.py",
       "imports": true,
       "name": "sync-returned-coroutine-awaited",
       "violates": "R5"
+     },
+     {
+      "caught": true,
+      "description": "A UsageError raised inside an async callback is replaced with a plain ClickException, so it no longer propagates unchanged and gives exit code 1 instead of 2.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "async-usage-error-rewrapped",
+      "violates": "R8"
      }
     ],
     "tooling_failure": false,
@@ -75,7 +76,7 @@
   "fail_to_pass": {
    "data": {
     "base_runs": 3,
-    "f2p": 26,
+    "f2p": 27,
     "f2p_ids": [
      "tests/test_async_command_callbacks.py::test_async_abort_prints_aborted",
      "tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[click-exception]",
@@ -95,17 +96,18 @@
      "tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops",
      "tests/test_async_command_callbacks.py::test_invoke_async_callback_inside_running_loop_raises_runtime_error",
      "tests/test_async_command_callbacks.py::test_invoke_without_command_async_group_result_goes_to_result_callback",
+     "tests/test_async_command_callbacks.py::test_make_pass_decorator_async_direct_invoke_passes_object_and_returns_result",
+     "tests/test_async_command_callbacks.py::test_make_pass_decorator_async_subcommand_finds_object_from_parent",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[make_pass_decorator]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_context]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_meta_key]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_obj]",
-     "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[make_pass_decorator]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_context]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_meta_key]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_obj]"
     ],
     "failed_with_patch": [],
-    "feature_tests": 28,
+    "feature_tests": 29,
     "flaky_at_base": [],
     "patched_runs": 3,
     "regression_count": 0,
@@ -115,7 +117,7 @@
      "tests/test_async_command_callbacks.py::test_sync_command_behaviour_unchanged"
     ]
    },
-   "detail": "26 fail-to-pass, 2436 pass-to-pass (2 of them new guards)",
+   "detail": "27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)",
    "name": "fail_to_pass",
    "passed": true
   },
@@ -162,18 +164,20 @@
    "data": {
     "killed": 22,
     "score": 0.957,
-    "stated_gaps": [],
+    "stated_gaps": [
+     "A decorator made with make_pass_decorator using ensure=True must still create and pass a new object as the extra first argument when the context has no object, the same as today."
+    ],
     "survivors": [
      {
       "after": "if not ensure:",
       "before": "if ensure:",
-      "behaviour": "",
+      "behaviour": "A decorator made with make_pass_decorator using ensure=True must still create and pass a new object as the extra first argument when the context has no object, the same as today.",
       "file": "src/click/decorators.py",
-      "id": "src/click/decorators.py:103:if-negate:264",
+      "id": "src/click/decorators.py:107:if-negate:264",
       "killed": false,
       "kind": "if-negate",
-      "line": 103,
-      "verdict": "unstated"
+      "line": 107,
+      "verdict": "stated"
      }
     ],
     "total": 23
@@ -227,7 +231,7 @@
     ],
     "has_changelog": true,
     "has_docs": true,
-    "lines_added": 139,
+    "lines_added": 142,
     "lines_removed": 16,
     "problems": [],
     "soft_warnings": [],
@@ -242,17 +246,17 @@
   },
   "second_solution": {
    "data": {
-    "cost_usd": 0.30441,
+    "cost_usd": 0.39779,
     "files": [
      "CHANGES.md",
      "docs/commands.md",
      "src/click/core.py",
      "src/click/decorators.py"
     ],
-    "lines_added": 131,
-    "patch_lines": 246,
+    "lines_added": 118,
+    "patch_lines": 225,
     "reward": 1.0,
-    "turns": 14
+    "turns": 19
    },
    "detail": "independent solution passes all tests",
    "name": "second_solution",
@@ -263,10 +267,18 @@
   {
    "action": "rewrite patch",
    "blame": "patch",
-   "failure": "the reference patch breaks 1 existing tests, e.g. ['tests/test_basic.py::test_param_named_help[no-collision]']\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1565: in main\n    rv = self.invoke(ctx)\n         ^^^^^^^^^^^^^^^^\nsrc/click/core.py:2059: in invoke\n    return _process_result(sub_ctx.command.invoke(sub_ctx))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:2028: in _process_result\n    value = ctx.invoke(self._result_callback, value, **ctx.params)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:916: in invoke\n    return callback(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:195",
+   "failure": "1 feature tests fail with the reference patch: ['tests/test_async_command_callbacks.py::test_chained_result_callbacks_mixing_sync_and_async']\nction(*args)\n  |           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  |   File \"/usr/local/lib/python3.12/site-packages/_pytest/main.py\", line 336, in pytest_cmdline_main\n  |     return wrap_session(config, _main)\n  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  |   File \"/usr/local/lib/python3.12/site-packages/_pytest/main.py\", line 331, in wrap_session\n  |     config._ensure_unconfigure()\n  |   File \"/usr/local/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 1131, in _ensure_unconfigure\n  |     self._cleanup_stack.close()\n  |   File \"/usr/local/lib/pytho",
    "gate": "fail_to_pass",
    "n": 1,
-   "note": "The request's edge-case table says that when several result callbacks are chained with `result_callback()` (no `replace`), some async and some sync, each one runs in order and receives the awaited result of the previous one. The test checks exactly this and expects \"x123\". The reference only awaits coroutine functions passed directly to `Context.invoke`. The chaining wrapper built by `result_callb"
+   "note": "The edge case table says that when several result callbacks are chained with `result_callback()` (no `replace`) and some are async and some sync, each one runs in order and receives the awaited result of the previous one. The test checks exactly this and expects \"x123\". The reference patch only changes `Context.invoke` and the pass decorators. It does not change how `Group.result_callback()` combi"
+  },
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "behaviours the spec states but no test checks: A decorator made with make_pass_decorator on an async def function must pass the found object as the first argument and return the coroutine's result, and must not raise an error when the object is present.",
+   "gate": "mutation_gaps",
+   "n": 2,
+   "note": ""
   }
  ]
 }

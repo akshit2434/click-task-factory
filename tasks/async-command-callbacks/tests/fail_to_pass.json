@@ -17,11 +17,12 @@
  "tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops",
  "tests/test_async_command_callbacks.py::test_invoke_async_callback_inside_running_loop_raises_runtime_error",
  "tests/test_async_command_callbacks.py::test_invoke_without_command_async_group_result_goes_to_result_callback",
+ "tests/test_async_command_callbacks.py::test_make_pass_decorator_async_direct_invoke_passes_object_and_returns_result",
+ "tests/test_async_command_callbacks.py::test_make_pass_decorator_async_subcommand_finds_object_from_parent",
  "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[make_pass_decorator]",
  "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_context]",
  "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_meta_key]",
  "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_obj]",
- "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[make_pass_decorator]",
  "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_context]",
  "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_meta_key]",
  "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_obj]"
