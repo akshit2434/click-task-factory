@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from . import config
-from .sh import Result, run
+from .sh import Result, run, wait_for_disk
 
 MARK_A = "===FACTORY-REPORT-BEGIN==="
 MARK_B = "===FACTORY-REPORT-END==="
@@ -16,6 +16,7 @@ def docker_ok() -> bool:
 
 
 def build_image(env_dir: Path, tag: str | None = None) -> Result:
+    wait_for_disk()
     return run(["docker", "build", "-q", "-t", tag or config.IMAGE_NAME, str(env_dir)], timeout=900)
 
 
@@ -80,6 +81,7 @@ class Box:
         self.image = image or config.IMAGE_NAME
 
     def start(self) -> None:
+        wait_for_disk()
         run(["docker", "rm", "-f", self.name], timeout=60)
         r = run(["docker", "run", "-d", "--name", self.name, self.image, "sleep", "3600"],
                 timeout=120)

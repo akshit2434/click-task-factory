@@ -1,0 +1,1097 @@
+<!doctype html><meta charset="utf-8"><title>envvar-in-errors</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2330;background:#f6f7f9}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{margin-top:34px;border-bottom:1px solid #d5d9e0;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid #d5d9e0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eceff4}
+.ok{color:#17783a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#6b7280}
+pre{background:#fff;border:1px solid #d5d9e0;padding:12px;overflow:auto;font-size:13px;line-height:1.4}
+.add{background:#e6f6ea}.del{background:#fdeaea}.hunk{color:#6b7280}
+.grid td{text-align:center;min-width:46px}
+nav a{margin-right:14px}
+code{background:#eceff4;padding:1px 4px}
+</style><main>
+<nav><a href="../index.html">overview</a><a href="../failures.html">failures and fixes</a></nav>
+<h1>envvar-in-errors</h1><p>Opt-in naming of the env var in invalid value errors<br><span class="muted">category env-and-config; levers existing_rules, error_paths, backward_compat; issues none</span></p>
+
+<h2>Checks</h2>
+<table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
+<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>35/36 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
+</table>
+<p>Harbor: nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. Lint ignored rules: [&#39;shared-verifier&#39;].
+Mutation 35/36. Breakers caught 4/4.</p>
+
+<h2>Repairs</h2>
+<table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>
+<tr><td>1</td><td>fail_to_pass</td><td>test</td><td>rewrite tests</td><td><pre>1 feature tests fail with the reference patch: [&#39;tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]&#39;]
+= FAILURES ===================================
+_________________ test_non_env_sources_have_no_suffix[prompt] __________________
+tests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix
+    assert result.exit_code == 2
+E   assert 1 == 2
+E    +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
+=========================== short test summary info ============================
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]
+1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed </pre></td></tr></table>
+
+<h2>Mutation survivors</h2>
+<table><tr><th>File</th><th>Line</th><th>Kind</th><th>Before</th><th>After</th><th>Triage</th></tr>
+<tr><td>src/click/core.py</td><td>3642</td><td>boolop</td><td><code>if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:</code></td><td><code>self.allow_from_autoenv or ctx.auto_envvar_prefix is not None or self.name</code></td><td>unstated</td></tr></table>
+
+<h2>Breakers</h2>
+<table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
+<tr><td>false-child-inherits-parent</td><td>R2</td><td>A child context given an explicit show_envvar_in_errors=False still inherits True from the parent, because the code checks for falsy instead of None.</td><td class="ok">True</td></tr><tr><td>list-envvar-last-wins</td><td>R9</td><td>When envvar is a list, the reported name is the last non-empty variable instead of the first one, whose value was actually used.</td><td class="ok">True</td></tr><tr><td>show-envvar-list-kept</td><td>R11</td><td>With show_envvar=True, the usual (env var: ...) list is still added to the hint next to the (from env var &#39;NAME&#39;) suffix.</td><td class="ok">True</td></tr><tr><td>commandline-source-gets-suffix</td><td>R6</td><td>The suffix is also added when the value came from the command line (or a prompt) while a matching env var is set, because the source check uses &lt;= instead of identity with ENVIRONMENT.</td><td class="ok">True</td></tr></table>
+
+
+
+<h2>Spec (instruction.md)</h2><pre>When an option gets a bad value from an environment variable, click 8.5.1 reports it as if the user typed the option. For example `Invalid value for &#39;--port&#39;: &#39;abc&#39; is not a valid integer.` is confusing when the user never passed `--port` and the value really came from `APP_PORT` set in a shell profile. I would like an opt-in setting that makes the error say which environment variable gave the value.
+
+Please add a context setting `show_envvar_in_errors`. It is a new keyword argument of `Context` (type `bool | None`, default `None`) and is stored as the attribute `Context.show_envvar_in_errors`. Like `show_default`, a value of `None` inherits the parent context&#39;s value, so a setting on a group applies to all its subcommands. On a root context, `None` is stored as `False`. It can be set through `context_settings` or passed as an extra keyword to `main()`.
+
+When the setting is `True` and a `BadParameter` is raised while processing a parameter whose value source is `ParameterSource.ENVIRONMENT`, the parameter hint in the formatted message gets the suffix `(from env var &#39;NAME&#39;)`, separated by one space, where `NAME` is the variable that actually supplied the value. This covers errors from type conversion and from parameter callbacks, for both options and arguments. The suffix is part of `format_message()` and of the printed error; `e.message` is not changed. The exception stays `BadParameter` and the exit code stays 2.
+
+With the setting off (the default), or for values from any other source, messages are exactly as in 8.5.1.
+
+## Examples
+
+```python
+@click.command(context_settings={&#34;show_envvar_in_errors&#34;: True})
+@click.option(&#34;--port&#34;, type=int, envvar=&#34;APP_PORT&#34;)
+def serve(port):
+    click.echo(port)
+```
+
+Running `serve` with `APP_PORT=abc` exits with code 2 and prints:
+
+```
+Error: Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): &#39;abc&#39; is not a valid integer.
+```
+
+Running `serve --port abc` (with or without `APP_PORT` set) still prints `Error: Invalid value for &#39;--port&#39;: &#39;abc&#39; is not a valid integer.`
+
+Automatic env var names are reported too:
+
+```python
+@click.command()
+@click.option(&#34;--port&#34;, type=int)
+def serve(port):
+    pass
+
+runner.invoke(serve, [], auto_envvar_prefix=&#34;APP&#34;,
+              show_envvar_in_errors=True, env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+# output contains: Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): &#39;abc&#39; is not a valid integer.
+```
+
+For a subcommand `run` of a group with prefix `APP`, the reported name is `APP_RUN_PORT`.
+
+## Edge cases
+
+| Case | Result |
+| --- | --- |
+| `envvar` is a list | Name the first non-empty variable, the one whose value was used. |
+| Explicit `envvar` is unset or empty and the auto env var supplied the value | Name the auto env var. |
+| Option also has `show_envvar=True` | The suffix replaces the usual `(env var: ...)` list, so only `(from env var &#39;NAME&#39;)` appears. |
+| Value from command line, prompt, `default_map` or default | No suffix. |
+| `BadParameter` raised with an explicit `param_hint` | The given hint is used unchanged, no suffix. |
+| `MissingParameter` | Unchanged, no suffix. |
+| Setting `False` on a subcommand while the parent has `True` | The subcommand&#39;s own `False` wins. |
+| Argument with `envvar=&#34;SRC&#34;` and a bad value | `Invalid value for &#39;SRC&#39; (from env var &#39;SRC&#39;): ...` using the argument&#39;s normal hint. |
+</pre>
+<h2>Reference patch</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..c08df1d 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,12 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- Add the `show_envvar_in_errors` context setting. When enabled, a</span>
+<span class="add">+  `BadParameter` error for a value that came from an environment variable</span>
+<span class="add">+  names the variable, for example `Invalid value for &#39;--port&#39; (from env var</span>
+<span class="add">+  &#39;APP_PORT&#39;)`. It is off by default and inherited by subcommands.</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/commands-and-groups.md b/docs/commands-and-groups.md</span>
+<span class="">index 1ce9360..41f8deb 100644</span>
+<span class="">--- a/docs/commands-and-groups.md</span>
+<span class="">+++ b/docs/commands-and-groups.md</span>
+<span class="hunk">@@ -324,6 +324,28 @@ the prefix is `WEB`, then the variable is `WEB_RUN_SERVER_HOST`.</span>
+<span class="">           auto_envvar_prefix=&#39;GREETER&#39;)</span>
+<span class=""> ```</span>
+<span class=""> </span>
+<span class="add">+### Naming the Environment Variable in Errors</span>
+<span class="add">+</span>
+<span class="add">+By default, a bad value read from an environment variable is reported like a</span>
+<span class="add">+bad command line value. Set `show_envvar_in_errors` in the context settings to</span>
+<span class="add">+name the variable that supplied the value. Subcommands inherit the setting.</span>
+<span class="add">+</span>
+<span class="add">+```python</span>
+<span class="add">+@click.command(context_settings={&#34;show_envvar_in_errors&#34;: True})</span>
+<span class="add">+@click.option(&#34;--port&#34;, type=int, envvar=&#34;APP_PORT&#34;)</span>
+<span class="add">+def serve(port):</span>
+<span class="add">+    click.echo(port)</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class="add">+With `APP_PORT=abc`, the error becomes:</span>
+<span class="add">+</span>
+<span class="add">+```text</span>
+<span class="add">+Error: Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): &#39;abc&#39; is not a valid integer.</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class="add">+```{versionadded} 8.6</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class=""> ### Global Context Access</span>
+<span class=""> </span>
+<span class=""> ```{versionadded} 5.0</span>
+<span class="">diff --git a/src/click/core.py b/src/click/core.py</span>
+<span class="">index e4b6b57..190066d 100644</span>
+<span class="">--- a/src/click/core.py</span>
+<span class="">+++ b/src/click/core.py</span>
+<span class="hunk">@@ -137,6 +137,16 @@ def augment_usage_errors(</span>
+<span class="">             e.ctx = ctx</span>
+<span class="">         if param is not None and e.param is None:</span>
+<span class="">             e.param = param</span>
+<span class="add">+        if (</span>
+<span class="add">+            param is not None</span>
+<span class="add">+            and e.param is param</span>
+<span class="add">+            and e.param_hint is None</span>
+<span class="add">+            and not isinstance(e, MissingParameter)</span>
+<span class="add">+            and ctx.show_envvar_in_errors</span>
+<span class="add">+            and param.name is not None</span>
+<span class="add">+            and ctx.get_parameter_source(param.name) is ParameterSource.ENVIRONMENT</span>
+<span class="add">+        ):</span>
+<span class="add">+            e.envvar_name = param._resolve_envvar_name(ctx)</span>
+<span class="">         raise</span>
+<span class="">     except UsageError as e:</span>
+<span class="">         if e.ctx is None:</span>
+<span class="hunk">@@ -280,6 +290,13 @@ class Context:</span>
+<span class="">         value is not set, it defaults to the value from the parent</span>
+<span class="">         context. ``Command.show_default`` overrides this default for the</span>
+<span class="">         specific command.</span>
+<span class="add">+    :param show_envvar_in_errors: Add ``(from env var &#39;NAME&#39;)`` to the</span>
+<span class="add">+        parameter hint of a :exc:`BadParameter` error when the value came</span>
+<span class="add">+        from an environment variable. If this value is not set, it</span>
+<span class="add">+        defaults to the value from the parent context, or ``False``.</span>
+<span class="add">+</span>
+<span class="add">+    .. versionchanged:: 8.6</span>
+<span class="add">+        Added the ``show_envvar_in_errors`` parameter.</span>
+<span class=""> </span>
+<span class="">     .. versionchanged:: 8.2</span>
+<span class="">         The ``protected_args`` attribute is deprecated and will be removed in</span>
+<span class="hunk">@@ -336,6 +353,7 @@ class Context:</span>
+<span class="">     auto_envvar_prefix: str | None</span>
+<span class="">     color: bool | None</span>
+<span class="">     show_default: bool | None</span>
+<span class="add">+    show_envvar_in_errors: bool</span>
+<span class="">     _close_callbacks: list[t.Callable[[], t.Any]]</span>
+<span class="">     _depth: int</span>
+<span class="">     _parameter_source: dict[str, ParameterSource]</span>
+<span class="hunk">@@ -360,6 +378,7 @@ class Context:</span>
+<span class="">         token_normalize_func: t.Callable[[str], str] | None = None,</span>
+<span class="">         color: bool | None = None,</span>
+<span class="">         show_default: bool | None = None,</span>
+<span class="add">+        show_envvar_in_errors: bool | None = None,</span>
+<span class="">     ) -&gt; None:</span>
+<span class="">         #: the parent context or `None` if none exists.</span>
+<span class="">         self.parent = parent</span>
+<span class="hunk">@@ -507,6 +526,15 @@ class Context:</span>
+<span class="">         #: Show option default values when formatting help text.</span>
+<span class="">         self.show_default = show_default</span>
+<span class=""> </span>
+<span class="add">+        if show_envvar_in_errors is None:</span>
+<span class="add">+            if parent is not None:</span>
+<span class="add">+                show_envvar_in_errors = parent.show_envvar_in_errors</span>
+<span class="add">+            else:</span>
+<span class="add">+                show_envvar_in_errors = False</span>
+<span class="add">+</span>
+<span class="add">+        #: Name the environment variable in errors for values it supplied.</span>
+<span class="add">+        self.show_envvar_in_errors = show_envvar_in_errors</span>
+<span class="add">+</span>
+<span class="">         self._close_callbacks = []</span>
+<span class="">         self._depth = 0</span>
+<span class="">         self._parameter_source = {}</span>
+<span class="hunk">@@ -2744,6 +2772,27 @@ class Parameter(ABC):</span>
+<span class=""> </span>
+<span class="">         return None</span>
+<span class=""> </span>
+<span class="add">+    def _resolve_envvar_name(self, ctx: Context) -&gt; str | None:</span>
+<span class="add">+        &#34;&#34;&#34;Return the name of the environment variable that supplied the</span>
+<span class="add">+        value, or ``None`` if there is none.</span>
+<span class="add">+</span>
+<span class="add">+        :meta private:</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        if not self.envvar:</span>
+<span class="add">+            return None</span>
+<span class="add">+</span>
+<span class="add">+        names: cabc.Sequence[str]</span>
+<span class="add">+        if isinstance(self.envvar, str):</span>
+<span class="add">+            names = [self.envvar]</span>
+<span class="add">+        else:</span>
+<span class="add">+            names = self.envvar</span>
+<span class="add">+</span>
+<span class="add">+        for name in names:</span>
+<span class="add">+            if os.environ.get(name):</span>
+<span class="add">+                return name</span>
+<span class="add">+</span>
+<span class="add">+        return None</span>
+<span class="add">+</span>
+<span class="">     def value_from_envvar(self, ctx: Context) -&gt; str | cabc.Sequence[str] | None:</span>
+<span class="">         &#34;&#34;&#34;Process the raw environment variable string for this parameter.</span>
+<span class=""> </span>
+<span class="hunk">@@ -3253,6 +3302,14 @@ class Option(Parameter):</span>
+<span class=""> </span>
+<span class="">     def get_error_hint(self, ctx: Context | None) -&gt; str:</span>
+<span class="">         result = super().get_error_hint(ctx)</span>
+<span class="add">+        if (</span>
+<span class="add">+            ctx is not None</span>
+<span class="add">+            and ctx.show_envvar_in_errors</span>
+<span class="add">+            and self.name is not None</span>
+<span class="add">+            and ctx.get_parameter_source(self.name) is ParameterSource.ENVIRONMENT</span>
+<span class="add">+        ):</span>
+<span class="add">+            # The error names the variable that supplied the value instead.</span>
+<span class="add">+            return result</span>
+<span class="">         if self.show_envvar and self.envvar:</span>
+<span class="">             envvars = [self.envvar] if isinstance(self.envvar, str) else self.envvar</span>
+<span class="">             # An environment variable is allowed to feature a space or a comma on all</span>
+<span class="hunk">@@ -3576,6 +3633,20 @@ class Option(Parameter):</span>
+<span class=""> </span>
+<span class="">         return None</span>
+<span class=""> </span>
+<span class="add">+    def _resolve_envvar_name(self, ctx: Context) -&gt; str | None:</span>
+<span class="add">+        name = super()._resolve_envvar_name(ctx)</span>
+<span class="add">+</span>
+<span class="add">+        if name is not None:</span>
+<span class="add">+            return name</span>
+<span class="add">+</span>
+<span class="add">+        if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:</span>
+<span class="add">+            name = f&#34;{ctx.auto_envvar_prefix}_{self.name.upper()}&#34;</span>
+<span class="add">+</span>
+<span class="add">+            if os.environ.get(name):</span>
+<span class="add">+                return name</span>
+<span class="add">+</span>
+<span class="add">+        return None</span>
+<span class="add">+</span>
+<span class="">     def value_from_envvar(self, ctx: Context) -&gt; t.Any:</span>
+<span class="">         &#34;&#34;&#34;For :class:`Option`, this method processes the raw environment variable</span>
+<span class="">         string the same way as :func:`Parameter.value_from_envvar` does.</span>
+<span class="">diff --git a/src/click/exceptions.py b/src/click/exceptions.py</span>
+<span class="">index 6272c38..d269767 100644</span>
+<span class="">--- a/src/click/exceptions.py</span>
+<span class="">+++ b/src/click/exceptions.py</span>
+<span class="hunk">@@ -142,6 +142,7 @@ class BadParameter(UsageError):</span>
+<span class="">         super().__init__(message, ctx)</span>
+<span class="">         self.param = param</span>
+<span class="">         self.param_hint = param_hint</span>
+<span class="add">+        self.envvar_name: str | None = None</span>
+<span class=""> </span>
+<span class="">     def format_message(self) -&gt; str:</span>
+<span class="">         if self.param_hint is not None:</span>
+<span class="hunk">@@ -151,8 +152,15 @@ class BadParameter(UsageError):</span>
+<span class="">         else:</span>
+<span class="">             return _(&#34;Invalid value: {message}&#34;).format(message=self.message)</span>
+<span class=""> </span>
+<span class="add">+        hint = _join_param_hints(param_hint)</span>
+<span class="add">+</span>
+<span class="add">+        if self.param_hint is None and self.envvar_name is not None:</span>
+<span class="add">+            hint = _(&#34;{param_hint} (from env var {name!r})&#34;).format(</span>
+<span class="add">+                param_hint=hint, name=self.envvar_name</span>
+<span class="add">+            )</span>
+<span class="add">+</span>
+<span class="">         return _(&#34;Invalid value for {param_hint}: {message}&#34;).format(</span>
+<span class="del">-            param_hint=_join_param_hints(param_hint), message=self.message</span>
+<span class="add">+            param_hint=hint, message=self.message</span>
+<span class="">         )</span>
+<span class=""> </span>
+<span class=""> </span>
+</pre>
+<h2>Second independent solution (diff)</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..d539e79 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,12 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- Add the `show_envvar_in_errors` context setting. When enabled, an invalid</span>
+<span class="add">+  parameter value that came from an environment variable is reported with the</span>
+<span class="add">+  name of that variable, for example</span>
+<span class="add">+  `Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): ...`.</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/options.md b/docs/options.md</span>
+<span class="">index df78abb..03b9fff 100644</span>
+<span class="">--- a/docs/options.md</span>
+<span class="">+++ b/docs/options.md</span>
+<span class="hunk">@@ -715,6 +715,34 @@ So an option defined as `--flag/--no-flag`, with an `envvar=&#34;FLAG&#34;` parameter, t</span>
+<span class=""> If the flag is activated, its value is set to `flag_value`. Otherwise, the value</span>
+<span class=""> defaults to `None`.</span>
+<span class=""> </span>
+<span class="add">+### Naming the environment variable in errors</span>
+<span class="add">+</span>
+<span class="add">+By default, an invalid value read from an environment variable is reported as</span>
+<span class="add">+if it had been passed on the command line, for example</span>
+<span class="add">+`Invalid value for &#39;--port&#39;: &#39;abc&#39; is not a valid integer.` Set the</span>
+<span class="add">+`show_envvar_in_errors` context setting to name the variable that supplied the</span>
+<span class="add">+value instead. Like `show_default`, it is inherited by subcommands unless they</span>
+<span class="add">+set it themselves, and it can also be passed as a keyword argument to `main()`.</span>
+<span class="add">+</span>
+<span class="add">+```{eval-rst}</span>
+<span class="add">+.. click:example::</span>
+<span class="add">+</span>
+<span class="add">+    @click.command(context_settings={&#34;show_envvar_in_errors&#34;: True})</span>
+<span class="add">+    @click.option(&#34;--port&#34;, type=int, envvar=&#34;APP_PORT&#34;)</span>
+<span class="add">+    def serve(port):</span>
+<span class="add">+        click.echo(port)</span>
+<span class="add">+</span>
+<span class="add">+.. click:run::</span>
+<span class="add">+</span>
+<span class="add">+    invoke(serve, env={&#34;APP_PORT&#34;: &#34;abc&#34;})</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class="add">+The error then reads</span>
+<span class="add">+`Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): &#39;abc&#39; is not a valid integer.`</span>
+<span class="add">+This applies to errors from type conversion and from parameter callbacks, for</span>
+<span class="add">+options and arguments, and to automatic environment variable names built from</span>
+<span class="add">+`auto_envvar_prefix`. Values from any other source are reported as usual.</span>
+<span class="add">+</span>
+<span class=""> ## Multiple Options from Environment Values</span>
+<span class=""> </span>
+<span class=""> As options can accept multiple values, pulling in such values from</span>
+<span class="">diff --git a/src/click/core.py b/src/click/core.py</span>
+<span class="">index e4b6b57..4538cc7 100644</span>
+<span class="">--- a/src/click/core.py</span>
+<span class="">+++ b/src/click/core.py</span>
+<span class="hunk">@@ -280,6 +280,13 @@ class Context:</span>
+<span class="">         value is not set, it defaults to the value from the parent</span>
+<span class="">         context. ``Command.show_default`` overrides this default for the</span>
+<span class="">         specific command.</span>
+<span class="add">+    :param show_envvar_in_errors: When a parameter&#39;s value came from an</span>
+<span class="add">+        environment variable and fails validation, name that variable in</span>
+<span class="add">+        the error message. If this value is not set, it defaults to the</span>
+<span class="add">+        value from the parent context, or ``False`` for a root context.</span>
+<span class="add">+</span>
+<span class="add">+    .. versionchanged:: 8.6</span>
+<span class="add">+        Added the ``show_envvar_in_errors`` parameter.</span>
+<span class=""> </span>
+<span class="">     .. versionchanged:: 8.2</span>
+<span class="">         The ``protected_args`` attribute is deprecated and will be removed in</span>
+<span class="hunk">@@ -336,6 +343,7 @@ class Context:</span>
+<span class="">     auto_envvar_prefix: str | None</span>
+<span class="">     color: bool | None</span>
+<span class="">     show_default: bool | None</span>
+<span class="add">+    show_envvar_in_errors: bool</span>
+<span class="">     _close_callbacks: list[t.Callable[[], t.Any]]</span>
+<span class="">     _depth: int</span>
+<span class="">     _parameter_source: dict[str, ParameterSource]</span>
+<span class="hunk">@@ -360,6 +368,7 @@ class Context:</span>
+<span class="">         token_normalize_func: t.Callable[[str], str] | None = None,</span>
+<span class="">         color: bool | None = None,</span>
+<span class="">         show_default: bool | None = None,</span>
+<span class="add">+        show_envvar_in_errors: bool | None = None,</span>
+<span class="">     ) -&gt; None:</span>
+<span class="">         #: the parent context or `None` if none exists.</span>
+<span class="">         self.parent = parent</span>
+<span class="hunk">@@ -507,6 +516,17 @@ class Context:</span>
+<span class="">         #: Show option default values when formatting help text.</span>
+<span class="">         self.show_default = show_default</span>
+<span class=""> </span>
+<span class="add">+        if show_envvar_in_errors is None:</span>
+<span class="add">+            show_envvar_in_errors = (</span>
+<span class="add">+                parent.show_envvar_in_errors if parent is not None else False</span>
+<span class="add">+            )</span>
+<span class="add">+</span>
+<span class="add">+        #: Name the environment variable that supplied a parameter&#39;s value</span>
+<span class="add">+        #: in the error message when that value is invalid.</span>
+<span class="add">+        #:</span>
+<span class="add">+        #: .. versionadded:: 8.6</span>
+<span class="add">+        self.show_envvar_in_errors = bool(show_envvar_in_errors)</span>
+<span class="add">+</span>
+<span class="">         self._close_callbacks = []</span>
+<span class="">         self._depth = 0</span>
+<span class="">         self._parameter_source = {}</span>
+<span class="hunk">@@ -2809,6 +2829,12 @@ class Parameter(ABC):</span>
+<span class="">             # Process the value through the parameter&#39;s type.</span>
+<span class="">             try:</span>
+<span class="">                 value = self.process_value(ctx, value)</span>
+<span class="add">+            except BadParameter as e:</span>
+<span class="add">+                if not ctx.resilient_parsing:</span>
+<span class="add">+                    if source == ParameterSource.ENVIRONMENT:</span>
+<span class="add">+                        self._attach_envvar_hint(ctx, e)</span>
+<span class="add">+                    raise</span>
+<span class="add">+                value = UNSET</span>
+<span class="">             except Exception:</span>
+<span class="">                 if not ctx.resilient_parsing:</span>
+<span class="">                     raise</span>
+<span class="hunk">@@ -2848,6 +2874,53 @@ class Parameter(ABC):</span>
+<span class=""> </span>
+<span class="">         return value, args</span>
+<span class=""> </span>
+<span class="add">+    def _attach_envvar_hint(self, ctx: Context, error: BadParameter) -&gt; None:</span>
+<span class="add">+        &#34;&#34;&#34;If enabled by :attr:`Context.show_envvar_in_errors`, record on</span>
+<span class="add">+        ``error`` a parameter hint naming the environment variable that</span>
+<span class="add">+        supplied this parameter&#39;s value.</span>
+<span class="add">+</span>
+<span class="add">+        :meta private:</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        if (</span>
+<span class="add">+            not ctx.show_envvar_in_errors</span>
+<span class="add">+            or isinstance(error, MissingParameter)</span>
+<span class="add">+            or error.param_hint is not None</span>
+<span class="add">+            or (error.param is not None and error.param is not self)</span>
+<span class="add">+        ):</span>
+<span class="add">+            return</span>
+<span class="add">+</span>
+<span class="add">+        name = self._resolve_envvar_name(ctx)</span>
+<span class="add">+</span>
+<span class="add">+        if name is None:</span>
+<span class="add">+            return</span>
+<span class="add">+</span>
+<span class="add">+        hint = self._get_base_error_hint(error.ctx or ctx)</span>
+<span class="add">+        error._envvar_param_hint = f&#34;{hint} (from env var &#39;{name}&#39;)&#34;</span>
+<span class="add">+</span>
+<span class="add">+    def _get_base_error_hint(self, ctx: Context | None) -&gt; str:</span>
+<span class="add">+        &#34;&#34;&#34;The error hint without any environment variable details.</span>
+<span class="add">+</span>
+<span class="add">+        :meta private:</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        return self.get_error_hint(ctx)</span>
+<span class="add">+</span>
+<span class="add">+    def _resolve_envvar_name(self, ctx: Context) -&gt; str | None:</span>
+<span class="add">+        &#34;&#34;&#34;Return the name of the environment variable that</span>
+<span class="add">+        :meth:`resolve_envvar_value` reads its value from, or ``None``.</span>
+<span class="add">+</span>
+<span class="add">+        :meta private:</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        if not self.envvar:</span>
+<span class="add">+            return None</span>
+<span class="add">+</span>
+<span class="add">+        envvars = [self.envvar] if isinstance(self.envvar, str) else self.envvar</span>
+<span class="add">+</span>
+<span class="add">+        for envvar in envvars:</span>
+<span class="add">+            if os.environ.get(envvar):</span>
+<span class="add">+                return envvar</span>
+<span class="add">+</span>
+<span class="add">+        return None</span>
+<span class="add">+</span>
+<span class="">     def get_help_record(self, ctx: Context) -&gt; tuple[str, str] | None:</span>
+<span class="">         return None</span>
+<span class=""> </span>
+<span class="hunk">@@ -3251,6 +3324,23 @@ class Option(Parameter):</span>
+<span class="">             value = value()</span>
+<span class="">         return value</span>
+<span class=""> </span>
+<span class="add">+    def _get_base_error_hint(self, ctx: Context | None) -&gt; str:</span>
+<span class="add">+        return super().get_error_hint(ctx)</span>
+<span class="add">+</span>
+<span class="add">+    def _resolve_envvar_name(self, ctx: Context) -&gt; str | None:</span>
+<span class="add">+        name = super()._resolve_envvar_name(ctx)</span>
+<span class="add">+</span>
+<span class="add">+        if name is not None:</span>
+<span class="add">+            return name</span>
+<span class="add">+</span>
+<span class="add">+        if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:</span>
+<span class="add">+            envvar = f&#34;{ctx.auto_envvar_prefix}_{self.name.upper()}&#34;</span>
+<span class="add">+</span>
+<span class="add">+            if os.environ.get(envvar):</span>
+<span class="add">+                return envvar</span>
+<span class="add">+</span>
+<span class="add">+        return None</span>
+<span class="add">+</span>
+<span class="">     def get_error_hint(self, ctx: Context | None) -&gt; str:</span>
+<span class="">         result = super().get_error_hint(ctx)</span>
+<span class="">         if self.show_envvar and self.envvar:</span>
+<span class="">diff --git a/src/click/exceptions.py b/src/click/exceptions.py</span>
+<span class="">index 6272c38..127be13 100644</span>
+<span class="">--- a/src/click/exceptions.py</span>
+<span class="">+++ b/src/click/exceptions.py</span>
+<span class="hunk">@@ -142,10 +142,15 @@ class BadParameter(UsageError):</span>
+<span class="">         super().__init__(message, ctx)</span>
+<span class="">         self.param = param</span>
+<span class="">         self.param_hint = param_hint</span>
+<span class="add">+        # Set by click when the value came from an environment variable and</span>
+<span class="add">+        # ``Context.show_envvar_in_errors`` is enabled.</span>
+<span class="add">+        self._envvar_param_hint: str | None = None</span>
+<span class=""> </span>
+<span class="">     def format_message(self) -&gt; str:</span>
+<span class="">         if self.param_hint is not None:</span>
+<span class="">             param_hint = self.param_hint</span>
+<span class="add">+        elif getattr(self, &#34;_envvar_param_hint&#34;, None) is not None:</span>
+<span class="add">+            param_hint = self._envvar_param_hint</span>
+<span class="">         elif self.param is not None:</span>
+<span class="">             param_hint = self.param.get_error_hint(self.ctx)</span>
+<span class="">         else:</span>
+</pre>
+<h2>Hidden tests</h2><pre>from __future__ import annotations
+
+import pytest
+
+import click
+from click.testing import CliRunner
+
+
+INT_MSG = &#34;&#39;abc&#39; is not a valid integer.&#34;
+OLD_LINE = &#34;Error: Invalid value for &#39;--port&#39;: &#39;abc&#39; is not a valid integer.&#34;
+NEW_LINE = (
+    &#34;Error: Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): &#34;
+    &#34;&#39;abc&#39; is not a valid integer.&#34;
+)
+
+
+@pytest.fixture
+def runner():
+    return CliRunner()
+
+
+def make_serve(context_settings=None, **option_attrs):
+    option_attrs.setdefault(&#34;envvar&#34;, &#34;APP_PORT&#34;)
+
+    @click.command(context_settings=context_settings or {})
+    @click.option(&#34;--port&#34;, type=int, **option_attrs)
+    def serve(port):
+        click.echo(port)
+
+    return serve
+
+
+def lines(result):
+    return result.output.splitlines()
+
+
+def test_context_attribute_defaults_to_false_on_root():
+    &#34;&#34;&#34;R1&#34;&#34;&#34;
+    ctx = click.Context(click.Command(&#34;c&#34;))
+    assert ctx.show_envvar_in_errors is False
+
+
+@pytest.mark.parametrize(&#34;value&#34;, [True, False])
+def test_context_attribute_accepts_explicit_value(value):
+    &#34;&#34;&#34;R1&#34;&#34;&#34;
+    ctx = click.Context(click.Command(&#34;c&#34;), show_envvar_in_errors=value)
+    assert ctx.show_envvar_in_errors is value
+
+
+@pytest.mark.parametrize(&#34;parent_value&#34;, [True, False])
+def test_child_context_inherits_parent_setting(parent_value):
+    &#34;&#34;&#34;R2&#34;&#34;&#34;
+    parent = click.Context(click.Group(&#34;g&#34;), show_envvar_in_errors=parent_value)
+    child = click.Context(click.Command(&#34;sub&#34;), parent=parent)
+    assert child.show_envvar_in_errors is parent_value
+
+
+@pytest.mark.parametrize((&#34;parent_value&#34;, &#34;child_value&#34;), [(True, False), (False, True)])
+def test_child_context_explicit_value_overrides_parent(parent_value, child_value):
+    &#34;&#34;&#34;R2&#34;&#34;&#34;
+    parent = click.Context(click.Group(&#34;g&#34;), show_envvar_in_errors=parent_value)
+    child = click.Context(
+        click.Command(&#34;sub&#34;), parent=parent, show_envvar_in_errors=child_value
+    )
+    assert child.show_envvar_in_errors is child_value
+
+
+def test_context_settings_enables_suffix(runner):
+    &#34;&#34;&#34;R3, R4&#34;&#34;&#34;
+    serve = make_serve({&#34;show_envvar_in_errors&#34;: True})
+    result = runner.invoke(serve, [], env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert NEW_LINE in lines(result)
+
+
+def test_main_extra_keyword_enables_suffix_and_keeps_message(monkeypatch):
+    &#34;&#34;&#34;R3, R4, R5&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;APP_PORT&#34;, &#34;abc&#34;)
+    serve = make_serve()
+    with pytest.raises(click.BadParameter) as exc_info:
+        serve.main([], standalone_mode=False, show_envvar_in_errors=True)
+    e = exc_info.value
+    assert e.message == INT_MSG
+    assert e.format_message() == (
+        &#34;Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): &#34; + INT_MSG
+    )
+    assert e.exit_code == 2
+
+
+def test_command_line_value_has_no_suffix(runner):
+    &#34;&#34;&#34;R6&#34;&#34;&#34;
+    serve = make_serve({&#34;show_envvar_in_errors&#34;: True})
+    result = runner.invoke(serve, [&#34;--port&#34;, &#34;abc&#34;], env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert OLD_LINE in lines(result)
+    assert &#34;from env var&#34; not in result.output
+
+
+def _reject(ctx, param, value):
+    raise click.BadParameter(&#34;nope&#34;)
+
+
+@pytest.mark.parametrize(
+    (&#34;option_attrs&#34;, &#34;invoke_kwargs&#34;),
+    [
+        ({}, {&#34;default_map&#34;: {&#34;port&#34;: &#34;5&#34;}}),
+        ({&#34;default&#34;: 5}, {}),
+    ],
+    ids=[&#34;default_map&#34;, &#34;default&#34;],
+)
+def test_non_env_sources_have_no_suffix(runner, option_attrs, invoke_kwargs):
+    &#34;&#34;&#34;R6&#34;&#34;&#34;
+    serve = make_serve(
+        {&#34;show_envvar_in_errors&#34;: True}, callback=_reject, **option_attrs
+    )
+    result = runner.invoke(serve, [], env={&#34;APP_PORT&#34;: None}, **invoke_kwargs)
+    assert result.exit_code == 2
+    assert &#34;Error: Invalid value for &#39;--port&#39;: nope&#34; in lines(result)
+    assert &#34;from env var&#34; not in result.output
+
+
+def test_prompt_value_same_as_without_setting(runner):
+    &#34;&#34;&#34;R6&#34;&#34;&#34;
+    off = runner.invoke(
+        make_serve(callback=_reject, prompt=True),
+        [],
+        input=&#34;5\n&#34;,
+        env={&#34;APP_PORT&#34;: None},
+    )
+    on = runner.invoke(
+        make_serve({&#34;show_envvar_in_errors&#34;: True}, callback=_reject, prompt=True),
+        [],
+        input=&#34;5\n&#34;,
+        env={&#34;APP_PORT&#34;: None},
+    )
+    assert on.exit_code == off.exit_code
+    assert on.output == off.output
+    assert &#34;from env var&#34; not in on.output
+
+
+def test_setting_off_keeps_old_message(runner):
+    &#34;&#34;&#34;R7&#34;&#34;&#34;
+    serve = make_serve()
+    result = runner.invoke(serve, [], env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert OLD_LINE in lines(result)
+    assert &#34;from env var&#34; not in result.output
+
+
+def test_setting_off_with_show_envvar_keeps_old_hint(runner):
+    &#34;&#34;&#34;R7&#34;&#34;&#34;
+    serve = make_serve(show_envvar=True)
+    result = runner.invoke(serve, [], env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert &#34;(env var:&#34; in result.output
+    assert &#34;from env var&#34; not in result.output
+
+
+def test_auto_envvar_name_reported(runner):
+    &#34;&#34;&#34;R3, R8&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--port&#34;, type=int)
+    def serve(port):
+        pass
+
+    result = runner.invoke(
+        serve,
+        [],
+        auto_envvar_prefix=&#34;APP&#34;,
+        show_envvar_in_errors=True,
+        env={&#34;APP_PORT&#34;: &#34;abc&#34;},
+    )
+    assert result.exit_code == 2
+    assert NEW_LINE in lines(result)
+
+
+def test_auto_envvar_name_for_subcommand(runner):
+    &#34;&#34;&#34;R8&#34;&#34;&#34;
+
+    @click.group()
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option(&#34;--port&#34;, type=int)
+    def run(port):
+        pass
+
+    result = runner.invoke(
+        cli,
+        [&#34;run&#34;],
+        auto_envvar_prefix=&#34;APP&#34;,
+        show_envvar_in_errors=True,
+        env={&#34;APP_RUN_PORT&#34;: &#34;abc&#34;},
+    )
+    assert result.exit_code == 2
+    assert (
+        &#34;Error: Invalid value for &#39;--port&#39; (from env var &#39;APP_RUN_PORT&#39;): &#34; + INT_MSG
+    ) in lines(result)
+
+
+@pytest.mark.parametrize(
+    (&#34;env&#34;, &#34;expected&#34;),
+    [
+        ({&#34;FIRST&#34;: &#34;abc&#34;, &#34;SECOND&#34;: &#34;xyz&#34;}, &#34;FIRST&#34;),
+        ({&#34;FIRST&#34;: None, &#34;SECOND&#34;: &#34;abc&#34;}, &#34;SECOND&#34;),
+        ({&#34;FIRST&#34;: &#34;&#34;, &#34;SECOND&#34;: &#34;abc&#34;}, &#34;SECOND&#34;),
+    ],
+    ids=[&#34;first-set&#34;, &#34;first-unset&#34;, &#34;first-empty&#34;],
+)
+def test_envvar_list_reports_variable_used(runner, env, expected):
+    &#34;&#34;&#34;R9&#34;&#34;&#34;
+    serve = make_serve({&#34;show_envvar_in_errors&#34;: True}, envvar=[&#34;FIRST&#34;, &#34;SECOND&#34;])
+    result = runner.invoke(serve, [], env=env)
+    assert result.exit_code == 2
+    assert f&#34;(from env var &#39;{expected}&#39;)&#34; in result.output
+    other = &#34;SECOND&#34; if expected == &#34;FIRST&#34; else &#34;FIRST&#34;
+    assert f&#34;(from env var &#39;{other}&#39;)&#34; not in result.output
+
+
+@pytest.mark.parametrize(&#34;custom&#34;, [None, &#34;&#34;], ids=[&#34;unset&#34;, &#34;empty&#34;])
+def test_auto_envvar_used_when_explicit_unset_or_empty(runner, custom):
+    &#34;&#34;&#34;R10&#34;&#34;&#34;
+    serve = make_serve(envvar=&#34;CUSTOM&#34;)
+    result = runner.invoke(
+        serve,
+        [],
+        auto_envvar_prefix=&#34;APP&#34;,
+        show_envvar_in_errors=True,
+        env={&#34;CUSTOM&#34;: custom, &#34;APP_PORT&#34;: &#34;abc&#34;},
+    )
+    assert result.exit_code == 2
+    assert NEW_LINE in lines(result)
+    assert &#34;CUSTOM&#34; not in result.output
+
+
+def test_show_envvar_replaced_by_suffix(runner):
+    &#34;&#34;&#34;R11&#34;&#34;&#34;
+    serve = make_serve({&#34;show_envvar_in_errors&#34;: True}, show_envvar=True)
+    result = runner.invoke(serve, [], env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert NEW_LINE in lines(result)
+    assert &#34;(env var:&#34; not in result.output
+
+
+def test_explicit_param_hint_unchanged(runner):
+    &#34;&#34;&#34;R12&#34;&#34;&#34;
+
+    def cb(ctx, param, value):
+        raise click.BadParameter(&#34;bad&#34;, param_hint=&#34;&#39;custom&#39;&#34;)
+
+    serve = make_serve({&#34;show_envvar_in_errors&#34;: True}, callback=cb)
+    result = runner.invoke(serve, [], env={&#34;APP_PORT&#34;: &#34;5&#34;})
+    assert result.exit_code == 2
+    assert &#34;Error: Invalid value for &#39;custom&#39;: bad&#34; in lines(result)
+    assert &#34;from env var&#34; not in result.output
+
+
+def test_missing_parameter_from_env_value_unchanged(runner):
+    &#34;&#34;&#34;R13&#34;&#34;&#34;
+
+    def cb(ctx, param, value):
+        raise click.MissingParameter()
+
+    off = runner.invoke(make_serve(callback=cb), [], env={&#34;APP_PORT&#34;: &#34;5&#34;})
+    on = runner.invoke(
+        make_serve({&#34;show_envvar_in_errors&#34;: True}, callback=cb),
+        [],
+        env={&#34;APP_PORT&#34;: &#34;5&#34;},
+    )
+    assert on.exit_code == off.exit_code == 2
+    assert on.output == off.output
+    assert &#34;from env var&#34; not in on.output
+
+
+def test_argument_suffix(runner):
+    &#34;&#34;&#34;R14&#34;&#34;&#34;
+
+    @click.command(context_settings={&#34;show_envvar_in_errors&#34;: True})
+    @click.argument(&#34;src&#34;, type=int, envvar=&#34;SRC&#34;)
+    def copy(src):
+        pass
+
+    result = runner.invoke(copy, [], env={&#34;SRC&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert (
+        &#34;Error: Invalid value for &#39;SRC&#39; (from env var &#39;SRC&#39;): &#34; + INT_MSG
+    ) in lines(result)
+
+
+def test_callback_error_gets_suffix(runner):
+    &#34;&#34;&#34;R14&#34;&#34;&#34;
+
+    def cb(ctx, param, value):
+        if value % 2:
+            raise click.BadParameter(&#34;must be even&#34;)
+        return value
+
+    serve = make_serve({&#34;show_envvar_in_errors&#34;: True}, callback=cb)
+    result = runner.invoke(serve, [], env={&#34;APP_PORT&#34;: &#34;3&#34;})
+    assert result.exit_code == 2
+    assert (
+        &#34;Error: Invalid value for &#39;--port&#39; (from env var &#39;APP_PORT&#39;): must be even&#34;
+    ) in lines(result)
+
+
+def test_group_setting_applies_to_subcommand(runner):
+    &#34;&#34;&#34;R2, R3&#34;&#34;&#34;
+
+    @click.group(context_settings={&#34;show_envvar_in_errors&#34;: True})
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option(&#34;--port&#34;, type=int, envvar=&#34;APP_PORT&#34;)
+    def run(port):
+        pass
+
+    result = runner.invoke(cli, [&#34;run&#34;], env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert NEW_LINE in lines(result)
+
+
+def test_subcommand_false_overrides_group_true(runner):
+    &#34;&#34;&#34;R2&#34;&#34;&#34;
+
+    @click.group(context_settings={&#34;show_envvar_in_errors&#34;: True})
+    def cli():
+        pass
+
+    @cli.command(context_settings={&#34;show_envvar_in_errors&#34;: False})
+    @click.option(&#34;--port&#34;, type=int, envvar=&#34;APP_PORT&#34;)
+    def run(port):
+        pass
+
+    result = runner.invoke(cli, [&#34;run&#34;], env={&#34;APP_PORT&#34;: &#34;abc&#34;})
+    assert result.exit_code == 2
+    assert OLD_LINE in lines(result)
+    assert &#34;from env var&#34; not in result.output
+</pre>
+<h2>Verifier logs</h2>
+<h3>nop-1.log</h3><pre>agent: nop
+trial: 1
+reward: 0.0
+verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+r
+=========================== short test summary info ============================
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]
+FAILED tests/test_envvar_in_errors.py::test_context_settings_enables_suffix
+FAILED tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message
+FAILED tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]
+FAILED tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_reported - asser...
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-unset]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-empty]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[unset]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[empty]
+FAILED tests/test_envvar_in_errors.py::test_show_envvar_replaced_by_suffix - ...
+FAILED tests/test_envvar_in_errors.py::test_explicit_param_hint_unchanged - a...
+FAILED tests/test_envvar_in_errors.py::test_missing_parameter_from_env_value_unchanged
+FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
+FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
+FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
+FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
+27 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.96s
+</pre><h3>nop-2.log</h3><pre>agent: nop
+trial: 2
+reward: 0.0
+verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+r
+=========================== short test summary info ============================
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]
+FAILED tests/test_envvar_in_errors.py::test_context_settings_enables_suffix
+FAILED tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message
+FAILED tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]
+FAILED tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_reported - asser...
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-unset]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-empty]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[unset]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[empty]
+FAILED tests/test_envvar_in_errors.py::test_show_envvar_replaced_by_suffix - ...
+FAILED tests/test_envvar_in_errors.py::test_explicit_param_hint_unchanged - a...
+FAILED tests/test_envvar_in_errors.py::test_missing_parameter_from_env_value_unchanged
+FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
+FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
+FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
+FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
+27 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.97s
+</pre><h3>nop-3.log</h3><pre>agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+r
+=========================== short test summary info ============================
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]
+FAILED tests/test_envvar_in_errors.py::test_context_settings_enables_suffix
+FAILED tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message
+FAILED tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]
+FAILED tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_reported - asser...
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-unset]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-empty]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[unset]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[empty]
+FAILED tests/test_envvar_in_errors.py::test_show_envvar_replaced_by_suffix - ...
+FAILED tests/test_envvar_in_errors.py::test_explicit_param_hint_unchanged - a...
+FAILED tests/test_envvar_in_errors.py::test_missing_parameter_from_env_value_unchanged
+FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
+FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
+FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
+FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
+27 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.95s
+</pre><h3>oracle-1.log</h3><pre>agent: oracle
+trial: 1
+reward: 1.0
+verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+.................................................................sssssss [ 63%]
+ssssssssssssss..................ss...................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+....................................s................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+........................................                                 [100%]
+2463 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.82s
+</pre><h3>oracle-2.log</h3><pre>agent: oracle
+trial: 2
+reward: 1.0
+verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+.................................................................sssssss [ 63%]
+ssssssssssssss..................ss...................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+....................................s................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+........................................                                 [100%]
+2463 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.00s
+</pre><h3>oracle-3.log</h3><pre>agent: oracle
+trial: 3
+reward: 1.0
+verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+.................................................................sssssss [ 63%]
+ssssssssssssss..................ss...................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+....................................s................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+........................................                                 [100%]
+2463 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.77s
+</pre>
+</main>

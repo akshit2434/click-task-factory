@@ -1,0 +1,1159 @@
+<!doctype html><meta charset="utf-8"><title>choice-callable-choices</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2330;background:#f6f7f9}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{margin-top:34px;border-bottom:1px solid #d5d9e0;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid #d5d9e0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eceff4}
+.ok{color:#17783a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#6b7280}
+pre{background:#fff;border:1px solid #d5d9e0;padding:12px;overflow:auto;font-size:13px;line-height:1.4}
+.add{background:#e6f6ea}.del{background:#fdeaea}.hunk{color:#6b7280}
+.grid td{text-align:center;min-width:46px}
+nav a{margin-right:14px}
+code{background:#eceff4;padding:1px 4px}
+</style><main>
+<nav><a href="../index.html">overview</a><a href="../failures.html">failures and fixes</a></nav>
+<h1>choice-callable-choices</h1><p>Let Choice take a callable that returns the choices from the context<br><span class="muted">category parameter-types; levers reach_across_modules, edge_semantics, backward_compat; issues 928</span></p>
+
+<h2>Checks</h2>
+<table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
+<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>35 fail-to-pass, 2436 pass-to-pass (2 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>18/19 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
+</table>
+<p>Harbor: nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. Lint ignored rules: [&#39;shared-verifier&#39;].
+Mutation 18/19. Breakers caught 4/4.</p>
+
+<h2>Repairs</h2>
+<table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>
+<tr><td>1</td><td>mutation_gaps</td><td>test</td><td>rewrite tests</td><td><pre>behaviours the spec states but no test checks: By default, with no case_sensitive argument, a value that differs from a listed choice only in letter case is rejected, for example &#39;EU&#39; is rejected when &#39;eu&#39; is the only choice. | When an option with callable choices and prompt=True receives an answer that is not among the computed choices, the prompt rejects it and asks again, and an answer that is among them is accepted.</pre></td></tr><tr><td>2</td><td>breakers</td><td>test</td><td>rewrite tests</td><td><pre>wrong versions that the tests do not catch: R4: The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural &#39;is not one of&#39; wording.</pre></td></tr></table>
+
+<h2>Mutation survivors</h2>
+<table><tr><th>File</th><th>Line</th><th>Kind</th><th>Before</th><th>After</th><th>Triage</th></tr>
+<tr><td>src/click/termui.py</td><td>118</td><td>compare</td><td><code>type is not None</code></td><td><code>type is None</code></td><td>equivalent</td></tr></table>
+
+<h2>Breakers</h2>
+<table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
+<tr><td>cache-callable-result</td><td>R2</td><td>get_choices caches the first result of the callable on the instance and returns it on later calls instead of calling the function again.</td><td class="ok">True</td></tr><tr><td>metavar-calls-func-without-ctx</td><td>R7</td><td>get_metavar no longer returns None early for callable choices when ctx is None, so it calls the function with None.</td><td class="ok">True</td></tr><tr><td>plural-count-off-by-one</td><td>R4</td><td>The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural &#39;is not one of&#39; wording.</td><td class="ok">True</td></tr><tr><td>enum-class-treated-as-callable</td><td>R9</td><td>Any callable, including an Enum class, is stored as a choices function instead of being converted to a static tuple.</td><td class="ok">True</td></tr></table>
+
+
+
+<h2>Spec (instruction.md)</h2><pre>In click 8.5.1, `click.Choice` only takes a fixed sequence, built when the command is defined. My valid values depend on runtime state (a config loaded into `ctx.obj`, or an earlier option), so I need `Choice` to compute its list when it is used.
+
+Please let `Choice(choices, case_sensitive=True)` accept a callable in place of the sequence. The callable takes one argument, the current `Context` (or `None`), and returns an iterable of choices. A value is treated as a callable only if it is callable and not iterable, so an `Enum` class or a list is still a static sequence. Passing a sequence keeps today&#39;s behaviour exactly.
+
+Add a public method `Choice.get_choices(ctx)` that returns the choices as a tuple. For a static sequence it returns the stored tuple. For a callable it calls the function with `ctx` and returns `tuple(result)`. There is no caching: each call runs the function again. The computed choices are used everywhere the static ones are used today: conversion (with `case_sensitive` and `token_normalize_func` applied as before), the invalid choice message (including the singular/plural wording, based on the computed count), the missing value message, the help metavar (both the value list and the `show_choices=False` type form), and shell completion.
+
+With a callable, the `choices` attribute and the `&#34;choices&#34;` key of `to_info_dict()` hold the callable as given, and `repr()` is `Choice(&lt;repr of the callable&gt;)`.
+
+## Examples
+
+```python
+def regions(ctx):
+    return ctx.obj[&#34;regions&#34;]
+
+@click.command()
+@click.option(&#34;--region&#34;, type=click.Choice(regions))
+def cli(region):
+    click.echo(region)
+
+runner = CliRunner()
+runner.invoke(cli, [&#34;--region&#34;, &#34;eu&#34;], obj={&#34;regions&#34;: [&#34;us&#34;, &#34;eu&#34;]}).output
+# &#39;eu\n&#39;
+r = runner.invoke(cli, [&#34;--region&#34;, &#34;ap&#34;], obj={&#34;regions&#34;: [&#34;us&#34;, &#34;eu&#34;]})
+# r.exit_code == 2, output contains:
+# Error: Invalid value for &#39;--region&#39;: &#39;ap&#39; is not one of &#39;us&#39;, &#39;eu&#39;.
+runner.invoke(cli, [&#34;--help&#34;], obj={&#34;regions&#34;: [&#34;us&#34;, &#34;eu&#34;]}).output
+# contains &#39;--region [us|eu]&#39;
+```
+
+The choices can depend on an earlier option, and completion uses them too:
+
+```python
+def sizes(ctx):
+    if ctx.params.get(&#34;cloud&#34;) == &#34;aws&#34;:
+        return [&#34;t3&#34;, &#34;m5&#34;]
+    return [&#34;small&#34;, &#34;large&#34;]
+
+@click.command()
+@click.option(&#34;--cloud&#34;, default=&#34;gcp&#34;, is_eager=True)
+@click.option(&#34;--size&#34;, type=click.Choice(sizes))
+def cli(cloud, size): ...
+
+# `cli --cloud aws --size m5` succeeds, `cli --size m5` fails with exit code 2.
+# Completing `cli --cloud aws --size ` offers t3 and m5.
+```
+
+Calling the type directly:
+
+```python
+t = click.Choice(lambda ctx: [&#34;a&#34;, &#34;b&#34;])
+t.get_choices(None)                            # (&#39;a&#39;, &#39;b&#39;)
+t.get_metavar(click.Option([&#34;--x&#34;], type=t), None)  # None, function not called
+```
+
+## Edge cases
+
+| Case | Result |
+| --- | --- |
+| `get_metavar` called with `ctx=None` and callable choices | The function is not called; returns `None`, so an option shows the generic `CHOICE` metavar. Static choices are unchanged. |
+| `convert` or `get_choices` called with `ctx=None` | The function is called with `None`. |
+| Function returns an empty iterable | Every value is rejected with the usual invalid choice error (`BadParameter`, exit code 2 from the CLI). |
+| Function raises an exception | The exception propagates unchanged. |
+| Option with callable choices and `prompt=True` | The prompt text does not list the choices; the input is still validated against the computed choices. |
+| Callable that is also iterable (for example an `Enum` class) | Treated as a static sequence, as today. |
+
+Related: pallets/click#928
+</pre>
+<h2>Reference patch</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..ba85523 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,11 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- {class}`Choice` accepts a callable taking the context in place of the</span>
+<span class="add">+  sequence of choices, so the choices can be computed at runtime. Add</span>
+<span class="add">+  {meth}`Choice.get_choices`. {issue}`928`</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/parameter-types.md b/docs/parameter-types.md</span>
+<span class="">index 470eb07..5c6d09c 100644</span>
+<span class="">--- a/docs/parameter-types.md</span>
+<span class="">+++ b/docs/parameter-types.md</span>
+<span class="hunk">@@ -65,6 +65,28 @@ list or tuple of valid choices.</span>
+<span class=""> </span>
+<span class=""> Choices should be unique after normalization, see {meth}`Choice.normalize_choice` for more info.</span>
+<span class=""> </span>
+<span class="add">+If the valid values are only known at runtime, pass a function instead of a</span>
+<span class="add">+sequence. It takes the current {class}`Context` (or `None`) and returns an</span>
+<span class="add">+iterable of choices. It is called each time the choices are needed: to convert</span>
+<span class="add">+a value, to build error messages, help text and shell completions. A value is</span>
+<span class="add">+only treated as a function if it is not iterable, so an `Enum` class is still a</span>
+<span class="add">+static sequence. {meth}`Choice.get_choices` returns the computed choices as a</span>
+<span class="add">+tuple.</span>
+<span class="add">+</span>
+<span class="add">+```python</span>
+<span class="add">+def regions(ctx):</span>
+<span class="add">+    return ctx.obj[&#34;regions&#34;]</span>
+<span class="add">+</span>
+<span class="add">+@click.command()</span>
+<span class="add">+@click.option(&#34;--region&#34;, type=click.Choice(regions))</span>
+<span class="add">+def cli(region):</span>
+<span class="add">+    click.echo(region)</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class="add">+When no context is available, such as when building a metavar without one, the</span>
+<span class="add">+function is not called and the generic `CHOICE` metavar is shown. A prompt does</span>
+<span class="add">+not list computed choices, but still validates the input against them.</span>
+<span class="add">+</span>
+<span class=""> ```{versionchanged} 7.1</span>
+<span class=""> The resulting value from an option will always be one of the originally passed choices</span>
+<span class=""> regardless of `case_sensitive`.</span>
+<span class="hunk">@@ -76,6 +98,10 @@ regardless of `case_sensitive`.</span>
+<span class=""> strings) to enable type-checked consumers.</span>
+<span class=""> ```</span>
+<span class=""> </span>
+<span class="add">+```{versionadded} 8.6</span>
+<span class="add">+`choices` can be a function that computes the choices from the context.</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class=""> (ranges)=</span>
+<span class=""> </span>
+<span class=""> ### Int and Float Ranges</span>
+<span class="">diff --git a/src/click/termui.py b/src/click/termui.py</span>
+<span class="">index 8fe0085..33929ee 100644</span>
+<span class="">--- a/src/click/termui.py</span>
+<span class="">+++ b/src/click/termui.py</span>
+<span class="hunk">@@ -114,7 +114,12 @@ def _build_prompt(</span>
+<span class="">     type: object | None = None,</span>
+<span class=""> ) -&gt; str:</span>
+<span class="">     prompt = text</span>
+<span class="del">-    if type is not None and show_choices and isinstance(type, Choice):</span>
+<span class="add">+    if (</span>
+<span class="add">+        type is not None</span>
+<span class="add">+        and show_choices</span>
+<span class="add">+        and isinstance(type, Choice)</span>
+<span class="add">+        and isinstance(type.choices, tuple)</span>
+<span class="add">+    ):</span>
+<span class="">         prompt += f&#34; ({&#39;, &#39;.join(map(str, type.choices))})&#34;</span>
+<span class="">     default_preview = &#34;&#34;</span>
+<span class="">     if show_default:</span>
+<span class="">diff --git a/src/click/types.py b/src/click/types.py</span>
+<span class="">index b6e98a9..56eb1a1 100644</span>
+<span class="">--- a/src/click/types.py</span>
+<span class="">+++ b/src/click/types.py</span>
+<span class="hunk">@@ -330,12 +330,15 @@ if t.TYPE_CHECKING:</span>
+<span class="">     # on Python 3.10 this will raise a TypeError</span>
+<span class=""> </span>
+<span class="">     class ChoiceInfoDict(ParamTypeInfoDict, t.Generic[_ValueT_co]):</span>
+<span class="del">-        choices: tuple[_ValueT_co, ...]</span>
+<span class="add">+        choices: (</span>
+<span class="add">+            tuple[_ValueT_co, ...]</span>
+<span class="add">+            | cabc.Callable[[Context | None], cabc.Iterable[_ValueT_co]]</span>
+<span class="add">+        )</span>
+<span class="">         case_sensitive: bool</span>
+<span class=""> else:</span>
+<span class=""> </span>
+<span class="">     class ChoiceInfoDict(ParamTypeInfoDict):</span>
+<span class="del">-        choices: tuple[t.Any, ...]</span>
+<span class="add">+        choices: tuple[t.Any, ...] | cabc.Callable[..., t.Any]</span>
+<span class="">         case_sensitive: bool</span>
+<span class=""> </span>
+<span class=""> </span>
+<span class="hunk">@@ -350,9 +353,22 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">     See :meth:`normalize_choice` for more info on the mapping of strings</span>
+<span class="">     to choices. See :ref:`choice-opts` for an example.</span>
+<span class=""> </span>
+<span class="add">+    Instead of a sequence, ``choices`` may be a callable that takes the</span>
+<span class="add">+    current :class:`Context` (or ``None``) and returns an iterable of</span>
+<span class="add">+    choices. It is called each time the choices are needed, so they can</span>
+<span class="add">+    depend on runtime state such as ``ctx.obj`` or earlier parameters. A</span>
+<span class="add">+    value is only treated as a callable if it is not iterable, so an</span>
+<span class="add">+    ``Enum`` class is still a static sequence.</span>
+<span class="add">+</span>
+<span class="add">+    :param choices: An iterable of choices, or a callable taking the</span>
+<span class="add">+        context and returning an iterable of choices.</span>
+<span class="">     :param case_sensitive: Set to false to make choices case</span>
+<span class="">         insensitive. Defaults to true.</span>
+<span class=""> </span>
+<span class="add">+    .. versionadded:: 8.6</span>
+<span class="add">+        ``choices`` can be a callable that computes the choices from the</span>
+<span class="add">+        context. Added :meth:`get_choices`.</span>
+<span class="add">+</span>
+<span class="">     .. versionchanged:: 8.4.0</span>
+<span class="">         Now generic in the choice value type. Parameterize with the type of</span>
+<span class="">         the choice values (``Choice[HashType]`` for an enum, ``Choice[str]``</span>
+<span class="hunk">@@ -369,15 +385,40 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class=""> </span>
+<span class="">     name: str = &#34;choice&#34;</span>
+<span class=""> </span>
+<span class="del">-    choices: tuple[_ValueT_co, ...]</span>
+<span class="add">+    choices: (</span>
+<span class="add">+        tuple[_ValueT_co, ...]</span>
+<span class="add">+        | cabc.Callable[[Context | None], cabc.Iterable[_ValueT_co]]</span>
+<span class="add">+    )</span>
+<span class="">     case_sensitive: bool</span>
+<span class=""> </span>
+<span class="">     def __init__(</span>
+<span class="del">-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True</span>
+<span class="add">+        self,</span>
+<span class="add">+        choices: (</span>
+<span class="add">+            cabc.Iterable[_ValueT_co]</span>
+<span class="add">+            | cabc.Callable[[Context | None], cabc.Iterable[_ValueT_co]]</span>
+<span class="add">+        ),</span>
+<span class="add">+        case_sensitive: bool = True,</span>
+<span class="">     ) -&gt; None:</span>
+<span class="del">-        self.choices = tuple(choices)</span>
+<span class="add">+        if callable(choices) and not isinstance(choices, cabc.Iterable):</span>
+<span class="add">+            self.choices = choices</span>
+<span class="add">+        else:</span>
+<span class="add">+            self.choices = tuple(choices)  # type: ignore[arg-type]</span>
+<span class="add">+</span>
+<span class="">         self.case_sensitive = case_sensitive</span>
+<span class=""> </span>
+<span class="add">+    def get_choices(self, ctx: Context | None) -&gt; tuple[_ValueT_co, ...]:</span>
+<span class="add">+        &#34;&#34;&#34;Return the choices as a tuple. If ``choices`` is a callable, it</span>
+<span class="add">+        is called with ``ctx`` every time, the result is not cached.</span>
+<span class="add">+</span>
+<span class="add">+        :param ctx: The current context, or ``None``.</span>
+<span class="add">+</span>
+<span class="add">+        .. versionadded:: 8.6</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        if isinstance(self.choices, tuple):</span>
+<span class="add">+            return self.choices</span>
+<span class="add">+</span>
+<span class="add">+        return tuple(self.choices(ctx))</span>
+<span class="add">+</span>
+<span class="">     def to_info_dict(self) -&gt; ChoiceInfoDict[_ValueT_co]:</span>
+<span class="">         return {</span>
+<span class="">             &#34;choices&#34;: self.choices,</span>
+<span class="hunk">@@ -386,7 +427,9 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         }</span>
+<span class=""> </span>
+<span class="">     def _normalized_mapping(</span>
+<span class="del">-        self, ctx: Context | None = None</span>
+<span class="add">+        self,</span>
+<span class="add">+        ctx: Context | None = None,</span>
+<span class="add">+        choices: tuple[_ValueT_co, ...] | None = None,</span>
+<span class="">     ) -&gt; cabc.Mapping[_ValueT_co, str]:</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="">         Returns mapping where keys are the original choices and the values are</span>
+<span class="hunk">@@ -395,12 +438,15 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         This is a simple wrapper around :meth:`normalize_choice`, use that</span>
+<span class="">         instead which is supported.</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="add">+        if choices is None:</span>
+<span class="add">+            choices = self.get_choices(ctx)</span>
+<span class="add">+</span>
+<span class="">         return {</span>
+<span class="">             choice: self.normalize_choice(</span>
+<span class="">                 choice=choice,</span>
+<span class="">                 ctx=ctx,</span>
+<span class="">             )</span>
+<span class="del">-            for choice in self.choices</span>
+<span class="add">+            for choice in choices</span>
+<span class="">         }</span>
+<span class=""> </span>
+<span class="">     def normalize_choice(self, choice: object, ctx: Context | None) -&gt; str:</span>
+<span class="hunk">@@ -424,15 +470,19 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         return normed_value</span>
+<span class=""> </span>
+<span class="">     def get_metavar(self, param: Parameter, ctx: Context) -&gt; str | None:</span>
+<span class="add">+        if ctx is None and not isinstance(self.choices, tuple):</span>
+<span class="add">+            return None</span>
+<span class="add">+</span>
+<span class="add">+        choices = self.get_choices(ctx)</span>
+<span class="add">+</span>
+<span class="">         if param.param_type_name == &#34;option&#34; and not param.show_choices:  # type: ignore[attr-defined]</span>
+<span class="">             choice_metavars = [</span>
+<span class="del">-                convert_type(type(choice)).name.upper() for choice in self.choices</span>
+<span class="add">+                convert_type(type(choice)).name.upper() for choice in choices</span>
+<span class="">             ]</span>
+<span class="">             choices_str = &#34;|&#34;.join([*dict.fromkeys(choice_metavars)])</span>
+<span class="">         else:</span>
+<span class="del">-            choices_str = &#34;|&#34;.join(</span>
+<span class="del">-                [str(i) for i in self._normalized_mapping(ctx=ctx).values()]</span>
+<span class="del">-            )</span>
+<span class="add">+            mapping = self._normalized_mapping(ctx=ctx, choices=choices)</span>
+<span class="add">+            choices_str = &#34;|&#34;.join([str(i) for i in mapping.values()])</span>
+<span class=""> </span>
+<span class="">         # Use curly braces to indicate a required argument.</span>
+<span class="">         if param.required and param.param_type_name == &#34;argument&#34;:</span>
+<span class="hunk">@@ -482,14 +532,19 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class=""> </span>
+<span class="">         .. versionadded:: 8.2</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="del">-        choices_str = &#34;, &#34;.join(map(repr, self._normalized_mapping(ctx=ctx).values()))</span>
+<span class="add">+        choices = self.get_choices(ctx)</span>
+<span class="add">+        mapping = self._normalized_mapping(ctx=ctx, choices=choices)</span>
+<span class="add">+        choices_str = &#34;, &#34;.join(map(repr, mapping.values()))</span>
+<span class="">         return ngettext(</span>
+<span class="">             &#34;{value!r} is not {choice}.&#34;,</span>
+<span class="">             &#34;{value!r} is not one of {choices}.&#34;,</span>
+<span class="del">-            len(self.choices),</span>
+<span class="add">+            len(choices),</span>
+<span class="">         ).format(value=value, choice=choices_str, choices=choices_str)</span>
+<span class=""> </span>
+<span class="">     def __repr__(self) -&gt; str:</span>
+<span class="add">+        if not isinstance(self.choices, tuple):</span>
+<span class="add">+            return _(&#34;Choice({choices})&#34;).format(choices=repr(self.choices))</span>
+<span class="add">+</span>
+<span class="">         return _(&#34;Choice({choices})&#34;).format(choices=list(self.choices))</span>
+<span class=""> </span>
+<span class="">     def shell_complete(</span>
+<span class="hunk">@@ -505,7 +560,9 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="">         from click.shell_completion import CompletionItem</span>
+<span class=""> </span>
+<span class="del">-        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]</span>
+<span class="add">+        str_choices = [</span>
+<span class="add">+            self.normalize_choice(choice, ctx) for choice in self.get_choices(ctx)</span>
+<span class="add">+        ]</span>
+<span class="">         if self.case_sensitive:</span>
+<span class="">             matched = (c for c in str_choices if c.startswith(incomplete))</span>
+<span class="">         else:</span>
+</pre>
+<h2>Second independent solution (diff)</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..f005b8d 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,11 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- `Choice` accepts a callable in place of the sequence of choices. It takes</span>
+<span class="add">+  the current `Context` (or `None`) and returns the choices, so they can</span>
+<span class="add">+  depend on runtime state. Add {meth}`Choice.get_choices`. {issue}`928`</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/parameter-types.md b/docs/parameter-types.md</span>
+<span class="">index 470eb07..31b3c00 100644</span>
+<span class="">--- a/docs/parameter-types.md</span>
+<span class="">+++ b/docs/parameter-types.md</span>
+<span class="hunk">@@ -65,6 +65,28 @@ list or tuple of valid choices.</span>
+<span class=""> </span>
+<span class=""> Choices should be unique after normalization, see {meth}`Choice.normalize_choice` for more info.</span>
+<span class=""> </span>
+<span class="add">+If the valid values depend on runtime state, pass a callable instead of a sequence. It is called with the current</span>
+<span class="add">+{class}`Context` (or `None`) every time the choices are needed, and returns an iterable of choices. The computed</span>
+<span class="add">+choices are used for validation, error messages, help and shell completion. {meth}`Choice.get_choices` returns them as</span>
+<span class="add">+a tuple. A value is only treated as a callable if it is not iterable, so an `Enum` class is still a static sequence.</span>
+<span class="add">+</span>
+<span class="add">+```python</span>
+<span class="add">+def regions(ctx):</span>
+<span class="add">+    return ctx.obj[&#34;regions&#34;]</span>
+<span class="add">+</span>
+<span class="add">+@click.command()</span>
+<span class="add">+@click.option(&#34;--region&#34;, type=click.Choice(regions))</span>
+<span class="add">+def cli(region):</span>
+<span class="add">+    click.echo(region)</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class="add">+When no context is available, such as when rendering a metavar without one, the callable is not called and the generic</span>
+<span class="add">+`CHOICE` metavar is shown. Prompts do not list callable choices, but the input is still validated.</span>
+<span class="add">+</span>
+<span class="add">+```{versionchanged} 8.6.0</span>
+<span class="add">+`choices` may be a callable.</span>
+<span class="add">+```</span>
+<span class="add">+</span>
+<span class=""> ```{versionchanged} 7.1</span>
+<span class=""> The resulting value from an option will always be one of the originally passed choices</span>
+<span class=""> regardless of `case_sensitive`.</span>
+<span class="">diff --git a/src/click/termui.py b/src/click/termui.py</span>
+<span class="">index 8fe0085..318889f 100644</span>
+<span class="">--- a/src/click/termui.py</span>
+<span class="">+++ b/src/click/termui.py</span>
+<span class="hunk">@@ -114,7 +114,12 @@ def _build_prompt(</span>
+<span class="">     type: object | None = None,</span>
+<span class=""> ) -&gt; str:</span>
+<span class="">     prompt = text</span>
+<span class="del">-    if type is not None and show_choices and isinstance(type, Choice):</span>
+<span class="add">+    if (</span>
+<span class="add">+        type is not None</span>
+<span class="add">+        and show_choices</span>
+<span class="add">+        and isinstance(type, Choice)</span>
+<span class="add">+        and not type._choices_is_callable</span>
+<span class="add">+    ):</span>
+<span class="">         prompt += f&#34; ({&#39;, &#39;.join(map(str, type.choices))})&#34;</span>
+<span class="">     default_preview = &#34;&#34;</span>
+<span class="">     if show_default:</span>
+<span class="">diff --git a/src/click/types.py b/src/click/types.py</span>
+<span class="">index b6e98a9..10c8977 100644</span>
+<span class="">--- a/src/click/types.py</span>
+<span class="">+++ b/src/click/types.py</span>
+<span class="hunk">@@ -350,9 +350,19 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">     See :meth:`normalize_choice` for more info on the mapping of strings</span>
+<span class="">     to choices. See :ref:`choice-opts` for an example.</span>
+<span class=""> </span>
+<span class="add">+    ``choices`` may also be a callable that takes the current</span>
+<span class="add">+    :class:`Context` (or ``None``) and returns an iterable of choices. It</span>
+<span class="add">+    is called each time the choices are needed, see :meth:`get_choices`.</span>
+<span class="add">+    A value is only treated as a callable if it is callable and not</span>
+<span class="add">+    iterable, so an ``Enum`` class is still a static sequence.</span>
+<span class="add">+</span>
+<span class="">     :param case_sensitive: Set to false to make choices case</span>
+<span class="">         insensitive. Defaults to true.</span>
+<span class=""> </span>
+<span class="add">+    .. versionchanged:: 8.6.0</span>
+<span class="add">+        ``choices`` may be a callable that computes the choices from the</span>
+<span class="add">+        context at use time. Added :meth:`get_choices`.</span>
+<span class="add">+</span>
+<span class="">     .. versionchanged:: 8.4.0</span>
+<span class="">         Now generic in the choice value type. Parameterize with the type of</span>
+<span class="">         the choice values (``Choice[HashType]`` for an enum, ``Choice[str]``</span>
+<span class="hunk">@@ -369,15 +379,40 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class=""> </span>
+<span class="">     name: str = &#34;choice&#34;</span>
+<span class=""> </span>
+<span class="del">-    choices: tuple[_ValueT_co, ...]</span>
+<span class="add">+    choices: t.Any</span>
+<span class="">     case_sensitive: bool</span>
+<span class=""> </span>
+<span class="">     def __init__(</span>
+<span class="del">-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True</span>
+<span class="add">+        self,</span>
+<span class="add">+        choices: cabc.Iterable[_ValueT_co]</span>
+<span class="add">+        | cabc.Callable[[Context | None], cabc.Iterable[_ValueT_co]],</span>
+<span class="add">+        case_sensitive: bool = True,</span>
+<span class="">     ) -&gt; None:</span>
+<span class="del">-        self.choices = tuple(choices)</span>
+<span class="add">+        self._choices_is_callable = callable(choices) and not isinstance(</span>
+<span class="add">+            choices, cabc.Iterable</span>
+<span class="add">+        )</span>
+<span class="add">+</span>
+<span class="add">+        if self._choices_is_callable:</span>
+<span class="add">+            self.choices = choices</span>
+<span class="add">+        else:</span>
+<span class="add">+            self.choices = tuple(choices)  # type: ignore[arg-type]</span>
+<span class="add">+</span>
+<span class="">         self.case_sensitive = case_sensitive</span>
+<span class=""> </span>
+<span class="add">+    def get_choices(self, ctx: Context | None) -&gt; tuple[_ValueT_co, ...]:</span>
+<span class="add">+        &#34;&#34;&#34;Return the choices as a tuple. If ``choices`` is a callable, it</span>
+<span class="add">+        is called with ``ctx`` every time and its result converted to a</span>
+<span class="add">+        tuple.</span>
+<span class="add">+</span>
+<span class="add">+        :param ctx: The current context, or ``None``.</span>
+<span class="add">+</span>
+<span class="add">+        .. versionadded:: 8.6.0</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        if self._choices_is_callable:</span>
+<span class="add">+            return tuple(self.choices(ctx))</span>
+<span class="add">+</span>
+<span class="add">+        return self.choices  # type: ignore[no-any-return]</span>
+<span class="add">+</span>
+<span class="">     def to_info_dict(self) -&gt; ChoiceInfoDict[_ValueT_co]:</span>
+<span class="">         return {</span>
+<span class="">             &#34;choices&#34;: self.choices,</span>
+<span class="hunk">@@ -386,7 +421,9 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         }</span>
+<span class=""> </span>
+<span class="">     def _normalized_mapping(</span>
+<span class="del">-        self, ctx: Context | None = None</span>
+<span class="add">+        self,</span>
+<span class="add">+        ctx: Context | None = None,</span>
+<span class="add">+        choices: tuple[_ValueT_co, ...] | None = None,</span>
+<span class="">     ) -&gt; cabc.Mapping[_ValueT_co, str]:</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="">         Returns mapping where keys are the original choices and the values are</span>
+<span class="hunk">@@ -395,12 +432,15 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         This is a simple wrapper around :meth:`normalize_choice`, use that</span>
+<span class="">         instead which is supported.</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="add">+        if choices is None:</span>
+<span class="add">+            choices = self.get_choices(ctx)</span>
+<span class="add">+</span>
+<span class="">         return {</span>
+<span class="">             choice: self.normalize_choice(</span>
+<span class="">                 choice=choice,</span>
+<span class="">                 ctx=ctx,</span>
+<span class="">             )</span>
+<span class="del">-            for choice in self.choices</span>
+<span class="add">+            for choice in choices</span>
+<span class="">         }</span>
+<span class=""> </span>
+<span class="">     def normalize_choice(self, choice: object, ctx: Context | None) -&gt; str:</span>
+<span class="hunk">@@ -424,14 +464,25 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         return normed_value</span>
+<span class=""> </span>
+<span class="">     def get_metavar(self, param: Parameter, ctx: Context) -&gt; str | None:</span>
+<span class="add">+        if self._choices_is_callable and ctx is None:</span>
+<span class="add">+            # Dynamic choices can&#39;t be computed without a context.</span>
+<span class="add">+            return None</span>
+<span class="add">+</span>
+<span class="add">+        choices = self.get_choices(ctx)</span>
+<span class="add">+</span>
+<span class="">         if param.param_type_name == &#34;option&#34; and not param.show_choices:  # type: ignore[attr-defined]</span>
+<span class="">             choice_metavars = [</span>
+<span class="del">-                convert_type(type(choice)).name.upper() for choice in self.choices</span>
+<span class="add">+                convert_type(type(choice)).name.upper() for choice in choices</span>
+<span class="">             ]</span>
+<span class="">             choices_str = &#34;|&#34;.join([*dict.fromkeys(choice_metavars)])</span>
+<span class="">         else:</span>
+<span class="">             choices_str = &#34;|&#34;.join(</span>
+<span class="del">-                [str(i) for i in self._normalized_mapping(ctx=ctx).values()]</span>
+<span class="add">+                [</span>
+<span class="add">+                    str(i)</span>
+<span class="add">+                    for i in self._normalized_mapping(</span>
+<span class="add">+                        ctx=ctx, choices=choices</span>
+<span class="add">+                    ).values()</span>
+<span class="add">+                ]</span>
+<span class="">             )</span>
+<span class=""> </span>
+<span class="">         # Use curly braces to indicate a required argument.</span>
+<span class="hunk">@@ -482,14 +533,20 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class=""> </span>
+<span class="">         .. versionadded:: 8.2</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="del">-        choices_str = &#34;, &#34;.join(map(repr, self._normalized_mapping(ctx=ctx).values()))</span>
+<span class="add">+        choices = self.get_choices(ctx)</span>
+<span class="add">+        choices_str = &#34;, &#34;.join(</span>
+<span class="add">+            map(repr, self._normalized_mapping(ctx=ctx, choices=choices).values())</span>
+<span class="add">+        )</span>
+<span class="">         return ngettext(</span>
+<span class="">             &#34;{value!r} is not {choice}.&#34;,</span>
+<span class="">             &#34;{value!r} is not one of {choices}.&#34;,</span>
+<span class="del">-            len(self.choices),</span>
+<span class="add">+            len(choices),</span>
+<span class="">         ).format(value=value, choice=choices_str, choices=choices_str)</span>
+<span class=""> </span>
+<span class="">     def __repr__(self) -&gt; str:</span>
+<span class="add">+        if self._choices_is_callable:</span>
+<span class="add">+            return f&#34;Choice({self.choices!r})&#34;</span>
+<span class="add">+</span>
+<span class="">         return _(&#34;Choice({choices})&#34;).format(choices=list(self.choices))</span>
+<span class=""> </span>
+<span class="">     def shell_complete(</span>
+<span class="hunk">@@ -505,7 +562,9 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="">         from click.shell_completion import CompletionItem</span>
+<span class=""> </span>
+<span class="del">-        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]</span>
+<span class="add">+        str_choices = [</span>
+<span class="add">+            self.normalize_choice(choice, ctx) for choice in self.get_choices(ctx)</span>
+<span class="add">+        ]</span>
+<span class="">         if self.case_sensitive:</span>
+<span class="">             matched = (c for c in str_choices if c.startswith(incomplete))</span>
+<span class="">         else:</span>
+</pre>
+<h2>Hidden tests</h2><pre>from __future__ import annotations
+
+import enum
+
+import pytest
+
+import click
+from click.shell_completion import ShellComplete
+from click.testing import CliRunner
+
+OBJ = {&#34;regions&#34;: [&#34;us&#34;, &#34;eu&#34;]}
+
+
+def _regions(ctx):
+    return ctx.obj[&#34;regions&#34;]
+
+
+def _region_cli(**opt_attrs):
+    @click.command()
+    @click.option(&#34;--region&#34;, type=click.Choice(_regions), **opt_attrs)
+    def cli(region):
+        click.echo(region)
+
+    return cli
+
+
+def _sizes(ctx):
+    if ctx.params.get(&#34;cloud&#34;) == &#34;aws&#34;:
+        return [&#34;t3&#34;, &#34;m5&#34;]
+    return [&#34;small&#34;, &#34;large&#34;]
+
+
+def _size_cli():
+    @click.command()
+    @click.option(&#34;--cloud&#34;, default=&#34;gcp&#34;, is_eager=True)
+    @click.option(&#34;--size&#34;, type=click.Choice(_sizes))
+    def cli(cloud, size):
+        click.echo(size)
+
+    return cli
+
+
+def _complete(cli, args, incomplete, obj=None):
+    ctx_args = {} if obj is None else {&#34;obj&#34;: obj}
+    comp = ShellComplete(cli, ctx_args, &#34;cli&#34;, &#34;_CLI_COMPLETE&#34;)
+    return [item.value for item in comp.get_completions(args, incomplete)]
+
+
+class Boom(Exception):
+    pass
+
+
+def test_callable_choices_accept_computed_value():
+    &#34;&#34;&#34;R1&#34;&#34;&#34;
+    result = CliRunner().invoke(_region_cli(), [&#34;--region&#34;, &#34;eu&#34;], obj=OBJ)
+    assert result.exit_code == 0
+    assert result.output == &#34;eu\n&#34;
+
+
+def test_callable_choices_invalid_value_message():
+    &#34;&#34;&#34;R4&#34;&#34;&#34;
+    result = CliRunner().invoke(_region_cli(), [&#34;--region&#34;, &#34;ap&#34;], obj=OBJ)
+    assert result.exit_code == 2
+    assert (
+        &#34;Error: Invalid value for &#39;--region&#39;: &#39;ap&#39; is not one of &#39;us&#39;, &#39;eu&#39;.&#34;
+        in result.output
+    )
+
+
+@pytest.mark.parametrize(
+    (&#34;choices&#34;, &#34;plural&#34;),
+    [([&#34;a&#34;], False), ([&#34;a&#34;, &#34;b&#34;], True), ([&#34;a&#34;, &#34;b&#34;, &#34;c&#34;], True)],
+)
+def test_invalid_choice_wording_follows_computed_count(choices, plural):
+    &#34;&#34;&#34;R4: singular wording for one computed choice, plural for more.&#34;&#34;&#34;
+    dynamic = click.Choice(lambda ctx: list(choices))
+    msg = dynamic.get_invalid_choice_message(&#34;zz&#34;, None)
+    listed = &#34;, &#34;.join(repr(c) for c in choices)
+    if plural:
+        assert msg == f&#34;&#39;zz&#39; is not one of {listed}.&#34;
+    else:
+        assert &#34;one of&#34; not in msg
+        assert &#34;&#39;zz&#39;&#34; in msg
+        assert &#34;&#39;a&#39;&#34; in msg
+    with pytest.raises(click.BadParameter) as exc_info:
+        dynamic.convert(&#34;zz&#34;, None, None)
+    assert exc_info.value.message == msg
+
+
+def test_cli_single_computed_choice_uses_singular_wording():
+    &#34;&#34;&#34;R4: one computed choice gives the singular message from the CLI.&#34;&#34;&#34;
+    result = CliRunner().invoke(
+        _region_cli(), [&#34;--region&#34;, &#34;ap&#34;], obj={&#34;regions&#34;: [&#34;us&#34;]}
+    )
+    assert result.exit_code == 2
+    assert &#34;Invalid value for &#39;--region&#39;&#34; in result.output
+    assert &#34;&#39;ap&#39;&#34; in result.output
+    assert &#34;&#39;us&#39;&#34; in result.output
+    assert &#34;is not one of&#34; not in result.output
+
+
+def test_static_single_choice_uses_singular_wording():
+    &#34;&#34;&#34;Old behaviour: a static Choice with one value uses singular wording.&#34;&#34;&#34;
+    t = click.Choice([&#34;a&#34;])
+    msg = t.get_invalid_choice_message(&#34;zz&#34;, None)
+    assert &#34;one of&#34; not in msg
+    assert &#34;&#39;a&#39;&#34; in msg
+
+
+def test_missing_message_uses_computed_choices():
+    &#34;&#34;&#34;Missing value message lists the computed choices.&#34;&#34;&#34;
+    ctx = click.Context(click.Command(&#34;cli&#34;), obj=OBJ)
+    dynamic = click.Choice(_regions)
+    static = click.Choice([&#34;us&#34;, &#34;eu&#34;])
+    d_msg = dynamic.get_missing_message(click.Option([&#34;--region&#34;], type=dynamic), ctx)
+    s_msg = static.get_missing_message(click.Option([&#34;--region&#34;], type=static), ctx)
+    assert d_msg == s_msg
+    assert &#34;us&#34; in d_msg and &#34;eu&#34; in d_msg
+
+
+def test_help_shows_computed_choices():
+    &#34;&#34;&#34;R5&#34;&#34;&#34;
+    result = CliRunner().invoke(_region_cli(), [&#34;--help&#34;], obj=OBJ)
+    assert result.exit_code == 0
+    assert &#34;--region [us|eu]&#34; in result.output
+
+
+def test_help_show_choices_false_uses_type_of_computed_choices():
+    &#34;&#34;&#34;R5: show_choices=False shows the type form of the computed choices.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(
+        &#34;--num&#34;, type=click.Choice(lambda ctx: ctx.obj[&#34;nums&#34;]), show_choices=False
+    )
+    def cli(num):
+        pass
+
+    result = CliRunner().invoke(cli, [&#34;--help&#34;], obj={&#34;nums&#34;: [1, 2]})
+    assert result.exit_code == 0
+    assert &#34;--num [INTEGER]&#34; in result.output
+
+
+@pytest.mark.parametrize(
+    (&#34;args&#34;, &#34;exit_code&#34;),
+    [
+        ([&#34;--cloud&#34;, &#34;aws&#34;, &#34;--size&#34;, &#34;m5&#34;], 0),
+        ([&#34;--size&#34;, &#34;m5&#34;], 2),
+        ([&#34;--size&#34;, &#34;large&#34;], 0),
+        ([&#34;--cloud&#34;, &#34;aws&#34;, &#34;--size&#34;, &#34;large&#34;], 2),
+    ],
+)
+def test_choices_depend_on_earlier_option(args, exit_code):
+    &#34;&#34;&#34;R1, R4&#34;&#34;&#34;
+    result = CliRunner().invoke(_size_cli(), args)
+    assert result.exit_code == exit_code
+
+
+def test_completion_reads_earlier_option():
+    &#34;&#34;&#34;R6&#34;&#34;&#34;
+    assert _complete(_size_cli(), [&#34;--cloud&#34;, &#34;aws&#34;, &#34;--size&#34;], &#34;&#34;) == [&#34;t3&#34;, &#34;m5&#34;]
+    assert _complete(_size_cli(), [&#34;--size&#34;], &#34;&#34;) == [&#34;small&#34;, &#34;large&#34;]
+
+
+def test_completion_filters_computed_choices_by_incomplete():
+    &#34;&#34;&#34;R6&#34;&#34;&#34;
+    assert _complete(_region_cli(), [&#34;--region&#34;], &#34;e&#34;, obj=OBJ) == [&#34;eu&#34;]
+
+
+def test_get_metavar_without_context_returns_none():
+    &#34;&#34;&#34;R7: function is not called, result is None. Static choices unchanged.&#34;&#34;&#34;
+
+    def fail(ctx):
+        raise AssertionError(&#34;choices function must not be called&#34;)
+
+    t = click.Choice(fail)
+    assert t.get_metavar(click.Option([&#34;--x&#34;], type=t), None) is None
+
+    s = click.Choice([&#34;a&#34;, &#34;b&#34;])
+    assert s.get_metavar(click.Option([&#34;--x&#34;], type=s), None) == &#34;[a|b]&#34;
+
+
+def test_get_choices_static_returns_tuple():
+    &#34;&#34;&#34;R2, R9&#34;&#34;&#34;
+    assert click.Choice([&#34;a&#34;, &#34;b&#34;]).get_choices(None) == (&#34;a&#34;, &#34;b&#34;)
+
+
+@pytest.mark.parametrize(
+    &#34;factory&#34;,
+    [
+        lambda: [&#34;a&#34;, &#34;b&#34;],
+        lambda: (c for c in [&#34;a&#34;, &#34;b&#34;]),
+        lambda: {&#34;a&#34;: 1, &#34;b&#34;: 2}.keys(),
+    ],
+    ids=[&#34;list&#34;, &#34;generator&#34;, &#34;dict-keys&#34;],
+)
+def test_get_choices_returns_tuple_of_result(factory):
+    &#34;&#34;&#34;R2&#34;&#34;&#34;
+    t = click.Choice(lambda ctx: factory())
+    result = t.get_choices(None)
+    assert isinstance(result, tuple)
+    assert result == (&#34;a&#34;, &#34;b&#34;)
+
+
+def test_get_choices_not_cached():
+    &#34;&#34;&#34;R2&#34;&#34;&#34;
+    state = {&#34;values&#34;: [&#34;a&#34;]}
+    t = click.Choice(lambda ctx: state[&#34;values&#34;])
+    assert t.get_choices(None) == (&#34;a&#34;,)
+    state[&#34;values&#34;] = [&#34;b&#34;, &#34;c&#34;]
+    assert t.get_choices(None) == (&#34;b&#34;, &#34;c&#34;)
+    assert t.convert(&#34;c&#34;, None, None) == &#34;c&#34;
+
+
+def test_none_context_passed_to_function():
+    &#34;&#34;&#34;R8&#34;&#34;&#34;
+    t = click.Choice(lambda ctx: [&#34;none&#34;] if ctx is None else [&#34;ctx&#34;])
+    assert t.get_choices(None) == (&#34;none&#34;,)
+    assert t.convert(&#34;none&#34;, None, None) == &#34;none&#34;
+
+
+@pytest.mark.parametrize(
+    (&#34;choices&#34;, &#34;case_sensitive&#34;, &#34;value&#34;, &#34;expected&#34;),
+    [
+        ([&#34;Eu&#34;, &#34;us&#34;], False, &#34;EU&#34;, &#34;Eu&#34;),
+        ([&#34;Eu&#34;, &#34;us&#34;], True, &#34;Eu&#34;, &#34;Eu&#34;),
+        ([1, 2], True, &#34;2&#34;, 2),
+    ],
+)
+def test_convert_returns_original_choice(choices, case_sensitive, value, expected):
+    &#34;&#34;&#34;R3&#34;&#34;&#34;
+    t = click.Choice(lambda ctx: choices, case_sensitive=case_sensitive)
+    assert t.convert(value, None, None) == expected
+
+
+def test_cli_default_case_sensitive_rejects_other_case():
+    &#34;&#34;&#34;R3, R4&#34;&#34;&#34;
+    result = CliRunner().invoke(_region_cli(), [&#34;--region&#34;, &#34;EU&#34;], obj=OBJ)
+    assert result.exit_code == 2
+    assert &#34;&#39;EU&#39; is not one of &#39;us&#39;, &#39;eu&#39;.&#34; in result.output
+
+
+def test_token_normalize_func_applies_to_computed_choices():
+    &#34;&#34;&#34;R3&#34;&#34;&#34;
+
+    @click.command(context_settings={&#34;token_normalize_func&#34;: lambda s: s.lower()})
+    @click.option(&#34;--region&#34;, type=click.Choice(lambda ctx: [&#34;eu&#34;, &#34;us&#34;]))
+    def cli(region):
+        click.echo(region)
+
+    result = CliRunner().invoke(cli, [&#34;--region&#34;, &#34;EU&#34;])
+    assert result.exit_code == 0
+    assert result.output == &#34;eu\n&#34;
+
+
+def test_empty_choices_reject_every_value():
+    &#34;&#34;&#34;R12&#34;&#34;&#34;
+    t = click.Choice(lambda ctx: [])
+    with pytest.raises(click.BadParameter):
+        t.convert(&#34;anything&#34;, None, None)
+
+    result = CliRunner().invoke(
+        _region_cli(), [&#34;--region&#34;, &#34;us&#34;], obj={&#34;regions&#34;: []}
+    )
+    assert result.exit_code == 2
+    assert &#34;Invalid value for &#39;--region&#39;&#34; in result.output
+
+
+def test_function_exception_propagates():
+    &#34;&#34;&#34;R11&#34;&#34;&#34;
+
+    def broken(ctx):
+        raise Boom(&#34;no config&#34;)
+
+    t = click.Choice(broken)
+    with pytest.raises(Boom):
+        t.get_choices(None)
+
+    @click.command()
+    @click.option(&#34;--region&#34;, type=t)
+    def cli(region):
+        pass
+
+    with pytest.raises(Boom, match=&#34;no config&#34;):
+        cli.main([&#34;--region&#34;, &#34;us&#34;], standalone_mode=False)
+
+
+def test_enum_class_is_static_sequence():
+    &#34;&#34;&#34;R9&#34;&#34;&#34;
+
+    class Color(enum.Enum):
+        RED = &#34;r&#34;
+        BLUE = &#34;b&#34;
+
+    t = click.Choice(Color)
+    assert t.choices == tuple(Color)
+    assert t.get_choices(None) == tuple(Color)
+    assert t.convert(&#34;RED&#34;, None, None) is Color.RED
+
+
+def test_callable_kept_in_attribute_info_dict_and_repr():
+    &#34;&#34;&#34;R10&#34;&#34;&#34;
+    t = click.Choice(_regions)
+    assert t.choices is _regions
+    assert t.to_info_dict()[&#34;choices&#34;] is _regions
+    assert repr(t) == f&#34;Choice({_regions!r})&#34;
+
+
+def test_prompt_text_does_not_list_choices():
+    &#34;&#34;&#34;R13&#34;&#34;&#34;
+    result = CliRunner().invoke(_region_cli(prompt=True), [], input=&#34;us\n&#34;, obj=OBJ)
+    assert result.exit_code == 0
+    first = result.output.splitlines()[0]
+    assert first.startswith(&#34;Region&#34;)
+    assert &#34;eu&#34; not in first
+    assert &#34;(&#34; not in first
+    assert result.output.splitlines()[-1] == &#34;us&#34;
+
+
+@pytest.mark.parametrize(
+    (&#34;answers&#34;, &#34;prompts&#34;, &#34;final&#34;),
+    [
+        (&#34;eu\n&#34;, 1, &#34;eu&#34;),
+        (&#34;ap\neu\n&#34;, 2, &#34;eu&#34;),
+        (&#34;ap\nEU\nus\n&#34;, 3, &#34;us&#34;),
+    ],
+)
+def test_prompt_rejects_invalid_answer_and_asks_again(answers, prompts, final):
+    &#34;&#34;&#34;R13: answers outside the computed choices are rejected and re-asked.&#34;&#34;&#34;
+    result = CliRunner().invoke(
+        _region_cli(prompt=True), [], input=answers, obj=OBJ
+    )
+    assert result.exit_code == 0
+    assert result.output.count(&#34;Region: &#34;) == prompts
+    if prompts &gt; 1:
+        assert &#34;&#39;ap&#39; is not one of &#39;us&#39;, &#39;eu&#39;&#34; in result.output
+    assert result.output.splitlines()[-1] == final
+
+
+def test_static_choice_behaviour_unchanged():
+    &#34;&#34;&#34;Old behaviour with a static list.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--region&#34;, type=click.Choice([&#34;us&#34;, &#34;eu&#34;]))
+    def cli(region):
+        click.echo(region)
+
+    runner = CliRunner()
+    assert runner.invoke(cli, [&#34;--region&#34;, &#34;us&#34;]).output == &#34;us\n&#34;
+    bad = runner.invoke(cli, [&#34;--region&#34;, &#34;ap&#34;])
+    assert bad.exit_code == 2
+    assert (
+        &#34;Error: Invalid value for &#39;--region&#39;: &#39;ap&#39; is not one of &#39;us&#39;, &#39;eu&#39;.&#34;
+        in bad.output
+    )
+    assert &#34;--region [us|eu]&#34; in runner.invoke(cli, [&#34;--help&#34;]).output
+    t = click.Choice([&#34;us&#34;, &#34;eu&#34;])
+    assert t.choices == (&#34;us&#34;, &#34;eu&#34;)
+    assert t.to_info_dict()[&#34;choices&#34;] == (&#34;us&#34;, &#34;eu&#34;)
+</pre>
+<h2>Verifier logs</h2>
+<h3>nop-1.log</h3><pre>agent: nop
+trial: 1
+reward: 0.0
+verifier: f2p 0/35  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+llable_choices.py::test_choices_depend_on_earlier_option[args0-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args1-2]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args2-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args3-2]
+FAILED tests/test_choice_callable_choices.py::test_completion_reads_earlier_option
+FAILED tests/test_choice_callable_choices.py::test_completion_filters_computed_choices_by_incomplete
+FAILED tests/test_choice_callable_choices.py::test_get_metavar_without_context_returns_none
+FAILED tests/test_choice_callable_choices.py::test_get_choices_static_returns_tuple
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[list]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[generator]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[dict-keys]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_not_cached - T...
+FAILED tests/test_choice_callable_choices.py::test_none_context_passed_to_function
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices1-True-Eu-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices2-True-2-2]
+FAILED tests/test_choice_callable_choices.py::test_cli_default_case_sensitive_rejects_other_case
+FAILED tests/test_choice_callable_choices.py::test_token_normalize_func_applies_to_computed_choices
+FAILED tests/test_choice_callable_choices.py::test_empty_choices_reject_every_value
+FAILED tests/test_choice_callable_choices.py::test_function_exception_propagates
+FAILED tests/test_choice_callable_choices.py::test_enum_class_is_static_sequence
+FAILED tests/test_choice_callable_choices.py::test_callable_kept_in_attribute_info_dict_and_repr
+FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_choices
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
+35 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.30s
+</pre><h3>nop-2.log</h3><pre>agent: nop
+trial: 2
+reward: 0.0
+verifier: f2p 0/35  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+llable_choices.py::test_choices_depend_on_earlier_option[args0-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args1-2]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args2-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args3-2]
+FAILED tests/test_choice_callable_choices.py::test_completion_reads_earlier_option
+FAILED tests/test_choice_callable_choices.py::test_completion_filters_computed_choices_by_incomplete
+FAILED tests/test_choice_callable_choices.py::test_get_metavar_without_context_returns_none
+FAILED tests/test_choice_callable_choices.py::test_get_choices_static_returns_tuple
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[list]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[generator]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[dict-keys]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_not_cached - T...
+FAILED tests/test_choice_callable_choices.py::test_none_context_passed_to_function
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices1-True-Eu-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices2-True-2-2]
+FAILED tests/test_choice_callable_choices.py::test_cli_default_case_sensitive_rejects_other_case
+FAILED tests/test_choice_callable_choices.py::test_token_normalize_func_applies_to_computed_choices
+FAILED tests/test_choice_callable_choices.py::test_empty_choices_reject_every_value
+FAILED tests/test_choice_callable_choices.py::test_function_exception_propagates
+FAILED tests/test_choice_callable_choices.py::test_enum_class_is_static_sequence
+FAILED tests/test_choice_callable_choices.py::test_callable_kept_in_attribute_info_dict_and_repr
+FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_choices
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
+35 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.84s
+</pre><h3>nop-3.log</h3><pre>agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/35  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+llable_choices.py::test_choices_depend_on_earlier_option[args0-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args1-2]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args2-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args3-2]
+FAILED tests/test_choice_callable_choices.py::test_completion_reads_earlier_option
+FAILED tests/test_choice_callable_choices.py::test_completion_filters_computed_choices_by_incomplete
+FAILED tests/test_choice_callable_choices.py::test_get_metavar_without_context_returns_none
+FAILED tests/test_choice_callable_choices.py::test_get_choices_static_returns_tuple
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[list]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[generator]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[dict-keys]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_not_cached - T...
+FAILED tests/test_choice_callable_choices.py::test_none_context_passed_to_function
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices1-True-Eu-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices2-True-2-2]
+FAILED tests/test_choice_callable_choices.py::test_cli_default_case_sensitive_rejects_other_case
+FAILED tests/test_choice_callable_choices.py::test_token_normalize_func_applies_to_computed_choices
+FAILED tests/test_choice_callable_choices.py::test_empty_choices_reject_every_value
+FAILED tests/test_choice_callable_choices.py::test_function_exception_propagates
+FAILED tests/test_choice_callable_choices.py::test_enum_class_is_static_sequence
+FAILED tests/test_choice_callable_choices.py::test_callable_kept_in_attribute_info_dict_and_repr
+FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_choices
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
+35 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.97s
+</pre><h3>oracle-1.log</h3><pre>agent: oracle
+trial: 1
+reward: 1.0
+verifier: f2p 35/35  p2p 2436/2436  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+.sssssssssssssssssssss..................ss.............................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+............................................s........................... [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+................................................                         [100%]
+2471 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.08s
+</pre><h3>oracle-2.log</h3><pre>agent: oracle
+trial: 2
+reward: 1.0
+verifier: f2p 35/35  p2p 2436/2436  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+.sssssssssssssssssssss..................ss.............................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+............................................s........................... [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+................................................                         [100%]
+2471 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.09s
+</pre><h3>oracle-3.log</h3><pre>agent: oracle
+trial: 3
+reward: 1.0
+verifier: f2p 35/35  p2p 2436/2436  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+.sssssssssssssssssssss..................ss.............................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+............................................s........................... [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+................................................                         [100%]
+2471 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.08s
+</pre>
+</main>

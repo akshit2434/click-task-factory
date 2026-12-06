@@ -1,0 +1,657 @@
+<!doctype html><meta charset="utf-8"><title>no-color-force-color-env</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2330;background:#f6f7f9}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{margin-top:34px;border-bottom:1px solid #d5d9e0;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid #d5d9e0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eceff4}
+.ok{color:#17783a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#6b7280}
+pre{background:#fff;border:1px solid #d5d9e0;padding:12px;overflow:auto;font-size:13px;line-height:1.4}
+.add{background:#e6f6ea}.del{background:#fdeaea}.hunk{color:#6b7280}
+.grid td{text-align:center;min-width:46px}
+nav a{margin-right:14px}
+code{background:#eceff4;padding:1px 4px}
+</style><main>
+<nav><a href="../index.html">overview</a><a href="../failures.html">failures and fixes</a></nav>
+<h1>no-color-force-color-env</h1><p>Honour NO_COLOR and FORCE_COLOR environment variables<br><span class="muted">category terminal-io; levers existing_rules, edge_semantics, reach_across_modules; issues 3022</span></p>
+
+<h2>Checks</h2>
+<table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
+<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>21 fail-to-pass, 2455 pass-to-pass (21 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>5/6 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
+</table>
+<p>Harbor: nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. Lint ignored rules: [&#39;shared-verifier&#39;].
+Mutation 5/6. Breakers caught 3/3.</p>
+
+<h2>Repairs</h2>
+<p>None.</p>
+
+<h2>Mutation survivors</h2>
+<table><tr><th>File</th><th>Line</th><th>Kind</th><th>Before</th><th>After</th><th>Triage</th></tr>
+<tr><td>src/click/_compat.py</td><td>515</td><td>return-none</td><td><code>return False</code></td><td><code>return None</code></td><td>equivalent</td></tr></table>
+
+<h2>Breakers</h2>
+<table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
+<tr><td>force-before-no-color</td><td>R3</td><td>Checks FORCE_COLOR before NO_COLOR, so when both are non-empty the styles are kept instead of removed.</td><td class="ok">True</td></tr><tr><td>force-color-falsy-strings</td><td>R9</td><td>Treats FORCE_COLOR values &#34;0&#34; and &#34;false&#34; as unset, so those values do not keep styles on a non-terminal.</td><td class="ok">True</td></tr><tr><td>no-color-only-non-tty</td><td>R1</td><td>Applies NO_COLOR only when the stream is not a terminal, so terminal output keeps its styles.</td><td class="ok">True</td></tr></table>
+
+
+
+<h2>Spec (instruction.md)</h2><pre>Many tools follow the `NO_COLOR` and `FORCE_COLOR` conventions, and CI systems set them so that colour can be turned off or on without code changes. Click 8.5.1 ignores both variables: it only looks at the `color` argument, the context&#39;s `color` setting, and whether the output stream is a terminal. I would like click to honour these two variables.
+
+The change applies wherever click decides whether to remove ANSI styles from output, for example `click.echo()` and `click.secho()`, on both stdout and stderr and for any `file` passed in. The decision is made in this order:
+
+1. If a `color` value is given explicitly (the `color=True` or `color=False` argument, or `Context.color` set to `True` or `False` on the current context), that value wins, as it does today.
+2. Otherwise, if the `NO_COLOR` environment variable is set to a non-empty value, styles are removed, even when the output is a terminal.
+3. Otherwise, if the `FORCE_COLOR` environment variable is set to a non-empty value, styles are kept, even when the output is not a terminal.
+4. Otherwise, the current behaviour is unchanged: styles are kept for a terminal and removed for anything else.
+
+Any non-empty string counts as set, including values such as `0` or `false`; only the actual content of the string matters, not its meaning. An empty string is treated the same as the variable not being set. The variables are read every time output is written, not once at import, so changing `os.environ` at runtime takes effect on the next call. When neither variable is set, or both are empty, nothing changes compared to click 8.5.1. `click.style()` itself is not affected: it always returns the string with ANSI codes, and only the output step removes them. The value of `Context.color` is not changed by the variables; it stays `None` unless set.
+
+Related: pallets/click#3022
+
+## Examples
+
+```python
+import io, os, click
+
+os.environ[&#34;FORCE_COLOR&#34;] = &#34;1&#34;
+buf = io.StringIO()  # not a terminal
+click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=buf)
+print(repr(buf.getvalue()))
+# &#39;\x1b[31mhi\x1b[0m\n&#39;
+```
+
+```python
+os.environ[&#34;NO_COLOR&#34;] = &#34;1&#34;
+os.environ[&#34;FORCE_COLOR&#34;] = &#34;1&#34;
+buf = io.StringIO()
+click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=buf)
+print(repr(buf.getvalue()))
+# &#39;hi\n&#39;  (NO_COLOR wins)
+```
+
+```python
+os.environ[&#34;NO_COLOR&#34;] = &#34;1&#34;
+buf = io.StringIO()
+click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=buf, color=True)
+print(repr(buf.getvalue()))
+# &#39;\x1b[31mhi\x1b[0m\n&#39;  (explicit color wins)
+```
+
+## Edge cases
+
+| Situation | Result |
+|---|---|
+| `NO_COLOR` non-empty, output is a terminal, no explicit color | styles removed |
+| `FORCE_COLOR` non-empty, output is not a terminal, no explicit color | styles kept |
+| Both non-empty | styles removed |
+| `NO_COLOR=&#34;&#34;` and `FORCE_COLOR` non-empty | styles kept |
+| `FORCE_COLOR=&#34;&#34;`, output not a terminal | styles removed (as today) |
+| `color=False` with `FORCE_COLOR` non-empty | styles removed |
+| `color=True` with `NO_COLOR` non-empty | styles kept |
+| `Context.color` is `True` or `False` | context value wins over both variables |
+| `FORCE_COLOR=&#34;0&#34;` | counts as set, styles kept |
+
+No new exceptions are raised; invalid or unusual values never cause an error.
+</pre>
+<h2>Reference patch</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..3b9d23b 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,12 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- Honor the `NO_COLOR` and `FORCE_COLOR` environment variables when deciding</span>
+<span class="add">+  whether to strip ANSI styles from output. An explicit `color` argument or</span>
+<span class="add">+  `Context.color` still wins; `NO_COLOR` wins over `FORCE_COLOR`. Empty values</span>
+<span class="add">+  count as unset. {issue}`3022`</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/utils.md b/docs/utils.md</span>
+<span class="">index f5ccae4..9a47fb5 100644</span>
+<span class="">--- a/docs/utils.md</span>
+<span class="">+++ b/docs/utils.md</span>
+<span class="hunk">@@ -56,6 +56,20 @@ The {func}`echo` function supports ANSI colors and styles. It will</span>
+<span class=""> automatically strip ANSI color codes if the stream is not connected to a</span>
+<span class=""> terminal.</span>
+<span class=""> </span>
+<span class="add">+Click also honors the `NO_COLOR` and `FORCE_COLOR` environment variables. The</span>
+<span class="add">+decision is made in this order:</span>
+<span class="add">+</span>
+<span class="add">+1. An explicit `color` argument, or `Context.color` if it is `True` or</span>
+<span class="add">+   `False`, always wins.</span>
+<span class="add">+2. Otherwise, if `NO_COLOR` is set to a non-empty value, styles are removed,</span>
+<span class="add">+   even for a terminal.</span>
+<span class="add">+3. Otherwise, if `FORCE_COLOR` is set to a non-empty value, styles are kept,</span>
+<span class="add">+   even when the stream is not a terminal.</span>
+<span class="add">+4. Otherwise, styles are kept for a terminal and removed for anything else.</span>
+<span class="add">+</span>
+<span class="add">+Any non-empty value counts as set, including `0` or `false`. An empty value is</span>
+<span class="add">+the same as not set. The variables are read each time output is written.</span>
+<span class="add">+</span>
+<span class=""> ```{admonition} Older Windows Support</span>
+<span class=""> :class: note</span>
+<span class=""> </span>
+<span class="">diff --git a/src/click/_compat.py b/src/click/_compat.py</span>
+<span class="">index 8507a50..d9b7585 100644</span>
+<span class="">--- a/src/click/_compat.py</span>
+<span class="">+++ b/src/click/_compat.py</span>
+<span class="hunk">@@ -509,6 +509,10 @@ def should_strip_ansi(</span>
+<span class="">             # ._termui_impl._PagerWriter handles stripping ansi itself,</span>
+<span class="">             # so we don&#39;t need to strip it here</span>
+<span class="">             return False</span>
+<span class="add">+        if os.environ.get(&#34;NO_COLOR&#34;):</span>
+<span class="add">+            return True</span>
+<span class="add">+        if os.environ.get(&#34;FORCE_COLOR&#34;):</span>
+<span class="add">+            return False</span>
+<span class="">         return not isatty(stream) and not _is_jupyter_kernel_output(stream)</span>
+<span class="">     return not color</span>
+<span class=""> </span>
+</pre>
+<h2>Second independent solution (diff)</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..b94b0f9 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,9 @@</span>
+<span class="add">+## Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- Honor the `NO_COLOR` and `FORCE_COLOR` environment variables when deciding</span>
+<span class="add">+  whether to strip ANSI styles. An explicit `color` still wins, then `NO_COLOR`,</span>
+<span class="add">+  then `FORCE_COLOR`. Empty values count as unset. {issue}`3022`</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/src/click/_compat.py b/src/click/_compat.py</span>
+<span class="">index 8507a50..d9b7585 100644</span>
+<span class="">--- a/src/click/_compat.py</span>
+<span class="">+++ b/src/click/_compat.py</span>
+<span class="hunk">@@ -509,6 +509,10 @@ def should_strip_ansi(</span>
+<span class="">             # ._termui_impl._PagerWriter handles stripping ansi itself,</span>
+<span class="">             # so we don&#39;t need to strip it here</span>
+<span class="">             return False</span>
+<span class="add">+        if os.environ.get(&#34;NO_COLOR&#34;):</span>
+<span class="add">+            return True</span>
+<span class="add">+        if os.environ.get(&#34;FORCE_COLOR&#34;):</span>
+<span class="add">+            return False</span>
+<span class="">         return not isatty(stream) and not _is_jupyter_kernel_output(stream)</span>
+<span class="">     return not color</span>
+<span class=""> </span>
+</pre>
+<h2>Hidden tests</h2><pre>from __future__ import annotations
+
+import io
+
+import pytest
+
+import click
+
+STYLED = &#34;\x1b[31mhi\x1b[0m&#34;
+PLAIN = &#34;hi&#34;
+
+NON_EMPTY_VALUES = [&#34;1&#34;, &#34;0&#34;, &#34;false&#34;, &#34;no&#34;, &#34;yes&#34;, &#34; &#34;]
+
+
+class TTYBuffer(io.StringIO):
+    &#34;&#34;&#34;An in-memory stream that reports itself as a terminal.&#34;&#34;&#34;
+
+    def isatty(self):
+        return True
+
+
+@pytest.fixture(autouse=True)
+def _clean_env(monkeypatch):
+    monkeypatch.delenv(&#34;NO_COLOR&#34;, raising=False)
+    monkeypatch.delenv(&#34;FORCE_COLOR&#34;, raising=False)
+
+
+def emit(file, **kwargs):
+    click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=file, **kwargs)
+    return file.getvalue()
+
+
+@pytest.mark.parametrize(&#34;value&#34;, NON_EMPTY_VALUES)
+def test_no_color_strips_styles_on_terminal(monkeypatch, value):
+    &#34;&#34;&#34;R1, R9&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, value)
+    assert emit(TTYBuffer()) == PLAIN + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(&#34;value&#34;, NON_EMPTY_VALUES)
+def test_force_color_keeps_styles_on_non_terminal(monkeypatch, value):
+    &#34;&#34;&#34;R2, R9&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, value)
+    assert emit(io.StringIO()) == STYLED + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(&#34;stream_cls&#34;, [io.StringIO, TTYBuffer], ids=[&#34;pipe&#34;, &#34;tty&#34;])
+def test_no_color_wins_when_both_set(monkeypatch, stream_cls):
+    &#34;&#34;&#34;R3&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;1&#34;)
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    assert emit(stream_cls()) == PLAIN + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(&#34;stream_cls&#34;, [io.StringIO, TTYBuffer], ids=[&#34;pipe&#34;, &#34;tty&#34;])
+def test_explicit_color_true_beats_no_color(monkeypatch, stream_cls):
+    &#34;&#34;&#34;R4&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;1&#34;)
+    assert emit(stream_cls(), color=True) == STYLED + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(&#34;stream_cls&#34;, [io.StringIO, TTYBuffer], ids=[&#34;pipe&#34;, &#34;tty&#34;])
+def test_explicit_color_false_beats_force_color(monkeypatch, stream_cls):
+    &#34;&#34;&#34;R5&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    assert emit(stream_cls(), color=False) == PLAIN + &#34;\n&#34;
+
+
+def test_context_color_true_beats_no_color(monkeypatch):
+    &#34;&#34;&#34;R6&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;1&#34;)
+    with click.Context(click.Command(&#34;cli&#34;), color=True):
+        assert emit(TTYBuffer()) == STYLED + &#34;\n&#34;
+
+
+def test_context_color_false_beats_force_color(monkeypatch):
+    &#34;&#34;&#34;R6&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    with click.Context(click.Command(&#34;cli&#34;), color=False):
+        assert emit(io.StringIO()) == PLAIN + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(
+    (&#34;color&#34;, &#34;expected&#34;), [(True, STYLED), (False, PLAIN)], ids=[&#34;true&#34;, &#34;false&#34;]
+)
+def test_context_color_from_main_beats_both_variables(monkeypatch, color, expected):
+    &#34;&#34;&#34;R6: color passed to Command.main sets Context.color.&#34;&#34;&#34;
+    if color:
+        monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;1&#34;)
+    else:
+        monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    buf = io.StringIO()
+
+    @click.command()
+    def cli():
+        click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=buf)
+
+    cli.main([], standalone_mode=False, color=color)
+    assert buf.getvalue() == expected + &#34;\n&#34;
+
+
+def test_force_color_applies_inside_command_without_context_color(monkeypatch):
+    &#34;&#34;&#34;R2: Context.color left as None does not block the variable.&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    buf = io.StringIO()
+
+    @click.command()
+    def cli():
+        click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=buf)
+
+    cli.main([], standalone_mode=False)
+    assert buf.getvalue() == STYLED + &#34;\n&#34;
+
+
+def test_no_color_applies_inside_command_without_context_color(monkeypatch):
+    &#34;&#34;&#34;R1: Context.color left as None does not block the variable.&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;1&#34;)
+    buf = TTYBuffer()
+
+    @click.command()
+    def cli():
+        click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=buf)
+
+    cli.main([], standalone_mode=False)
+    assert buf.getvalue() == PLAIN + &#34;\n&#34;
+
+
+def test_empty_no_color_does_not_block_force_color(monkeypatch):
+    &#34;&#34;&#34;R7&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;&#34;)
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    assert emit(io.StringIO()) == STYLED + &#34;\n&#34;
+
+
+def test_empty_no_color_keeps_styles_on_terminal(monkeypatch):
+    &#34;&#34;&#34;R7: empty NO_COLOR is the same as unset.&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;&#34;)
+    assert emit(TTYBuffer()) == STYLED + &#34;\n&#34;
+
+
+def test_empty_force_color_strips_on_non_terminal(monkeypatch):
+    &#34;&#34;&#34;R8&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;&#34;)
+    assert emit(io.StringIO()) == PLAIN + &#34;\n&#34;
+
+
+def test_environment_is_read_on_each_call(monkeypatch):
+    &#34;&#34;&#34;R10&#34;&#34;&#34;
+    assert emit(io.StringIO()) == PLAIN + &#34;\n&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    assert emit(io.StringIO()) == STYLED + &#34;\n&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;1&#34;)
+    assert emit(io.StringIO()) == PLAIN + &#34;\n&#34;
+    monkeypatch.delenv(&#34;NO_COLOR&#34;)
+    monkeypatch.delenv(&#34;FORCE_COLOR&#34;)
+    assert emit(TTYBuffer()) == STYLED + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(
+    (&#34;stream_cls&#34;, &#34;expected&#34;),
+    [(io.StringIO, PLAIN), (TTYBuffer, STYLED)],
+    ids=[&#34;pipe&#34;, &#34;tty&#34;],
+)
+def test_unset_variables_keep_old_behaviour(stream_cls, expected):
+    &#34;&#34;&#34;R11&#34;&#34;&#34;
+    assert emit(stream_cls()) == expected + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(
+    (&#34;stream_cls&#34;, &#34;expected&#34;),
+    [(io.StringIO, PLAIN), (TTYBuffer, STYLED)],
+    ids=[&#34;pipe&#34;, &#34;tty&#34;],
+)
+def test_both_empty_keep_old_behaviour(monkeypatch, stream_cls, expected):
+    &#34;&#34;&#34;R7, R8, R11&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;&#34;)
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;&#34;)
+    assert emit(stream_cls()) == expected + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(&#34;var&#34;, [&#34;NO_COLOR&#34;, &#34;FORCE_COLOR&#34;])
+def test_style_always_returns_ansi_codes(monkeypatch, var):
+    &#34;&#34;&#34;R12&#34;&#34;&#34;
+    monkeypatch.setenv(var, &#34;1&#34;)
+    assert click.style(&#34;hi&#34;, fg=&#34;red&#34;) == STYLED
+
+
+@pytest.mark.parametrize(&#34;var&#34;, [&#34;NO_COLOR&#34;, &#34;FORCE_COLOR&#34;])
+def test_context_color_stays_none(monkeypatch, var):
+    &#34;&#34;&#34;R13&#34;&#34;&#34;
+    monkeypatch.setenv(var, &#34;1&#34;)
+    seen = []
+
+    @click.command()
+    @click.pass_context
+    def cli(ctx):
+        click.secho(&#34;hi&#34;, fg=&#34;red&#34;, file=io.StringIO())
+        seen.append(ctx.color)
+
+    cli.main([], standalone_mode=False)
+    assert seen == [None]
+
+
+def test_echo_with_prestyled_text_honours_force_color(monkeypatch):
+    &#34;&#34;&#34;R2: plain click.echo is affected too.&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    buf = io.StringIO()
+    click.echo(click.style(&#34;hi&#34;, fg=&#34;red&#34;), file=buf)
+    assert buf.getvalue() == STYLED + &#34;\n&#34;
+
+
+def test_echo_with_prestyled_text_honours_no_color(monkeypatch):
+    &#34;&#34;&#34;R1: plain click.echo is affected too.&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;NO_COLOR&#34;, &#34;1&#34;)
+    buf = TTYBuffer()
+    click.echo(click.style(&#34;hi&#34;, fg=&#34;red&#34;), file=buf, nl=False)
+    assert buf.getvalue() == PLAIN
+
+
+@pytest.mark.parametrize(&#34;err&#34;, [False, True], ids=[&#34;stdout&#34;, &#34;stderr&#34;])
+def test_force_color_on_default_streams(monkeypatch, capsys, err):
+    &#34;&#34;&#34;R2: applies to the default stdout and stderr streams.&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;FORCE_COLOR&#34;, &#34;1&#34;)
+    click.secho(&#34;hi&#34;, fg=&#34;red&#34;, err=err)
+    captured = capsys.readouterr()
+    out = captured.err if err else captured.out
+    assert out == STYLED + &#34;\n&#34;
+
+
+@pytest.mark.parametrize(&#34;err&#34;, [False, True], ids=[&#34;stdout&#34;, &#34;stderr&#34;])
+def test_default_streams_unchanged_without_variables(capsys, err):
+    &#34;&#34;&#34;R11: non-terminal default streams still have styles removed.&#34;&#34;&#34;
+    click.secho(&#34;hi&#34;, fg=&#34;red&#34;, err=err)
+    captured = capsys.readouterr()
+    out = captured.err if err else captured.out
+    assert out == PLAIN + &#34;\n&#34;
+</pre>
+<h2>Verifier logs</h2>
+<h3>nop-1.log</h3><pre>agent: nop
+trial: 1
+reward: 0.0
+verifier: f2p 0/21  p2p 2455/2455  reward 0.0
+
+--- end of pytest.log ---
+FORCE_COLOR&#34;, &#34;1&#34;)
+        click.secho(&#34;hi&#34;, fg=&#34;red&#34;, err=err)
+        captured = capsys.readouterr()
+        out = captured.err if err else captured.out
+&gt;       assert out == STYLED + &#34;\n&#34;
+E       AssertionError: assert &#39;hi\n&#39; == &#39;\x1b[31mhi\x1b[0m\n&#39;
+E         
+E         - [31mhi[0m
+E         + hi
+
+tests/test_no_color_force_color_env.py:227: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_wins_when_both_set[tty]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_no_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_empty_no_color_does_not_block_force_color
+FAILED tests/test_no_color_force_color_env.py::test_environment_is_read_on_each_call
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_force_color
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_no_color
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stdout]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stderr]
+21 failed, 2455 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.91s
+</pre><h3>nop-2.log</h3><pre>agent: nop
+trial: 2
+reward: 0.0
+verifier: f2p 0/21  p2p 2455/2455  reward 0.0
+
+--- end of pytest.log ---
+FORCE_COLOR&#34;, &#34;1&#34;)
+        click.secho(&#34;hi&#34;, fg=&#34;red&#34;, err=err)
+        captured = capsys.readouterr()
+        out = captured.err if err else captured.out
+&gt;       assert out == STYLED + &#34;\n&#34;
+E       AssertionError: assert &#39;hi\n&#39; == &#39;\x1b[31mhi\x1b[0m\n&#39;
+E         
+E         - [31mhi[0m
+E         + hi
+
+tests/test_no_color_force_color_env.py:227: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_wins_when_both_set[tty]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_no_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_empty_no_color_does_not_block_force_color
+FAILED tests/test_no_color_force_color_env.py::test_environment_is_read_on_each_call
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_force_color
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_no_color
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stdout]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stderr]
+21 failed, 2455 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.84s
+</pre><h3>nop-3.log</h3><pre>agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/21  p2p 2455/2455  reward 0.0
+
+--- end of pytest.log ---
+FORCE_COLOR&#34;, &#34;1&#34;)
+        click.secho(&#34;hi&#34;, fg=&#34;red&#34;, err=err)
+        captured = capsys.readouterr()
+        out = captured.err if err else captured.out
+&gt;       assert out == STYLED + &#34;\n&#34;
+E       AssertionError: assert &#39;hi\n&#39; == &#39;\x1b[31mhi\x1b[0m\n&#39;
+E         
+E         - [31mhi[0m
+E         + hi
+
+tests/test_no_color_force_color_env.py:227: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_wins_when_both_set[tty]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_no_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_empty_no_color_does_not_block_force_color
+FAILED tests/test_no_color_force_color_env.py::test_environment_is_read_on_each_call
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_force_color
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_no_color
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stdout]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stderr]
+21 failed, 2455 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.91s
+</pre><h3>oracle-1.log</h3><pre>agent: oracle
+trial: 1
+reward: 1.0
+verifier: f2p 21/21  p2p 2455/2455  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+......sssssssssssssssssssss..................ss......................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+.................................................s...................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+.....................................................                    [100%]
+2476 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.73s
+</pre><h3>oracle-2.log</h3><pre>agent: oracle
+trial: 2
+reward: 1.0
+verifier: f2p 21/21  p2p 2455/2455  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+......sssssssssssssssssssss..................ss......................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+.................................................s...................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+.....................................................                    [100%]
+2476 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.00s
+</pre><h3>oracle-3.log</h3><pre>agent: oracle
+trial: 3
+reward: 1.0
+verifier: f2p 21/21  p2p 2455/2455  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+......sssssssssssssssssssss..................ss......................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+.................................................s...................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+.....................................................                    [100%]
+2476 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.77s
+</pre>
+</main>

@@ -63,3 +63,33 @@ def build_report(root: Path, out: Path) -> Path:
         infra="Infrastructure errors (Docker or Harbor crashes) are retried and kept apart from task failures; "
               "none were recorded as task failures."))
     return out / "index.html"
+
+
+def results_markdown(root: Path) -> str:
+    """The results table used in the README (written to report/results.md as well)."""
+    cards = [json.loads(p.read_text()) for p in sorted((root / "cards").glob("*.json"))]
+    rows = ["| Task | Category | nop / oracle (3 runs each) | F2P / P2P | Patch | Mutation | Breakers | 2nd solution | Agent pass@1 (3 trials) |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for c in cards:
+        nop = "0.0" if c["harbor"]["nop_rewards"] and set(c["harbor"]["nop_rewards"]) == {0.0} else str(c["harbor"]["nop_rewards"])
+        ora = "1.0" if c["harbor"]["oracle_rewards"] and set(c["harbor"]["oracle_rewards"]) == {1.0} else str(c["harbor"]["oracle_rewards"])
+        cal = c.get("calibration") or {}
+        agents = ", ".join(f"{k.split(':')[1].replace('claude-', '')} {v['pass_at_1']}" for k, v in cal.items()) or "not run"
+        rows.append(
+            f"| {c['id']} | {c['category']} | {nop} / {ora} | {c['tests']['fail_to_pass']} / {c['tests']['pass_to_pass']} "
+            f"| {len(c['patch']['files'])} files, +{c['patch']['lines_added']} | {c['mutation']['killed']}/{c['mutation']['total']} "
+            f"| {c['breakers']['caught']}/{c['breakers']['total']} | {'passes' if c['second_solution']['passed'] else 'fails'} | {agents} |")
+    return "\n".join(rows) + "\n"
+
+
+def update_readme(root: Path) -> None:
+    table = results_markdown(root)
+    (root / "report").mkdir(exist_ok=True)
+    (root / "report" / "results.md").write_text(table)
+    p = root / "README.md"
+    text = p.read_text()
+    a, b = "<!-- results:start -->", "<!-- results:end -->"
+    if a in text and b in text:
+        head, rest = text.split(a, 1)
+        _, tail = rest.split(b, 1)
+        p.write_text(head + a + "\n" + table + b + tail)

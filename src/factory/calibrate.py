@@ -76,7 +76,8 @@ def run_calibration(ctx: Ctx, task_dir: Path, agent: str, model: str, trials: in
         "mean_reward": round(sum(r["reward"] for r in scored) / len(scored), 3) if scored else None,
         "cost_usd": round(sum(r["cost_usd"] for r in rows), 4), "task_hash": task_hash(task_dir),
     }
-    cache.put(key, rec)
+    if rec["n_infra_errors"] == 0:  # never cache a result that includes a crashed trial
+        cache.put(key, rec)
     ledger_add({"label": label, "model": model, "cost_usd": rec["cost_usd"], "kind": "calibration"})
     ctx.log.add({"kind": "calibration", "label": label, "model": model, "replayed": False,
                  "replay_drift": False, "cost_usd": rec["cost_usd"], "usage": {}, "seconds": 0, "key": key})

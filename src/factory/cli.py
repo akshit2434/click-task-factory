@@ -104,9 +104,10 @@ def report(
     out: Path = typer.Option(config.REPO_ROOT / "report"),
 ) -> None:
     """Build the static HTML report from committed tasks, cards and evidence."""
-    from .report import build_report
+    from .report import build_report, update_readme
 
     console.print(f"wrote {build_report(root, out)}")
+    update_readme(root)
 
 
 @app.command()

@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>failures and fixes</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2330;background:#f6f7f9}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{margin-top:34px;border-bottom:1px solid #d5d9e0;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid #d5d9e0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eceff4}
+.ok{color:#17783a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#6b7280}
+pre{background:#fff;border:1px solid #d5d9e0;padding:12px;overflow:auto;font-size:13px;line-height:1.4}
+.add{background:#e6f6ea}.del{background:#fdeaea}.hunk{color:#6b7280}
+.grid td{text-align:center;min-width:46px}
+nav a{margin-right:14px}
+code{background:#eceff4;padding:1px 4px}
+</style><main>
+<nav><a href="index.html">overview</a><a href="failures.html">failures and fixes</a></nav>
+<h1>Failures and fixes</h1>
+<h2>Funnel: ideas in, tasks out</h2>
+<p>30 ideas, 29 after the rule filters, 14 shortlisted, 11 after the upstream check, 7 chosen for diversity, 6 built, 5 accepted.</p>
+<h2>Candidates dropped before building</h2>
+<table><tr><th>Candidate</th><th>Reason</th></tr><tr><td>generic-context-obj</td><td>hard to test without a terminal</td></tr><tr><td>styled-error-prefix</td><td>below shortlist</td></tr><tr><td>epilog-flush-left</td><td>below shortlist</td></tr><tr><td>parameter-source-invoke</td><td>below shortlist</td></tr><tr><td>info-dict-usage</td><td>below shortlist</td></tr><tr><td>prog-name-in-help</td><td>below shortlist</td></tr><tr><td>multiple-option-ellipsis</td><td>below shortlist</td></tr><tr><td>hide-range-in-help</td><td>below shortlist</td></tr><tr><td>exception-notes-output</td><td>below shortlist</td></tr><tr><td>invoked-command-path</td><td>below shortlist</td></tr><tr><td>option-envvar-separator</td><td>below shortlist</td></tr><tr><td>tuple-positional-completion</td><td>below shortlist</td></tr><tr><td>signature-defaults</td><td>below shortlist</td></tr><tr><td>style-hex-colors</td><td>below shortlist</td></tr><tr><td>group-walk-commands</td><td>below shortlist</td></tr><tr><td>context-lookup-param</td><td>below shortlist</td></tr><tr><td>completion-test-helper</td><td>already in click main (partial):     def get_completions(</td></tr><tr><td>runner-terminal-width</td><td>already in click main (partial): formatting.FORCED_WIDTH = 80</td></tr><tr><td>show-envvar-context-setting</td><td>already in click main (partial):     show_envvar: bool</td></tr><tr><td>report-all-missing</td><td>less different than chosen ones</td></tr><tr><td>key-value-param-type</td><td>less different than chosen ones</td></tr><tr><td>main-custom-streams</td><td>less different than chosen ones</td></tr><tr><td>duration-param-type</td><td>less different than chosen ones</td></tr></table>
+<h2>Candidates built but not accepted</h2>
+<h3>completion-ctx-params-typed-values</h3><p>fail_to_pass: 1 feature tests fail with the reference patch: [&#39;tests/test_completion_ctx_params_typed_values.py::test_required_parameters_do_not_raise&#39;]
+= FAILURES ===================================
+____________________ test_required_parameters_do_not_raise _____________________
+tests/test_completion_ctx_params_ (repairs 3)</p>
+<table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr><tr><td>1</td><td>fail_to_pass</td><td>patch</td><td>rewrite patch</td><td><pre>1 feature tests fail with the reference patch: [&#39;tests/test_completion_ctx_params_typed_values.py::test_required_parameters_not_typed_do_not_raise&#39;]
+= FAILURES ===================================
+_______________ test_required_parameters_not_typed_do_not_raise ________________
+tests/test_completion_ctx_params_typed_values.py:245: in test_required_parameters_not_typed_do_not_raise
+    assert seen[&#34;tags&#34;] == ()
+E   assert None == ()
+=========================== short test summary info ============================
+FAILED tests/test_completion_ctx_params_typed_values.py::test_required_parameters_not_typed_do_not_raise
+1 failed, 2471 passed, 24 skipped, 31000 deselected, 1 xfailed </pre></td></tr><tr><td>2</td><td>fail_to_pass</td><td>test</td><td>rewrite tests</td><td><pre>only 1 feature tests fail without the patch and pass with it; need at least 8. 37 tests passed without the patch too and only guard old behaviour.</pre></td></tr><tr><td>3</td><td>fail_to_pass</td><td>patch</td><td>rewrite patch</td><td><pre>17 feature tests fail with the reference patch: [&#39;tests/test_completion_ctx_params_typed_values.py::test_argument_and_later_option_both_available&#39;, &#39;tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[choice]&#39;, &#39;tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[float]&#39;, &#39;tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[int]&#39;, &#39;tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[nargs-unlimited]&#39;, &#39;tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[nargs2]&#39;, &#39;tests/</pre></td></tr></table>
+<h2>Repairs on accepted tasks</h2>
+<h3>async-command-callbacks</h3><table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr><tr><td>1</td><td>fail_to_pass</td><td>patch</td><td>rewrite patch</td><td><pre>the reference patch breaks 1 existing tests, e.g. [&#39;tests/test_basic.py::test_param_named_help[no-collision]&#39;]
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1565: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+src/click/core.py:2059: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2028: in _process_result
+    value = ctx.invoke(self._result_callback, value, **ctx.params)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:916: in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:195</pre></td></tr></table><h3>choice-callable-choices</h3><table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr><tr><td>1</td><td>mutation_gaps</td><td>test</td><td>rewrite tests</td><td><pre>behaviours the spec states but no test checks: By default, with no case_sensitive argument, a value that differs from a listed choice only in letter case is rejected, for example &#39;EU&#39; is rejected when &#39;eu&#39; is the only choice. | When an option with callable choices and prompt=True receives an answer that is not among the computed choices, the prompt rejects it and asks again, and an answer that is among them is accepted.</pre></td></tr><tr><td>2</td><td>breakers</td><td>test</td><td>rewrite tests</td><td><pre>wrong versions that the tests do not catch: R4: The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural &#39;is not one of&#39; wording.</pre></td></tr></table><h3>context-normalized-args</h3><table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr><tr><td>1</td><td>mutation_gaps</td><td>test</td><td>rewrite tests</td><td><pre>behaviours the spec states but no test checks: A parameter that is not exposed as a value must never appear in the output of to_args, even when it has an ordinary name, in both the default mode and with include_defaults=True.</pre></td></tr></table><h3>envvar-in-errors</h3><table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr><tr><td>1</td><td>fail_to_pass</td><td>test</td><td>rewrite tests</td><td><pre>1 feature tests fail with the reference patch: [&#39;tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]&#39;]
+= FAILURES ===================================
+_________________ test_non_env_sources_have_no_suffix[prompt] __________________
+tests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix
+    assert result.exit_code == 2
+E   assert 1 == 2
+E    +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
+=========================== short test summary info ============================
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]
+1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed </pre></td></tr></table>
+<h2>Manual fixes</h2>
+<p>None. Every task package was produced by the pipeline.</p>
+<h2>Infrastructure errors</h2>
+<p>Infrastructure errors (Docker or Harbor crashes) are retried and kept apart from task failures; none were recorded as task failures.</p>
+</main>

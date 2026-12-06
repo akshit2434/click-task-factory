@@ -1,0 +1,140 @@
+<!doctype html><meta charset="utf-8"><title>click task factory report</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2330;background:#f6f7f9}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{margin-top:34px;border-bottom:1px solid #d5d9e0;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid #d5d9e0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eceff4}
+.ok{color:#17783a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#6b7280}
+pre{background:#fff;border:1px solid #d5d9e0;padding:12px;overflow:auto;font-size:13px;line-height:1.4}
+.add{background:#e6f6ea}.del{background:#fdeaea}.hunk{color:#6b7280}
+.grid td{text-align:center;min-width:46px}
+nav a{margin-right:14px}
+code{background:#eceff4;padding:1px 4px}
+</style><main>
+<h1>click task factory: results</h1>
+<p class="muted">Base: pallets/click 8.5.1 (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1). Built from committed files in this repository; every number comes from <code>evidence/run.json</code>, <code>cards/*.json</code> or <code>evidence/calibration.json</code>.</p>
+<nav><a href="index.html">overview</a><a href="failures.html">failures and fixes</a></nav>
+
+<h2>Summary</h2>
+<table>
+<tr><th>Tasks accepted</th><td>5</td><th>Ideas generated</th><td>30</td></tr>
+<tr><th>Candidates tried</th><td>6</td><th>Dropped after repair limit</th><td>1</td></tr>
+<tr><th>Total API cost (USD)</th><td>14.59</td><th>Budget</th><td>60 (stop at 50)</td></tr>
+<tr><th>Manual fixes</th><td>0</td><th>Repairs by the loop</th><td>5</td></tr>
+</table>
+
+<h2>Tasks</h2>
+<table>
+<tr><th>Task</th><th>Category</th><th>nop</th><th>oracle</th><th>F2P / P2P</th><th>Patch (files, +lines)</th><th>Mutation</th><th>Breakers</th><th>Second solution</th><th>Judges (over/under)</th><th>Agent pass@1</th><th>Repairs</th><th>Cost USD</th></tr>
+
+<tr>
+<td><a href="tasks/async-command-callbacks.html">async-command-callbacks</a><br><span class="muted">Run coroutine function callbacks with asyncio</span></td>
+<td>decorators</td>
+<td class="ok">0.0, 0.0, 0.0</td>
+<td class="ok">1.0, 1.0, 1.0</td>
+<td>26 / 2436</td>
+<td>4, +139</td>
+<td>22/23 (0.957)</td>
+<td>4/4</td>
+<td class="ok">passes</td>
+<td>opus 1/1<br>sonnet 1/2<br></td>
+<td>not run</td>
+<td>1</td><td>1.73</td>
+</tr>
+
+<tr>
+<td><a href="tasks/choice-callable-choices.html">choice-callable-choices</a><br><span class="muted">Let Choice take a callable that returns the choices from the context</span></td>
+<td>parameter-types</td>
+<td class="ok">0.0, 0.0, 0.0</td>
+<td class="ok">1.0, 1.0, 1.0</td>
+<td>35 / 2436</td>
+<td>4, +111</td>
+<td>18/19 (0.947)</td>
+<td>4/4</td>
+<td class="ok">passes</td>
+<td>opus 1/1<br>sonnet 2/2<br></td>
+<td>not run</td>
+<td>2</td><td>2.40</td>
+</tr>
+
+<tr>
+<td><a href="tasks/context-normalized-args.html">context-normalized-args</a><br><span class="muted">Return a normalized argument list that reproduces the params</span></td>
+<td>introspection</td>
+<td class="ok">0.0, 0.0, 0.0</td>
+<td class="ok">1.0, 1.0, 1.0</td>
+<td>39 / 2435</td>
+<td>3, +130</td>
+<td>42/42 (1.0)</td>
+<td>4/4</td>
+<td class="ok">passes</td>
+<td>opus 1/1<br>sonnet 2/2<br></td>
+<td>not run</td>
+<td>1</td><td>1.65</td>
+</tr>
+
+<tr>
+<td><a href="tasks/envvar-in-errors.html">envvar-in-errors</a><br><span class="muted">Opt-in naming of the env var in invalid value errors</span></td>
+<td>env-and-config</td>
+<td class="ok">0.0, 0.0, 0.0</td>
+<td class="ok">1.0, 1.0, 1.0</td>
+<td>27 / 2436</td>
+<td>4, +111</td>
+<td>35/36 (0.972)</td>
+<td>4/4</td>
+<td class="ok">passes</td>
+<td>opus 1/1<br>sonnet 1/2<br></td>
+<td>not run</td>
+<td>1</td><td>1.78</td>
+</tr>
+
+<tr>
+<td><a href="tasks/no-color-force-color-env.html">no-color-force-color-env</a><br><span class="muted">Honour NO_COLOR and FORCE_COLOR environment variables</span></td>
+<td>terminal-io</td>
+<td class="ok">0.0, 0.0, 0.0</td>
+<td class="ok">1.0, 1.0, 1.0</td>
+<td>21 / 2455</td>
+<td>3, +27</td>
+<td>5/6 (0.833)</td>
+<td>3/3</td>
+<td class="ok">passes</td>
+<td>opus 1/1<br>sonnet 1/1<br></td>
+<td>not run</td>
+<td>0</td><td>0.58</td>
+</tr>
+
+</table>
+
+<h2>Diversity grid</h2>
+<p class="muted">Distance between the selected candidates: 0 means the same task, 1 means nothing in common. Weights: category 0.35, source files 0.30, API area 0.15, difficulty levers 0.20. Accepted tasks are in bold.</p>
+<table class="grid"><tr><th></th><th>async-command-callbacks</th><th>choice-callable-choices</th><th>no-color-force-color-env</th><th>envvar-in-errors</th><th>completion-ctx-params-typed-values</th><th>context-normalized-args</th><th>help-preserve-newlines</th></tr>
+
+<tr><th>async-command-callbacks<br><span class="muted">decorators</span></th>
+<td style="background:rgba(40,110,200,0.0)">0.0</td><td style="background:rgba(40,110,200,0.885)">0.885</td><td style="background:rgba(40,110,200,0.96)">0.96</td><td style="background:rgba(40,110,200,0.86)">0.86</td><td style="background:rgba(40,110,200,0.8)">0.8</td><td style="background:rgba(40,110,200,0.85)">0.85</td><td style="background:rgba(40,110,200,0.9)">0.9</td></tr>
+<tr><th>choice-callable-choices<br><span class="muted">parameter-types</span></th>
+<td style="background:rgba(40,110,200,0.885)">0.885</td><td style="background:rgba(40,110,200,0.0)">0.0</td><td style="background:rgba(40,110,200,0.9)">0.9</td><td style="background:rgba(40,110,200,0.885)">0.885</td><td style="background:rgba(40,110,200,0.76)">0.76</td><td style="background:rgba(40,110,200,0.86)">0.86</td><td style="background:rgba(40,110,200,0.792)">0.792</td></tr>
+<tr><th>no-color-force-color-env<br><span class="muted">terminal-io</span></th>
+<td style="background:rgba(40,110,200,0.96)">0.96</td><td style="background:rgba(40,110,200,0.9)">0.9</td><td style="background:rgba(40,110,200,0.0)">0.0</td><td style="background:rgba(40,110,200,0.96)">0.96</td><td style="background:rgba(40,110,200,0.96)">0.96</td><td style="background:rgba(40,110,200,0.9)">0.9</td><td style="background:rgba(40,110,200,0.95)">0.95</td></tr>
+<tr><th>envvar-in-errors<br><span class="muted">env-and-config</span></th>
+<td style="background:rgba(40,110,200,0.86)">0.86</td><td style="background:rgba(40,110,200,0.885)">0.885</td><td style="background:rgba(40,110,200,0.96)">0.96</td><td style="background:rgba(40,110,200,0.0)">0.0</td><td style="background:rgba(40,110,200,0.86)">0.86</td><td style="background:rgba(40,110,200,0.81)">0.81</td><td style="background:rgba(40,110,200,0.85)">0.85</td></tr>
+<tr><th>completion-ctx-params-typed-values<br><span class="muted">completion</span></th>
+<td style="background:rgba(40,110,200,0.8)">0.8</td><td style="background:rgba(40,110,200,0.76)">0.76</td><td style="background:rgba(40,110,200,0.96)">0.96</td><td style="background:rgba(40,110,200,0.86)">0.86</td><td style="background:rgba(40,110,200,0.0)">0.0</td><td style="background:rgba(40,110,200,0.81)">0.81</td><td style="background:rgba(40,110,200,0.85)">0.85</td></tr>
+<tr><th>context-normalized-args<br><span class="muted">introspection</span></th>
+<td style="background:rgba(40,110,200,0.85)">0.85</td><td style="background:rgba(40,110,200,0.86)">0.86</td><td style="background:rgba(40,110,200,0.9)">0.9</td><td style="background:rgba(40,110,200,0.81)">0.81</td><td style="background:rgba(40,110,200,0.81)">0.81</td><td style="background:rgba(40,110,200,0.0)">0.0</td><td style="background:rgba(40,110,200,0.8)">0.8</td></tr>
+<tr><th>help-preserve-newlines<br><span class="muted">help-formatting</span></th>
+<td style="background:rgba(40,110,200,0.9)">0.9</td><td style="background:rgba(40,110,200,0.792)">0.792</td><td style="background:rgba(40,110,200,0.95)">0.95</td><td style="background:rgba(40,110,200,0.85)">0.85</td><td style="background:rgba(40,110,200,0.85)">0.85</td><td style="background:rgba(40,110,200,0.8)">0.8</td><td style="background:rgba(40,110,200,0.0)">0.0</td></tr>
+</table>
+<table><tr><th>Task</th><th>Category</th><th>Source files</th><th>Levers</th></tr>
+<tr><td><b>async-command-callbacks</b></td><td>decorators</td><td>core.py, decorators.py</td><td>multi_step_state, reach_across_modules, error_paths</td></tr><tr><td><b>choice-callable-choices</b></td><td>parameter-types</td><td>types.py, core.py, shell_completion.py</td><td>reach_across_modules, edge_semantics, backward_compat</td></tr><tr><td><b>no-color-force-color-env</b></td><td>terminal-io</td><td>_compat.py, utils.py, globals.py</td><td>existing_rules, edge_semantics, reach_across_modules</td></tr><tr><td><b>envvar-in-errors</b></td><td>env-and-config</td><td>core.py, exceptions.py</td><td>existing_rules, error_paths, backward_compat</td></tr><tr><td>completion-ctx-params-typed-values</td><td>completion</td><td>shell_completion.py, core.py</td><td>multi_step_state, edge_semantics, error_paths</td></tr><tr><td><b>context-normalized-args</b></td><td>introspection</td><td>core.py</td><td>edge_semantics, existing_rules, size_of_change</td></tr><tr><td>help-preserve-newlines</td><td>help-formatting</td><td>formatting.py, core.py</td><td>backward_compat, edge_semantics</td></tr>
+</table>
+
+<h2>Funnel</h2>
+<table><tr><th>after rules</th><th>after upstream</th><th>chosen</th><th>ideas</th><th>shortlist</th></tr><tr><td>29</td><td>11</td><td>7</td><td>30</td><td>14</td></tr></table>
+
+
+
+<h2>Cost by model</h2>
+<table><tr><th>Model</th><th>Calls</th><th>USD</th></tr>
+<tr><td>claude-haiku-5-5</td><td>21</td><td>0.00</td></tr><tr><td>claude-opus-5-5</td><td>43</td><td>7.54</td></tr><tr><td>claude-sonnet-5-5</td><td>9</td><td>0.25</td></tr>
+</table>
+</main>

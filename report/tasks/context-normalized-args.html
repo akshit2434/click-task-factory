@@ -1,0 +1,1079 @@
+<!doctype html><meta charset="utf-8"><title>context-normalized-args</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2330;background:#f6f7f9}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{margin-top:34px;border-bottom:1px solid #d5d9e0;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border:1px solid #d5d9e0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eceff4}
+.ok{color:#17783a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#6b7280}
+pre{background:#fff;border:1px solid #d5d9e0;padding:12px;overflow:auto;font-size:13px;line-height:1.4}
+.add{background:#e6f6ea}.del{background:#fdeaea}.hunk{color:#6b7280}
+.grid td{text-align:center;min-width:46px}
+nav a{margin-right:14px}
+code{background:#eceff4;padding:1px 4px}
+</style><main>
+<nav><a href="../index.html">overview</a><a href="../failures.html">failures and fixes</a></nav>
+<h1>context-normalized-args</h1><p>Return a normalized argument list that reproduces the params<br><span class="muted">category introspection; levers edge_semantics, existing_rules, size_of_change; issues 1279</span></p>
+
+<h2>Checks</h2>
+<table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
+<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>39 fail-to-pass, 2435 pass-to-pass (1 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>42/42 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
+</table>
+<p>Harbor: nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. Lint ignored rules: [&#39;shared-verifier&#39;].
+Mutation 42/42. Breakers caught 4/4.</p>
+
+<h2>Repairs</h2>
+<table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>
+<tr><td>1</td><td>mutation_gaps</td><td>test</td><td>rewrite tests</td><td><pre>behaviours the spec states but no test checks: A parameter that is not exposed as a value must never appear in the output of to_args, even when it has an ordinary name, in both the default mode and with include_defaults=True.</pre></td></tr></table>
+
+<h2>Mutation survivors</h2>
+<p>None.</p>
+
+<h2>Breakers</h2>
+<table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
+<tr><td>prefer-any-dash-name</td><td>R4</td><td>Picks the first declared name starting with a single &#39;-&#39; instead of &#39;--&#39;, so an option declared as &#39;-n&#39;, &#39;--name&#39; is written as &#39;-n&#39;.</td><td class="ok">True</td></tr><tr><td>none-kept-with-defaults</td><td>R2</td><td>Skips None values only in default mode, so with include_defaults=True an option whose value is None is written as its name followed by &#39;None&#39;.</td><td class="ok">True</td></tr><tr><td>count-zero-emits-once</td><td>R7</td><td>A count option with count 0 is written once as its name instead of producing nothing.</td><td class="ok">True</td></tr><tr><td>false-flag-drops-secondary</td><td>R5</td><td>A boolean flag with value False is always omitted, even when it has a secondary name like &#39;--quiet&#39;.</td><td class="ok">True</td></tr></table>
+
+
+
+<h2>Spec (instruction.md)</h2><pre>Tools that re-run or log a click command need a canonical list of command line args that gives the same parameter values again. In click 8.5.1 there is no way to get this from a `Context`; `ctx.params` holds values, but turning them back into args is left to every user.
+
+Please add a method `Context.to_args(*, include_defaults=False) -&gt; list[str]`. It returns a new list of strings built from the parameters of `ctx.command`, using the values in `ctx.params`. Nothing else changes: parsing, `ctx.params` and `ctx.args` behave exactly as before, and the method has no side effects.
+
+By default only parameters whose source (`ctx.get_parameter_source(name)`) is `ParameterSource.COMMANDLINE` are included. With `include_defaults=True`, parameters from every source are included (environment, default map, default, prompt). In both modes a parameter whose value is `None` is left out. `include_defaults` is keyword-only.
+
+All options come first, in declaration order, then all arguments, in declaration order. An option is written with its first declared name that starts with `--`; if it has no such name, its first declared name is used. Each name and each value is a separate list item (never `--name=value`). Values are converted with `str()`. The automatic help option, parameters with `expose_value=False`, the parent context, subcommands, `info_name` and `ctx.args` are never included.
+
+Related: pallets/click#1279
+
+## Examples
+
+```python
+@click.command()
+@click.option(&#34;-n&#34;, &#34;--name&#34;)
+@click.option(&#34;--verbose/--quiet&#34;, default=False)
+@click.option(&#34;-t&#34;, &#34;--tag&#34;, multiple=True)
+@click.argument(&#34;src&#34;)
+def cli(name, verbose, tag, src): ...
+
+ctx = cli.make_context(&#34;cli&#34;, [&#34;data.txt&#34;, &#34;-t&#34;, &#34;a&#34;, &#34;--quiet&#34;, &#34;-n&#34;, &#34;bob&#34;, &#34;-t&#34;, &#34;b&#34;])
+ctx.to_args()
+# [&#39;--name&#39;, &#39;bob&#39;, &#39;--quiet&#39;, &#39;--tag&#39;, &#39;a&#39;, &#39;--tag&#39;, &#39;b&#39;, &#39;data.txt&#39;]
+```
+
+```python
+@click.command()
+@click.option(&#34;--port&#34;, type=int, default=8000)
+@click.option(&#34;--host&#34;, envvar=&#34;APP_HOST&#34;)
+@click.option(&#34;-v&#34;, &#34;--verbose&#34;, count=True)
+def serve(port, host, verbose): ...
+
+# with APP_HOST=example.org in the environment
+ctx = serve.make_context(&#34;serve&#34;, [&#34;-vv&#34;])
+ctx.to_args()
+# [&#39;--verbose&#39;, &#39;--verbose&#39;]
+ctx.to_args(include_defaults=True)
+# [&#39;--port&#39;, &#39;8000&#39;, &#39;--host&#39;, &#39;example.org&#39;, &#39;--verbose&#39;, &#39;--verbose&#39;]
+```
+
+## Edge cases
+
+| Case | Result |
+|---|---|
+| Boolean flag with value `True` | the option name alone, no value |
+| Boolean flag with value `False` | the first secondary name (like `--quiet`) if it has one, otherwise nothing |
+| Non-boolean flag (`flag_value=...`) | the option name alone if the value equals its `flag_value`, otherwise nothing; with several options sharing one name, each option whose `flag_value` equals the value is written |
+| `count=True` option | the name repeated once per count; count 0 gives nothing |
+| `multiple=True` option | the name repeated before each item; an empty tuple gives nothing |
+| Option with `nargs` &gt; 1 | the name followed by all its values; with `multiple=True`, this repeats per item |
+| Argument with `nargs=-1` or `nargs` &gt; 1 | each item as its own entry; an empty tuple gives nothing |
+| Argument value starting with `-` | written as is; no `--` separator is added |
+| Context that was never parsed (for example `click.Context(cmd)`) | `[]` |
+
+The method does not raise for these cases.
+</pre>
+<h2>Reference patch</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..9767635 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,10 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- Add {meth}`Context.to_args`, which builds a canonical list of command line</span>
+<span class="add">+  args from the parsed parameter values. {issue}`1279`</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/commands-and-groups.md b/docs/commands-and-groups.md</span>
+<span class="">index 1ce9360..0c27c9c 100644</span>
+<span class="">--- a/docs/commands-and-groups.md</span>
+<span class="">+++ b/docs/commands-and-groups.md</span>
+<span class="hunk">@@ -424,3 +424,33 @@ enum.</span>
+<span class="">     invoke(cli, prog_name=&#39;cli&#39;, args=[])</span>
+<span class="">     println()</span>
+<span class=""> ```</span>
+<span class="add">+</span>
+<span class="add">+</span>
+<span class="add">+### Rebuilding the Command Line</span>
+<span class="add">+</span>
+<span class="add">+{meth}`Context.to_args` turns the values in {attr}`Context.params` back into</span>
+<span class="add">+a list of command line args that gives the same values when parsed again. This</span>
+<span class="add">+is useful to log or re-run a command.</span>
+<span class="add">+</span>
+<span class="add">+By default only parameters given on the command line are included. Pass</span>
+<span class="add">+`include_defaults=True` to also include values from the environment, the</span>
+<span class="add">+default map, defaults and prompts. Parameters whose value is `None` are always</span>
+<span class="add">+left out.</span>
+<span class="add">+</span>
+<span class="add">+Options come first, in declaration order, followed by arguments. Each option</span>
+<span class="add">+is written with its first long name (starting with `--`), and each name and</span>
+<span class="add">+value is a separate item.</span>
+<span class="add">+</span>
+<span class="add">+```python</span>
+<span class="add">+@click.command()</span>
+<span class="add">+@click.option(&#34;-n&#34;, &#34;--name&#34;)</span>
+<span class="add">+@click.option(&#34;--port&#34;, type=int, default=8000)</span>
+<span class="add">+@click.argument(&#34;src&#34;)</span>
+<span class="add">+def cli(name, port, src): ...</span>
+<span class="add">+</span>
+<span class="add">+ctx = cli.make_context(&#34;cli&#34;, [&#34;data.txt&#34;, &#34;-n&#34;, &#34;bob&#34;])</span>
+<span class="add">+ctx.to_args()</span>
+<span class="add">+# [&#39;--name&#39;, &#39;bob&#39;, &#39;data.txt&#39;]</span>
+<span class="add">+ctx.to_args(include_defaults=True)</span>
+<span class="add">+# [&#39;--name&#39;, &#39;bob&#39;, &#39;--port&#39;, &#39;8000&#39;, &#39;data.txt&#39;]</span>
+<span class="add">+```</span>
+<span class="">diff --git a/src/click/core.py b/src/click/core.py</span>
+<span class="">index e4b6b57..0921d47 100644</span>
+<span class="">--- a/src/click/core.py</span>
+<span class="">+++ b/src/click/core.py</span>
+<span class="hunk">@@ -956,6 +956,63 @@ class Context:</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="">         return self._parameter_source.get(name)</span>
+<span class=""> </span>
+<span class="add">+    def to_args(self, *, include_defaults: bool = False) -&gt; list[str]:</span>
+<span class="add">+        &#34;&#34;&#34;Build a canonical list of command line args that gives the</span>
+<span class="add">+        same parameter values again when parsed by :attr:`command`.</span>
+<span class="add">+</span>
+<span class="add">+        Uses the values in :attr:`params`. Options come first, in</span>
+<span class="add">+        declaration order, followed by arguments, in declaration order.</span>
+<span class="add">+        Each option name and each value is a separate item. Parameters</span>
+<span class="add">+        whose value is ``None``, parameters with ``expose_value=False``</span>
+<span class="add">+        and the help option are left out. The parent context,</span>
+<span class="add">+        subcommands, :attr:`info_name` and :attr:`args` are never</span>
+<span class="add">+        included.</span>
+<span class="add">+</span>
+<span class="add">+        :param include_defaults: By default only parameters whose source</span>
+<span class="add">+            is :attr:`ParameterSource.COMMANDLINE` are included. If</span>
+<span class="add">+            ``True``, parameters from every source are included.</span>
+<span class="add">+</span>
+<span class="add">+        .. versionadded:: 8.6</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        options: list[str] = []</span>
+<span class="add">+        arguments: list[str] = []</span>
+<span class="add">+</span>
+<span class="add">+        for param in self.command.params:</span>
+<span class="add">+            if not param.expose_value or param.name is None:</span>
+<span class="add">+                continue</span>
+<span class="add">+</span>
+<span class="add">+            if param.name not in self.params:</span>
+<span class="add">+                continue</span>
+<span class="add">+</span>
+<span class="add">+            value = self.params[param.name]</span>
+<span class="add">+</span>
+<span class="add">+            if value is None:</span>
+<span class="add">+                continue</span>
+<span class="add">+</span>
+<span class="add">+            if (</span>
+<span class="add">+                not include_defaults</span>
+<span class="add">+                and self.get_parameter_source(param.name)</span>
+<span class="add">+                is not ParameterSource.COMMANDLINE</span>
+<span class="add">+            ):</span>
+<span class="add">+                continue</span>
+<span class="add">+</span>
+<span class="add">+            if isinstance(param, Option):</span>
+<span class="add">+                options.extend(param._to_args(value))</span>
+<span class="add">+            else:</span>
+<span class="add">+                arguments.extend(_values_to_args(param, value))</span>
+<span class="add">+</span>
+<span class="add">+        return options + arguments</span>
+<span class="add">+</span>
+<span class="add">+</span>
+<span class="add">+def _values_to_args(param: Parameter, value: t.Any) -&gt; list[str]:</span>
+<span class="add">+    &#34;&#34;&#34;Flatten a parameter value into a list of strings, one per value,</span>
+<span class="add">+    based on ``nargs``. Used by :meth:`Context.to_args`.</span>
+<span class="add">+    &#34;&#34;&#34;</span>
+<span class="add">+    if param.nargs != 1:</span>
+<span class="add">+        return [str(item) for item in value]</span>
+<span class="add">+</span>
+<span class="add">+    return [str(value)]</span>
+<span class="add">+</span>
+<span class=""> </span>
+<span class=""> class Command:</span>
+<span class="">     &#34;&#34;&#34;Commands are the basic building block of command line interfaces in</span>
+<span class="hunk">@@ -3322,6 +3379,42 @@ class Option(Parameter):</span>
+<span class=""> </span>
+<span class="">         return name, opts, secondary_opts</span>
+<span class=""> </span>
+<span class="add">+    def _to_args(self, value: t.Any) -&gt; list[str]:</span>
+<span class="add">+        &#34;&#34;&#34;Turn a value of this option back into command line args. Used</span>
+<span class="add">+        by :meth:`Context.to_args`.</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        name = self.opts[0]</span>
+<span class="add">+</span>
+<span class="add">+        for opt in self.opts:</span>
+<span class="add">+            if opt.startswith(&#34;--&#34;):</span>
+<span class="add">+                name = opt</span>
+<span class="add">+                break</span>
+<span class="add">+</span>
+<span class="add">+        if self.count:</span>
+<span class="add">+            return [name] * value</span>
+<span class="add">+</span>
+<span class="add">+        if self.multiple:</span>
+<span class="add">+            items = list(value)</span>
+<span class="add">+        else:</span>
+<span class="add">+            items = [value]</span>
+<span class="add">+</span>
+<span class="add">+        rv: list[str] = []</span>
+<span class="add">+</span>
+<span class="add">+        for item in items:</span>
+<span class="add">+            if self.is_bool_flag and self.secondary_opts:</span>
+<span class="add">+                if item:</span>
+<span class="add">+                    rv.append(name)</span>
+<span class="add">+                else:</span>
+<span class="add">+                    rv.append(self.secondary_opts[0])</span>
+<span class="add">+            elif self.is_flag:</span>
+<span class="add">+                if item == self.flag_activation_value:</span>
+<span class="add">+                    rv.append(name)</span>
+<span class="add">+            else:</span>
+<span class="add">+                rv.append(name)</span>
+<span class="add">+                rv.extend(_values_to_args(self, item))</span>
+<span class="add">+</span>
+<span class="add">+        return rv</span>
+<span class="add">+</span>
+<span class="">     def add_to_parser(self, parser: _OptionParser, ctx: Context) -&gt; None:</span>
+<span class="">         if self.multiple:</span>
+<span class="">             action = &#34;append&#34;</span>
+</pre>
+<h2>Second independent solution (diff)</h2><pre><span class="">diff --git a/CHANGES.md b/CHANGES.md</span>
+<span class="">index 9fdc700..f45fd6a 100644</span>
+<span class="">--- a/CHANGES.md</span>
+<span class="">+++ b/CHANGES.md</span>
+<span class="hunk">@@ -1,3 +1,12 @@</span>
+<span class="add">+## Version 8.6.0</span>
+<span class="add">+</span>
+<span class="add">+Unreleased</span>
+<span class="add">+</span>
+<span class="add">+- Add {meth}`Context.to_args`, which returns a canonical list of command line</span>
+<span class="add">+  args that gives the same parameter values again. By default only parameters</span>
+<span class="add">+  given on the command line are included; pass `include_defaults=True` to</span>
+<span class="add">+  include parameters from every source. {issue}`1279`</span>
+<span class="add">+</span>
+<span class=""> ## Version 8.5.1</span>
+<span class=""> </span>
+<span class=""> Released 2026-11-09</span>
+<span class="">diff --git a/docs/commands-and-groups.md b/docs/commands-and-groups.md</span>
+<span class="">index 1ce9360..b349e11 100644</span>
+<span class="">--- a/docs/commands-and-groups.md</span>
+<span class="">+++ b/docs/commands-and-groups.md</span>
+<span class="hunk">@@ -424,3 +424,22 @@ enum.</span>
+<span class="">     invoke(cli, prog_name=&#39;cli&#39;, args=[])</span>
+<span class="">     println()</span>
+<span class=""> ```</span>
+<span class="add">+</span>
+<span class="add">+### Rebuilding the Command Line</span>
+<span class="add">+</span>
+<span class="add">+{meth}`Context.to_args` turns the values in {attr}`Context.params` back</span>
+<span class="add">+into a canonical list of command line args, for example to log or re-run a</span>
+<span class="add">+command. Options come first, in declaration order, then arguments. By</span>
+<span class="add">+default only parameters given on the command line are included; pass</span>
+<span class="add">+`include_defaults=True` to include values from every source.</span>
+<span class="add">+</span>
+<span class="add">+```python</span>
+<span class="add">+@click.command()</span>
+<span class="add">+@click.option(&#34;--port&#34;, type=int, default=8000)</span>
+<span class="add">+@click.option(&#34;-v&#34;, &#34;--verbose&#34;, count=True)</span>
+<span class="add">+def serve(port, verbose): ...</span>
+<span class="add">+</span>
+<span class="add">+ctx = serve.make_context(&#34;serve&#34;, [&#34;-vv&#34;])</span>
+<span class="add">+ctx.to_args()                       # [&#39;--verbose&#39;, &#39;--verbose&#39;]</span>
+<span class="add">+ctx.to_args(include_defaults=True)  # [&#39;--port&#39;, &#39;8000&#39;, &#39;--verbose&#39;, &#39;--verbose&#39;]</span>
+<span class="add">+```</span>
+<span class="">diff --git a/src/click/core.py b/src/click/core.py</span>
+<span class="">index e4b6b57..ccbd4a3 100644</span>
+<span class="">--- a/src/click/core.py</span>
+<span class="">+++ b/src/click/core.py</span>
+<span class="hunk">@@ -956,6 +956,57 @@ class Context:</span>
+<span class="">         &#34;&#34;&#34;</span>
+<span class="">         return self._parameter_source.get(name)</span>
+<span class=""> </span>
+<span class="add">+    def to_args(self, *, include_defaults: bool = False) -&gt; list[str]:</span>
+<span class="add">+        &#34;&#34;&#34;Build a canonical list of command line args that gives the</span>
+<span class="add">+        same parameter values again, using the values in :attr:`params`.</span>
+<span class="add">+</span>
+<span class="add">+        Options come first, in declaration order, then arguments, in</span>
+<span class="add">+        declaration order. Each option is written with its first declared</span>
+<span class="add">+        name that starts with ``--`` (or its first declared name if there</span>
+<span class="add">+        is none). Each name and each value is a separate item, and values</span>
+<span class="add">+        are converted with :func:`str`. Parameters whose value is ``None``</span>
+<span class="add">+        are left out, as are the automatic help option, parameters with</span>
+<span class="add">+        ``expose_value=False``, the parent context, subcommands,</span>
+<span class="add">+        :attr:`info_name` and :attr:`args`.</span>
+<span class="add">+</span>
+<span class="add">+        This method has no side effects.</span>
+<span class="add">+</span>
+<span class="add">+        :param include_defaults: By default only parameters whose source</span>
+<span class="add">+            is :attr:`ParameterSource.COMMANDLINE` are included. If</span>
+<span class="add">+            ``True``, parameters from every source are included.</span>
+<span class="add">+</span>
+<span class="add">+        .. versionadded:: 8.6.0</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        options: list[str] = []</span>
+<span class="add">+        arguments: list[str] = []</span>
+<span class="add">+</span>
+<span class="add">+        for param in self.command.params:</span>
+<span class="add">+            name = param.name</span>
+<span class="add">+</span>
+<span class="add">+            if not param.expose_value or name is None or name not in self.params:</span>
+<span class="add">+                continue</span>
+<span class="add">+</span>
+<span class="add">+            if (</span>
+<span class="add">+                not include_defaults</span>
+<span class="add">+                and self.get_parameter_source(name) is not ParameterSource.COMMANDLINE</span>
+<span class="add">+            ):</span>
+<span class="add">+                continue</span>
+<span class="add">+</span>
+<span class="add">+            value = self.params[name]</span>
+<span class="add">+</span>
+<span class="add">+            if value is None:</span>
+<span class="add">+                continue</span>
+<span class="add">+</span>
+<span class="add">+            if isinstance(param, Option):</span>
+<span class="add">+                options.extend(param._to_args(value))</span>
+<span class="add">+            elif isinstance(param, Argument):</span>
+<span class="add">+                if param.nargs != 1 and isinstance(value, (tuple, list)):</span>
+<span class="add">+                    arguments.extend(str(item) for item in value)</span>
+<span class="add">+                else:</span>
+<span class="add">+                    arguments.append(str(value))</span>
+<span class="add">+</span>
+<span class="add">+        return options + arguments</span>
+<span class="add">+</span>
+<span class=""> </span>
+<span class=""> class Command:</span>
+<span class="">     &#34;&#34;&#34;Commands are the basic building block of command line interfaces in</span>
+<span class="hunk">@@ -3079,6 +3130,59 @@ class Option(Parameter):</span>
+<span class="">             return True if self.is_flag else None</span>
+<span class="">         return self.flag_value</span>
+<span class=""> </span>
+<span class="add">+    def _to_args(self, value: t.Any) -&gt; list[str]:</span>
+<span class="add">+        &#34;&#34;&#34;Turn a processed value of this option back into command line</span>
+<span class="add">+        args. Used by :meth:`Context.to_args`.</span>
+<span class="add">+        &#34;&#34;&#34;</span>
+<span class="add">+        if value is None:</span>
+<span class="add">+            return []</span>
+<span class="add">+</span>
+<span class="add">+        name = next(</span>
+<span class="add">+            (opt for opt in self.opts if opt.startswith(&#34;--&#34;)),</span>
+<span class="add">+            self.opts[0] if self.opts else None,</span>
+<span class="add">+        )</span>
+<span class="add">+</span>
+<span class="add">+        if name is None:</span>
+<span class="add">+            return []</span>
+<span class="add">+</span>
+<span class="add">+        if self.count:</span>
+<span class="add">+            try:</span>
+<span class="add">+                n = int(value)</span>
+<span class="add">+            except (TypeError, ValueError):</span>
+<span class="add">+                return []</span>
+<span class="add">+            return [name] * max(n, 0)</span>
+<span class="add">+</span>
+<span class="add">+        if self.multiple and isinstance(value, (tuple, list)):</span>
+<span class="add">+            out: list[str] = []</span>
+<span class="add">+            for item in value:</span>
+<span class="add">+                out.extend(self._single_to_args(name, item))</span>
+<span class="add">+            return out</span>
+<span class="add">+</span>
+<span class="add">+        return self._single_to_args(name, value)</span>
+<span class="add">+</span>
+<span class="add">+    def _single_to_args(self, name: str, value: t.Any) -&gt; list[str]:</span>
+<span class="add">+        if value is None:</span>
+<span class="add">+            return []</span>
+<span class="add">+</span>
+<span class="add">+        if self.is_flag:</span>
+<span class="add">+            if self.is_bool_flag:</span>
+<span class="add">+                if value is True:</span>
+<span class="add">+                    return [name]</span>
+<span class="add">+                if value is False:</span>
+<span class="add">+                    return [self.secondary_opts[0]] if self.secondary_opts else []</span>
+<span class="add">+</span>
+<span class="add">+            try:</span>
+<span class="add">+                matches = bool(value == self.flag_activation_value)</span>
+<span class="add">+            except Exception:</span>
+<span class="add">+                matches = False</span>
+<span class="add">+</span>
+<span class="add">+            return [name] if matches else []</span>
+<span class="add">+</span>
+<span class="add">+        if self.nargs != 1 and isinstance(value, (tuple, list)):</span>
+<span class="add">+            return [name, *(str(item) for item in value)]</span>
+<span class="add">+</span>
+<span class="add">+        return [name, str(value)]</span>
+<span class="add">+</span>
+<span class="">     def _infer_flag_kind(</span>
+<span class="">         self, is_flag: bool | None, flag_value: t.Any</span>
+<span class="">     ) -&gt; tuple[bool, bool]:</span>
+</pre>
+<h2>Hidden tests</h2><pre>from __future__ import annotations
+
+import pytest
+
+import click
+from click.testing import CliRunner
+
+
+def _example_cli():
+    @click.command()
+    @click.option(&#34;-n&#34;, &#34;--name&#34;)
+    @click.option(&#34;--verbose/--quiet&#34;, default=False)
+    @click.option(&#34;-t&#34;, &#34;--tag&#34;, multiple=True)
+    @click.argument(&#34;src&#34;)
+    def cli(name, verbose, tag, src):
+        pass
+
+    return cli
+
+
+def _serve_cli():
+    @click.command()
+    @click.option(&#34;--port&#34;, type=int, default=8000)
+    @click.option(&#34;--host&#34;, envvar=&#34;APP_HOST&#34;)
+    @click.option(&#34;-v&#34;, &#34;--verbose&#34;, count=True)
+    def serve(port, host, verbose):
+        pass
+
+    return serve
+
+
+def test_to_args_first_example():
+    &#34;&#34;&#34;R1, R3, R4, R5, R8: options in declaration order, then arguments.&#34;&#34;&#34;
+    cli = _example_cli()
+    ctx = cli.make_context(
+        &#34;cli&#34;, [&#34;data.txt&#34;, &#34;-t&#34;, &#34;a&#34;, &#34;--quiet&#34;, &#34;-n&#34;, &#34;bob&#34;, &#34;-t&#34;, &#34;b&#34;]
+    )
+    assert ctx.to_args() == [
+        &#34;--name&#34;,
+        &#34;bob&#34;,
+        &#34;--quiet&#34;,
+        &#34;--tag&#34;,
+        &#34;a&#34;,
+        &#34;--tag&#34;,
+        &#34;b&#34;,
+        &#34;data.txt&#34;,
+    ]
+
+
+def test_to_args_default_mode_only_commandline_and_include_defaults(monkeypatch):
+    &#34;&#34;&#34;R1, R2, R7: environment and default values only with include_defaults.&#34;&#34;&#34;
+    monkeypatch.setenv(&#34;APP_HOST&#34;, &#34;example.org&#34;)
+    serve = _serve_cli()
+    ctx = serve.make_context(&#34;serve&#34;, [&#34;-vv&#34;])
+    assert ctx.to_args() == [&#34;--verbose&#34;, &#34;--verbose&#34;]
+    assert ctx.to_args(include_defaults=True) == [
+        &#34;--port&#34;,
+        &#34;8000&#34;,
+        &#34;--host&#34;,
+        &#34;example.org&#34;,
+        &#34;--verbose&#34;,
+        &#34;--verbose&#34;,
+    ]
+
+
+def test_include_defaults_is_keyword_only():
+    &#34;&#34;&#34;R2: include_defaults cannot be passed positionally.&#34;&#34;&#34;
+    ctx = _serve_cli().make_context(&#34;serve&#34;, [])
+    with pytest.raises(TypeError):
+        ctx.to_args(True)
+
+
+def test_default_map_values_included_only_with_include_defaults():
+    &#34;&#34;&#34;R2: DEFAULT_MAP source.&#34;&#34;&#34;
+    serve = _serve_cli()
+    ctx = serve.make_context(&#34;serve&#34;, [], default_map={&#34;port&#34;: 9000})
+    assert ctx.get_parameter_source(&#34;port&#34;) == click.ParameterSource.DEFAULT_MAP
+    assert ctx.to_args() == []
+    assert ctx.to_args(include_defaults=True) == [&#34;--port&#34;, &#34;9000&#34;]
+
+
+def test_prompt_values_included_only_with_include_defaults():
+    &#34;&#34;&#34;R2: PROMPT source.&#34;&#34;&#34;
+    seen = {}
+
+    @click.command()
+    @click.option(&#34;--name&#34;, prompt=True)
+    @click.pass_context
+    def cli(ctx, name):
+        seen[&#34;plain&#34;] = ctx.to_args()
+        seen[&#34;all&#34;] = ctx.to_args(include_defaults=True)
+
+    result = CliRunner().invoke(cli, [], input=&#34;alice\n&#34;)
+    assert result.exit_code == 0, result.output
+    assert seen[&#34;plain&#34;] == []
+    assert seen[&#34;all&#34;] == [&#34;--name&#34;, &#34;alice&#34;]
+
+
+def test_none_values_left_out_with_include_defaults():
+    &#34;&#34;&#34;R2: a parameter whose value is None is left out.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--name&#34;)
+    @click.option(&#34;--level&#34;, type=int, default=1)
+    def cli(name, level):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [])
+    assert ctx.params[&#34;name&#34;] is None
+    assert ctx.to_args(include_defaults=True) == [&#34;--level&#34;, &#34;1&#34;]
+
+
+def test_options_before_arguments_in_declaration_order():
+    &#34;&#34;&#34;R3: order does not follow the command line.&#34;&#34;&#34;
+    cmd = click.Command(
+        &#34;cli&#34;,
+        params=[
+            click.Argument([&#34;b&#34;]),
+            click.Option([&#34;--z&#34;]),
+            click.Argument([&#34;a&#34;]),
+            click.Option([&#34;--y&#34;]),
+        ],
+    )
+    ctx = cmd.make_context(&#34;cli&#34;, [&#34;--y&#34;, &#34;1&#34;, &#34;B&#34;, &#34;--z&#34;, &#34;2&#34;, &#34;A&#34;])
+    assert ctx.to_args() == [&#34;--z&#34;, &#34;2&#34;, &#34;--y&#34;, &#34;1&#34;, &#34;B&#34;, &#34;A&#34;]
+
+
+@pytest.mark.parametrize(
+    (&#34;decls&#34;, &#34;given&#34;, &#34;expected_name&#34;),
+    [
+        ((&#34;-x&#34;,), &#34;-x&#34;, &#34;-x&#34;),
+        ((&#34;-x&#34;, &#34;--ex&#34;), &#34;-x&#34;, &#34;--ex&#34;),
+        ((&#34;--aa&#34;, &#34;--bb&#34;), &#34;--bb&#34;, &#34;--aa&#34;),
+        ((&#34;-o&#34;, &#34;-p&#34;), &#34;-p&#34;, &#34;-o&#34;),
+        ((&#34;-x&#34;, &#34;--ex&#34;, &#34;dest&#34;), &#34;-x&#34;, &#34;--ex&#34;),
+    ],
+)
+def test_option_name_choice(decls, given, expected_name):
+    &#34;&#34;&#34;R4: first &#39;--&#39; name, else first declared name; separate items.&#34;&#34;&#34;
+    cmd = click.Command(&#34;cli&#34;, params=[click.Option(list(decls))])
+    ctx = cmd.make_context(&#34;cli&#34;, [given, &#34;val&#34;])
+    assert ctx.to_args() == [expected_name, &#34;val&#34;]
+
+
+@pytest.mark.parametrize(
+    (&#34;type_&#34;, &#34;raw&#34;, &#34;expected&#34;),
+    [(int, &#34;5&#34;, &#34;5&#34;), (float, &#34;1.5&#34;, &#34;1.5&#34;), (int, &#34;007&#34;, &#34;7&#34;)],
+)
+def test_values_converted_with_str(type_, raw, expected):
+    &#34;&#34;&#34;R4: values are str() of the converted value.&#34;&#34;&#34;
+    cmd = click.Command(&#34;cli&#34;, params=[click.Option([&#34;--val&#34;], type=type_)])
+    ctx = cmd.make_context(&#34;cli&#34;, [&#34;--val&#34;, raw])
+    result = ctx.to_args()
+    assert result == [&#34;--val&#34;, expected]
+    assert all(isinstance(item, str) for item in result)
+
+
+def test_bool_flag_true_without_secondary():
+    &#34;&#34;&#34;R5: True flag is the option name alone.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--force&#34;, is_flag=True)
+    def cli(force):
+        pass
+
+    assert cli.make_context(&#34;cli&#34;, [&#34;--force&#34;]).to_args() == [&#34;--force&#34;]
+
+
+def test_bool_flag_false_without_secondary_gives_nothing():
+    &#34;&#34;&#34;R5: False flag with no secondary name is omitted.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--force&#34;, is_flag=True)
+    def cli(force):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [])
+    assert ctx.params[&#34;force&#34;] is False
+    assert ctx.to_args(include_defaults=True) == []
+
+
+@pytest.mark.parametrize(
+    (&#34;given&#34;, &#34;expected&#34;),
+    [([&#34;--c&#34;], [&#34;--a&#34;]), ([&#34;--d&#34;], [&#34;--b&#34;]), ([&#34;--b&#34;], [&#34;--b&#34;])],
+)
+def test_bool_flag_uses_first_primary_or_first_secondary(given, expected):
+    &#34;&#34;&#34;R5: False uses the first secondary name.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--a/--b&#34;, &#34;--c/--d&#34;, &#34;flag&#34;)
+    def cli(flag):
+        pass
+
+    assert cli.make_context(&#34;cli&#34;, given).to_args() == expected
+
+
+def test_bool_flag_default_false_with_secondary_include_defaults():
+    &#34;&#34;&#34;R5: default False with secondary name is written as that name.&#34;&#34;&#34;
+    cli = _example_cli()
+    ctx = cli.make_context(&#34;cli&#34;, [&#34;x&#34;])
+    assert ctx.to_args(include_defaults=True) == [&#34;--quiet&#34;, &#34;x&#34;]
+
+
+@pytest.mark.parametrize(
+    (&#34;given&#34;, &#34;expected&#34;),
+    [([&#34;--upper&#34;], [&#34;--upper&#34;]), ([&#34;--lower&#34;], [&#34;--lower&#34;])],
+)
+def test_shared_name_flag_value_options(given, expected):
+    &#34;&#34;&#34;R6: only the option whose flag_value equals the value is written.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--upper&#34;, &#34;mode&#34;, flag_value=&#34;upper&#34;)
+    @click.option(&#34;--lower&#34;, &#34;mode&#34;, flag_value=&#34;lower&#34;)
+    def cli(mode):
+        pass
+
+    assert cli.make_context(&#34;cli&#34;, given).to_args() == expected
+
+
+def test_flag_value_option_not_matching_gives_nothing():
+    &#34;&#34;&#34;R6: value different from flag_value gives nothing.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--fast&#34;, &#34;speed&#34;, flag_value=&#34;fast&#34;, default=&#34;slow&#34;)
+    def cli(speed):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [])
+    assert ctx.params[&#34;speed&#34;] == &#34;slow&#34;
+    assert ctx.to_args(include_defaults=True) == []
+    assert cli.make_context(&#34;cli&#34;, [&#34;--fast&#34;]).to_args() == [&#34;--fast&#34;]
+
+
+def test_count_zero_gives_nothing_and_count_repeats():
+    &#34;&#34;&#34;R7.&#34;&#34;&#34;
+    serve = _serve_cli()
+    ctx = serve.make_context(&#34;serve&#34;, [&#34;--port&#34;, &#34;1&#34;])
+    assert ctx.params[&#34;verbose&#34;] == 0
+    assert ctx.to_args(include_defaults=True) == [&#34;--port&#34;, &#34;1&#34;]
+    ctx = serve.make_context(&#34;serve&#34;, [&#34;-vvv&#34;])
+    assert ctx.to_args() == [&#34;--verbose&#34;] * 3
+
+
+def test_multiple_empty_tuple_gives_nothing():
+    &#34;&#34;&#34;R8.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--tag&#34;, multiple=True)
+    def cli(tag):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [])
+    assert ctx.params[&#34;tag&#34;] == ()
+    assert ctx.to_args(include_defaults=True) == []
+
+
+def test_option_nargs_two():
+    &#34;&#34;&#34;R9: name followed by all values.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--point&#34;, nargs=2, type=int)
+    def cli(point):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [&#34;--point&#34;, &#34;1&#34;, &#34;2&#34;])
+    assert ctx.to_args() == [&#34;--point&#34;, &#34;1&#34;, &#34;2&#34;]
+
+
+def test_option_nargs_two_multiple():
+    &#34;&#34;&#34;R8, R9: repeats per item.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--pair&#34;, nargs=2, multiple=True)
+    def cli(pair):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [&#34;--pair&#34;, &#34;a&#34;, &#34;b&#34;, &#34;--pair&#34;, &#34;c&#34;, &#34;d&#34;])
+    assert ctx.to_args() == [&#34;--pair&#34;, &#34;a&#34;, &#34;b&#34;, &#34;--pair&#34;, &#34;c&#34;, &#34;d&#34;]
+
+
+@pytest.mark.parametrize(
+    (&#34;nargs&#34;, &#34;given&#34;, &#34;expected&#34;),
+    [
+        (-1, [&#34;x&#34;, &#34;y&#34;, &#34;z&#34;], [&#34;x&#34;, &#34;y&#34;, &#34;z&#34;]),
+        (-1, [], []),
+        (2, [&#34;p&#34;, &#34;q&#34;], [&#34;p&#34;, &#34;q&#34;]),
+    ],
+)
+def test_argument_nargs_items(nargs, given, expected):
+    &#34;&#34;&#34;R10: each item is its own entry; empty tuple gives nothing.&#34;&#34;&#34;
+
+    @click.command()
+    @click.argument(&#34;items&#34;, nargs=nargs)
+    def cli(items):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, given)
+    assert ctx.to_args() == expected
+    assert ctx.to_args(include_defaults=True) == expected
+
+
+def test_argument_starting_with_dash_written_as_is():
+    &#34;&#34;&#34;R10: no &#39;--&#39; separator is added.&#34;&#34;&#34;
+
+    @click.command()
+    @click.argument(&#34;src&#34;)
+    def cli(src):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [&#34;--&#34;, &#34;-weird&#34;])
+    assert ctx.to_args() == [&#34;-weird&#34;]
+
+
+def test_help_and_unexposed_params_never_included():
+    &#34;&#34;&#34;R11: help option and expose_value=False are left out.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;--secret&#34;, expose_value=False)
+    @click.option(&#34;--name&#34;)
+    def cli(name):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [&#34;--secret&#34;, &#34;s&#34;, &#34;--name&#34;, &#34;n&#34;])
+    assert ctx.to_args() == [&#34;--name&#34;, &#34;n&#34;]
+    assert ctx.to_args(include_defaults=True) == [&#34;--name&#34;, &#34;n&#34;]
+
+
+def test_unexposed_params_with_defaults_never_included():
+    &#34;&#34;&#34;R11: expose_value=False option and argument with defaults are left out in both modes.&#34;&#34;&#34;
+    cmd = click.Command(
+        &#34;cli&#34;,
+        params=[
+            click.Option([&#34;--secret&#34;], expose_value=False, default=&#34;s&#34;),
+            click.Option([&#34;--name&#34;], default=&#34;d&#34;),
+            click.Argument([&#34;extra&#34;], expose_value=False, required=False, default=&#34;e&#34;),
+        ],
+    )
+    ctx = cmd.make_context(&#34;cli&#34;, [])
+    assert ctx.to_args() == []
+    assert ctx.to_args(include_defaults=True) == [&#34;--name&#34;, &#34;d&#34;]
+
+    ctx = cmd.make_context(&#34;cli&#34;, [&#34;--secret&#34;, &#34;x&#34;, &#34;--name&#34;, &#34;n&#34;, &#34;pos&#34;])
+    assert ctx.to_args() == [&#34;--name&#34;, &#34;n&#34;]
+    assert ctx.to_args(include_defaults=True) == [&#34;--name&#34;, &#34;n&#34;]
+
+
+@pytest.mark.filterwarnings(&#34;ignore::UserWarning&#34;)
+def test_unexposed_option_sharing_name_with_exposed_option_not_included():
+    &#34;&#34;&#34;R11: an unexposed option is left out even when its name is in ctx.params.&#34;&#34;&#34;
+    cmd = click.Command(
+        &#34;cli&#34;,
+        params=[
+            click.Option([&#34;--alias&#34;, &#34;name&#34;], expose_value=False),
+            click.Option([&#34;--name&#34;]),
+        ],
+    )
+    ctx = cmd.make_context(&#34;cli&#34;, [&#34;--name&#34;, &#34;n&#34;])
+    assert ctx.params == {&#34;name&#34;: &#34;n&#34;}
+    assert ctx.to_args() == [&#34;--name&#34;, &#34;n&#34;]
+    assert ctx.to_args(include_defaults=True) == [&#34;--name&#34;, &#34;n&#34;]
+
+
+def test_extra_args_not_included():
+    &#34;&#34;&#34;R11: ctx.args is never included.&#34;&#34;&#34;
+
+    @click.command(context_settings={&#34;allow_extra_args&#34;: True})
+    @click.option(&#34;--x&#34;)
+    def cli(x):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [&#34;--x&#34;, &#34;1&#34;, &#34;extra&#34;])
+    assert ctx.args == [&#34;extra&#34;]
+    assert ctx.to_args() == [&#34;--x&#34;, &#34;1&#34;]
+
+
+def test_group_and_subcommand_contexts_are_separate():
+    &#34;&#34;&#34;R11: parent, subcommands and info_name are never included.&#34;&#34;&#34;
+
+    @click.group()
+    @click.option(&#34;--debug&#34;, is_flag=True)
+    def grp(debug):
+        pass
+
+    @grp.command()
+    @click.option(&#34;--n&#34;)
+    def run(n):
+        pass
+
+    ctx = grp.make_context(&#34;grp&#34;, [&#34;--debug&#34;, &#34;run&#34;, &#34;--n&#34;, &#34;1&#34;])
+    assert ctx.to_args() == [&#34;--debug&#34;]
+    sub_ctx = run.make_context(&#34;run&#34;, [&#34;--n&#34;, &#34;1&#34;], parent=ctx)
+    assert sub_ctx.to_args() == [&#34;--n&#34;, &#34;1&#34;]
+
+
+def test_unparsed_context_returns_empty_list():
+    &#34;&#34;&#34;R12.&#34;&#34;&#34;
+    ctx = click.Context(_example_cli())
+    assert ctx.to_args() == []
+    assert ctx.to_args(include_defaults=True) == []
+
+
+def test_to_args_has_no_side_effects_and_returns_new_list():
+    &#34;&#34;&#34;R13.&#34;&#34;&#34;
+
+    @click.command(context_settings={&#34;allow_extra_args&#34;: True})
+    @click.option(&#34;-t&#34;, &#34;--tag&#34;, multiple=True)
+    def cli(tag):
+        pass
+
+    ctx = cli.make_context(&#34;cli&#34;, [&#34;-t&#34;, &#34;a&#34;, &#34;rest&#34;])
+    params_before = dict(ctx.params)
+    args_before = list(ctx.args)
+    first = ctx.to_args()
+    first.append(&#34;junk&#34;)
+    assert ctx.to_args() == [&#34;--tag&#34;, &#34;a&#34;]
+    assert ctx.to_args(include_defaults=True) == [&#34;--tag&#34;, &#34;a&#34;]
+    assert ctx.params == params_before
+    assert ctx.args == args_before
+    assert ctx.get_parameter_source(&#34;tag&#34;) == click.ParameterSource.COMMANDLINE
+
+
+def test_invocation_unchanged_when_feature_not_used():
+    &#34;&#34;&#34;R13: normal parsing and invocation behave as before.&#34;&#34;&#34;
+
+    @click.command()
+    @click.option(&#34;-n&#34;, &#34;--name&#34;)
+    @click.option(&#34;--verbose/--quiet&#34;, default=False)
+    @click.option(&#34;-t&#34;, &#34;--tag&#34;, multiple=True)
+    @click.argument(&#34;src&#34;)
+    def cli(name, verbose, tag, src):
+        click.echo(f&#34;{name}|{verbose}|{&#39;,&#39;.join(tag)}|{src}&#34;)
+
+    result = CliRunner().invoke(
+        cli, [&#34;data.txt&#34;, &#34;-t&#34;, &#34;a&#34;, &#34;--quiet&#34;, &#34;-n&#34;, &#34;bob&#34;, &#34;-t&#34;, &#34;b&#34;]
+    )
+    assert result.exit_code == 0
+    assert result.output == &#34;bob|False|a,b|data.txt\n&#34;
+</pre>
+<h2>Verifier logs</h2>
+<h3>nop-1.log</h3><pre>agent: nop
+trial: 1
+reward: 0.0
+verifier: f2p 0/39  p2p 2435/2435  reward 0.0
+
+--- end of pytest.log ---
+ted_with_str[float-1.5-1.5]
+FAILED tests/test_context_normalized_args.py::test_values_converted_with_str[int-007-7]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_true_without_secondary
+FAILED tests/test_context_normalized_args.py::test_bool_flag_false_without_secondary_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_default_false_with_secondary_include_defaults
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_flag_value_option_not_matching_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_count_zero_gives_nothing_and_count_repeats
+FAILED tests/test_context_normalized_args.py::test_multiple_empty_tuple_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two - Attribu...
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two_multiple
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[2-given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_argument_starting_with_dash_written_as_is
+FAILED tests/test_context_normalized_args.py::test_help_and_unexposed_params_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_params_with_defaults_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_option_sharing_name_with_exposed_option_not_included
+FAILED tests/test_context_normalized_args.py::test_extra_args_not_included - ...
+FAILED tests/test_context_normalized_args.py::test_group_and_subcommand_contexts_are_separate
+FAILED tests/test_context_normalized_args.py::test_unparsed_context_returns_empty_list
+FAILED tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_and_returns_new_list
+39 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.71s
+</pre><h3>nop-2.log</h3><pre>agent: nop
+trial: 2
+reward: 0.0
+verifier: f2p 0/39  p2p 2435/2435  reward 0.0
+
+--- end of pytest.log ---
+ted_with_str[float-1.5-1.5]
+FAILED tests/test_context_normalized_args.py::test_values_converted_with_str[int-007-7]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_true_without_secondary
+FAILED tests/test_context_normalized_args.py::test_bool_flag_false_without_secondary_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_default_false_with_secondary_include_defaults
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_flag_value_option_not_matching_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_count_zero_gives_nothing_and_count_repeats
+FAILED tests/test_context_normalized_args.py::test_multiple_empty_tuple_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two - Attribu...
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two_multiple
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[2-given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_argument_starting_with_dash_written_as_is
+FAILED tests/test_context_normalized_args.py::test_help_and_unexposed_params_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_params_with_defaults_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_option_sharing_name_with_exposed_option_not_included
+FAILED tests/test_context_normalized_args.py::test_extra_args_not_included - ...
+FAILED tests/test_context_normalized_args.py::test_group_and_subcommand_contexts_are_separate
+FAILED tests/test_context_normalized_args.py::test_unparsed_context_returns_empty_list
+FAILED tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_and_returns_new_list
+39 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.44s
+</pre><h3>nop-3.log</h3><pre>agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/39  p2p 2435/2435  reward 0.0
+
+--- end of pytest.log ---
+ted_with_str[float-1.5-1.5]
+FAILED tests/test_context_normalized_args.py::test_values_converted_with_str[int-007-7]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_true_without_secondary
+FAILED tests/test_context_normalized_args.py::test_bool_flag_false_without_secondary_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_default_false_with_secondary_include_defaults
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_flag_value_option_not_matching_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_count_zero_gives_nothing_and_count_repeats
+FAILED tests/test_context_normalized_args.py::test_multiple_empty_tuple_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two - Attribu...
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two_multiple
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[2-given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_argument_starting_with_dash_written_as_is
+FAILED tests/test_context_normalized_args.py::test_help_and_unexposed_params_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_params_with_defaults_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_option_sharing_name_with_exposed_option_not_included
+FAILED tests/test_context_normalized_args.py::test_extra_args_not_included - ...
+FAILED tests/test_context_normalized_args.py::test_group_and_subcommand_contexts_are_separate
+FAILED tests/test_context_normalized_args.py::test_unparsed_context_returns_empty_list
+FAILED tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_and_returns_new_list
+39 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.21s
+</pre><h3>oracle-1.log</h3><pre>agent: oracle
+trial: 1
+reward: 1.0
+verifier: f2p 39/39  p2p 2435/2435  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+....sssssssssssssssssssss..................ss........................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+...............................................s........................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+...................................................                      [100%]
+2474 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.01s
+</pre><h3>oracle-2.log</h3><pre>agent: oracle
+trial: 2
+reward: 1.0
+verifier: f2p 39/39  p2p 2435/2435  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+....sssssssssssssssssssss..................ss........................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+...............................................s........................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+...................................................                      [100%]
+2474 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.96s
+</pre><h3>oracle-3.log</h3><pre>agent: oracle
+trial: 3
+reward: 1.0
+verifier: f2p 39/39  p2p 2435/2435  reward 1.0
+
+--- end of pytest.log ---
+.............................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+....sssssssssssssssssssss..................ss........................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+...............................................s........................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+...................................................                      [100%]
+2474 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.08s
+</pre>
+</main>
