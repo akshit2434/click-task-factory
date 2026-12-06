@@ -2,7 +2,7 @@
 
 An automated pipeline that reads [pallets/click](https://github.com/pallets/click) at a fixed release and generates realistic feature-development tasks for evaluating AI coding agents. Every task is a [Harbor](https://github.com/harbor-framework/harbor) 0.25 package, checked so that an untouched repo scores 0.0 and the reference solution scores 1.0, with evidence that its tests accept a correct solution and reject wrong ones.
 
-Built for the Innodata AI Hackathon 2026, Track 1: Coding Task Factory. Demo video: link to be added here when uploaded. Base commit: click 8.5.1, `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`.
+Built for the Innodata AI Hackathon 2026, Track 1: Coding Task Factory. Demo video: https://drive.google.com/file/d/1NHRgwzqqX-xvWwg1M3j-f9f_bzUYm9Fe/view Base commit: click 8.5.1, `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`.
 
 ## Quick start (3 steps, no API key)
 
