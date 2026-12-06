@@ -1,0 +1,109 @@
+{
+ "agent": "claude-code",
+ "cost_usd": 0.0196,
+ "infra_retries": [
+  {
+   "error": "{'exception_type': 'NetworkConnectionError', 'exception_message': 'Command failed (exit 1): set -euo pipefail; if command -v apk &> /dev/null; then  npm install",
+   "trial": "no-color-force-color-env__a7rzY37"
+  }
+ ],
+ "key": "640e54e305d552c294a98c0a",
+ "label": "calibrate:no-color-force-color-env:claude-code:claude-haiku-5-5",
+ "mean_reward": 1.0,
+ "model": "claude-haiku-5-5",
+ "n_infra_errors": 0,
+ "n_scored": 3,
+ "n_trials": 3,
+ "pass_at_1": 1.0,
+ "task": "no-color-force-color-env",
+ "task_hash": "4581d07ac9b26efbbe44",
+ "trials": [
+  {
+   "cost_usd": 0.0064,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 184027,
+    "input": 199167,
+    "output": 5244
+   },
+   "trial": "no-color-force-color-env__4CMbnQ5",
+   "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+  },
+  {
+   "cost_usd": 0.0068,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 186063,
+    "input": 204200,
+    "output": 5289
+   },
+   "trial": "no-color-force-color-env__uPMebtb",
+   "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+  },
+  {
+   "cost_usd": 0.0064,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 239433,
+    "input": 249597,
+    "output": 5467
+   },
+   "trial": "no-color-force-color-env__QTdvMGb",
+   "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+  }
+ ]
+}

@@ -44,7 +44,7 @@ Numbers are from `cards/*.json`, `evidence/run.json` and `evidence/calibration.j
 
 Reward is fractional: the share of fail-to-pass tests that pass, or 0.0 if any pass-to-pass test fails. nop gives 0.0 and oracle gives 1.0 for every task, three runs each.
 
-All API spend for this repository, including development runs, re-runs and calibration, is USD 21.82 (`evidence/cost-ledger.jsonl`, one line per paid call). Per-task cost on the cards counts every call made for that task, including calls replayed from the cache at their original price.
+All API spend for this repository, including development runs, re-runs and calibration, is USD 22.08 (`evidence/cost-ledger.jsonl`, one line per paid call). Per-task cost on the cards counts every call made for that task, including calls replayed from the cache at their original price.
 <!-- results:end -->
 
 ## How it works

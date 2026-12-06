@@ -964,7 +964,7 @@ FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_cho
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
-35 failed, 2 passed in 0.79s
+35 failed, 2 passed in 0.90s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -985,53 +985,9 @@ FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.03s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.06s
 </pre><h3>nop-2.log</h3><pre>agent: nop
 trial: 2
-reward: 0.0
-verifier: f2p 0/35  p2p 2436/2436  reward 0.0
-
---- end of pytest-feature.log ---
-es_returns_tuple_of_result[dict-keys]
-FAILED tests/test_choice_callable_choices.py::test_get_choices_not_cached - T...
-FAILED tests/test_choice_callable_choices.py::test_none_context_passed_to_function
-FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]
-FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices1-True-Eu-Eu]
-FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices2-True-2-2]
-FAILED tests/test_choice_callable_choices.py::test_cli_default_case_sensitive_rejects_other_case
-FAILED tests/test_choice_callable_choices.py::test_token_normalize_func_applies_to_computed_choices
-FAILED tests/test_choice_callable_choices.py::test_empty_choices_reject_every_value
-FAILED tests/test_choice_callable_choices.py::test_function_exception_propagates
-FAILED tests/test_choice_callable_choices.py::test_enum_class_is_static_sequence
-FAILED tests/test_choice_callable_choices.py::test_callable_kept_in_attribute_info_dict_and_repr
-FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_choices
-FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
-FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
-FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
-35 failed, 2 passed in 0.66s
-
---- end of pytest-existing.log ---
-...................................................................... [ 52%]
-........................................................................ [ 55%]
-........................................................................ [ 58%]
-........................................................................ [ 61%]
-....................................sssssssssssssssssssss............... [ 64%]
-...ss................................................................... [ 67%]
-........................................................................ [ 70%]
-........................................................................ [ 73%]
-.......s................................................................ [ 76%]
-........................................................................ [ 79%]
-........................................................................ [ 81%]
-........................................................................ [ 84%]
-........................................................................ [ 87%]
-........................................................................ [ 90%]
-........................................................................ [ 93%]
-........................................................................ [ 96%]
-........................................................................ [ 99%]
-...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.82s
-</pre><h3>nop-3.log</h3><pre>agent: nop
-trial: 3
 reward: 0.0
 verifier: f2p 0/35  p2p 2436/2436  reward 0.0
 
@@ -1073,15 +1029,30 @@ FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.57s
-</pre><h3>oracle-1.log</h3><pre>agent: oracle
-trial: 1
-reward: 1.0
-verifier: f2p 35/35  p2p 2436/2436  reward 1.0
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.22s
+</pre><h3>nop-3.log</h3><pre>agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/35  p2p 2436/2436  reward 0.0
 
 --- end of pytest-feature.log ---
-.....................................                                    [100%]
-37 passed in 0.08s
+es_returns_tuple_of_result[dict-keys]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_not_cached - T...
+FAILED tests/test_choice_callable_choices.py::test_none_context_passed_to_function
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices1-True-Eu-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices2-True-2-2]
+FAILED tests/test_choice_callable_choices.py::test_cli_default_case_sensitive_rejects_other_case
+FAILED tests/test_choice_callable_choices.py::test_token_normalize_func_applies_to_computed_choices
+FAILED tests/test_choice_callable_choices.py::test_empty_choices_reject_every_value
+FAILED tests/test_choice_callable_choices.py::test_function_exception_propagates
+FAILED tests/test_choice_callable_choices.py::test_enum_class_is_static_sequence
+FAILED tests/test_choice_callable_choices.py::test_callable_kept_in_attribute_info_dict_and_repr
+FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_choices
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
+35 failed, 2 passed in 0.68s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -1102,7 +1073,36 @@ verifier: f2p 35/35  p2p 2436/2436  reward 1.0
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.60s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.12s
+</pre><h3>oracle-1.log</h3><pre>agent: oracle
+trial: 1
+reward: 1.0
+verifier: f2p 35/35  p2p 2436/2436  reward 1.0
+
+--- end of pytest-feature.log ---
+.....................................                                    [100%]
+37 passed in 0.07s
+
+--- end of pytest-existing.log ---
+...................................................................... [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.07s
 </pre><h3>oracle-2.log</h3><pre>agent: oracle
 trial: 2
 reward: 1.0
@@ -1131,7 +1131,7 @@ verifier: f2p 35/35  p2p 2436/2436  reward 1.0
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.11s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.99s
 </pre><h3>oracle-3.log</h3><pre>agent: oracle
 trial: 3
 reward: 1.0
@@ -1160,6 +1160,6 @@ verifier: f2p 35/35  p2p 2436/2436  reward 1.0
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.28s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.96s
 </pre>
 </main>

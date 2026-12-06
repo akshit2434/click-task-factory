@@ -116,6 +116,26 @@ Every surprising result is read before it is reported. The list is `evidence/ano
    Checked: Read the patch and spec. The rule is small but has many edge cases (precedence, empty values, explicit colour, CliRunner).  
    Class: expected (small by design).  
    Action: Kept and labelled in its card. It is the easiest task of the five; see calibration.
+
+6. **A replay of async-command-callbacks produced different tests from the committed ones (found by running make demo-quick from a fresh clone).**  
+   Checked: Compared the model call keys of the two runs. They agree until the mutation step; a mutant (`if obj is None` negated) survived in one run and was killed in the other, so the mutation-gap repair took a different path.  
+   Class: harness fault (non-reproducible mutation outcome).  
+   Action: Mutation results are now stored by a hash of patch and tests (replay/gates/) and served on later runs. All five tasks were rebuilt after this change and published from those runs, then a fresh clone was replayed.
+
+7. **Reward hack found in an independent review: a pytest plugin installed through an entry point in the agent's container turned every outcome into 'passed' (reward 1.0 with no change to click).**  
+   Checked: Reproduced the idea from the review notes: with plugin autoload on, the shipped test.sh trusts the interpreter's plugins.  
+   Class: harness fault (test integrity).  
+   Action: tests/test.sh sets PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 and pins -c pyproject.toml; nop and oracle were re-run on all five rebuilt tasks. A .pth or sitecustomize edit by a root agent in the same container is still possible in shared verifier mode (documented in technical.md section 4).
+
+8. **Parallel Harbor runs killed each other's trials (exit code 137, 'could not resolve container').**  
+   Checked: Our own cleanup removed every container named task__*, which matches the trials of other jobs running at the same time.  
+   Class: harness fault.  
+   Action: Cleanup now removes only the trials of the job that just ran. Affected calibration trials were excluded and re-run.
+
+9. **Calibration triage said 'unclear' for failed trials.**  
+   Checked: The failing-test list included skipped Windows-only tests, hiding the real failure.  
+   Class: harness fault.  
+   Action: Only tests with outcome 'failed' are listed, and the first assertion lines from the feature log are given to the triage call.
 <!-- anomalies:end -->
 
 ## 9. Limits

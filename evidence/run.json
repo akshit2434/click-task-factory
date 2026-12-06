@@ -6,11 +6,11 @@
   },
   "claude-opus-5-5": {
    "calls": 80,
-   "cost_usd": 2.3696
+   "cost_usd": 2.0736
   },
   "claude-sonnet-5-5": {
    "calls": 17,
-   "cost_usd": 0.0429
+   "cost_usd": 0.0219
   }
  },
  "calls": [
@@ -1956,7 +1956,7 @@
    "label": "tests:async-command-callbacks:r2",
    "model": "claude-opus-5-5",
    "replay_drift": false,
-   "replayed": false,
+   "replayed": true,
    "seconds": 47.5,
    "usage": {
     "cache_read": 0,
@@ -2037,7 +2037,7 @@
    "label": "judge-opus:async-command-callbacks:r2",
    "model": "claude-opus-5-5",
    "replay_drift": false,
-   "replayed": false,
+   "replayed": true,
    "seconds": 14.0,
    "usage": {
     "cache_read": 0,
@@ -2053,7 +2053,7 @@
    "label": "judge-sonnet:async-command-callbacks:r2",
    "model": "claude-sonnet-5-5",
    "replay_drift": false,
-   "replayed": false,
+   "replayed": true,
    "seconds": 7.1,
    "usage": {
     "cache_read": 0,
@@ -3927,7 +3927,7 @@
    }
   }
  ],
- "cost_usd_this_run": 2.4136,
+ "cost_usd_this_run": 2.0967,
  "infrastructure_errors": [
   {
    "action": "re-run alone",
@@ -3935,11 +3935,11 @@
    "error": "APIConnectionError: Connection to api.anthropic.com failed: peer closed connection without sending complete message body (incomplete chunked read)"
   }
  ],
- "ledger_total_usd": 21.8171,
+ "ledger_total_usd": 22.0779,
  "stage_seconds": {
-  "build": 2064.0,
+  "build": 2006.0,
   "ideate": 0.0,
-  "prepare": 166.3,
+  "prepare": 184.5,
   "select": 0.6
  }
 }

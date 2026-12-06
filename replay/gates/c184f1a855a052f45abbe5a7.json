@@ -1,0 +1,194 @@
+{
+ "data": {
+  "killed": 18,
+  "score": 0.947,
+  "survivors": [
+   {
+    "after": "type is None",
+    "before": "type is not None",
+    "file": "src/click/termui.py",
+    "id": "src/click/termui.py:118:compare:833",
+    "killed": false,
+    "kind": "compare",
+    "line": 118
+   }
+  ],
+  "total": 19
+ },
+ "detail": "18/19 killed",
+ "key": "c184f1a855a052f45abbe5a7",
+ "label": "mutation:choice-callable-choices",
+ "results": [
+  {
+   "after": "if not (type is not None and show_choices and isinstance(type, Choice) and isinstance(type.choices, tuple)):",
+   "before": "if (",
+   "file": "src/click/termui.py",
+   "id": "src/click/termui.py:117:if-negate:113",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 117
+  },
+  {
+   "after": "type is not None or show_choices or isinstance(type, Choice) or isinstance(type.choices, tuple)",
+   "before": "type is not None",
+   "file": "src/click/termui.py",
+   "id": "src/click/termui.py:118:boolop:338",
+   "killed": true,
+   "kind": "boolop",
+   "line": 118
+  },
+  {
+   "after": "type is None",
+   "before": "type is not None",
+   "file": "src/click/termui.py",
+   "id": "src/click/termui.py:118:compare:833",
+   "killed": false,
+   "kind": "compare",
+   "line": 118
+  },
+  {
+   "after": "if not (callable(choices) and (not isinstance(choices, cabc.Iterable))):",
+   "before": "if callable(choices) and not isinstance(choices, cabc.Iterable):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:402:if-negate:534",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 402
+  },
+  {
+   "after": "if not isinstance(self.choices, tuple):",
+   "before": "if isinstance(self.choices, tuple):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:417:if-negate:539",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 417
+  },
+  {
+   "after": "return None",
+   "before": "return tuple(self.choices(ctx))",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:420:return-none:540",
+   "killed": true,
+   "kind": "return-none",
+   "line": 420
+  },
+  {
+   "after": "if not choices is None:",
+   "before": "if choices is None:",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:441:if-negate:547",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 441
+  },
+  {
+   "after": "if not (ctx is None and (not isinstance(self.choices, tuple))):",
+   "before": "if ctx is None and not isinstance(self.choices, tuple):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:473:if-negate:558",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 473
+  },
+  {
+   "after": "if not not isinstance(self.choices, tuple):",
+   "before": "if not isinstance(self.choices, tuple):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:545:if-negate:582",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 545
+  },
+  {
+   "after": "False",
+   "before": "case_sensitive: bool = True,",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:400:bool-const:1326",
+   "killed": true,
+   "kind": "bool-const",
+   "line": 400
+  },
+  {
+   "after": "callable(choices) or not isinstance(choices, cabc.Iterable)",
+   "before": "if callable(choices) and not isinstance(choices, cabc.Iterable):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:402:boolop:1327",
+   "killed": true,
+   "kind": "boolop",
+   "line": 402
+  },
+  {
+   "after": "return None",
+   "before": "return self.choices",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:418:return-none:1336",
+   "killed": true,
+   "kind": "return-none",
+   "line": 418
+  },
+  {
+   "after": "choices is not None",
+   "before": "if choices is None:",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:441:compare:1352",
+   "killed": true,
+   "kind": "compare",
+   "line": 441
+  },
+  {
+   "after": "ctx is None or not isinstance(self.choices, tuple)",
+   "before": "if ctx is None and not isinstance(self.choices, tuple):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:473:boolop:1373",
+   "killed": true,
+   "kind": "boolop",
+   "line": 473
+  },
+  {
+   "after": "+isinstance(self.choices, tuple)",
+   "before": "if not isinstance(self.choices, tuple):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:545:not:1419",
+   "killed": true,
+   "kind": "not",
+   "line": 545
+  },
+  {
+   "after": "return None",
+   "before": "return _(\"Choice({choices})\").format(choices=repr(self.choices))",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:546:return-none:1420",
+   "killed": true,
+   "kind": "return-none",
+   "line": 546
+  },
+  {
+   "after": "+isinstance(choices, cabc.Iterable)",
+   "before": "if callable(choices) and not isinstance(choices, cabc.Iterable):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:402:not:2384",
+   "killed": true,
+   "kind": "not",
+   "line": 402
+  },
+  {
+   "after": "ctx is not None",
+   "before": "if ctx is None and not isinstance(self.choices, tuple):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:473:compare:2444",
+   "killed": true,
+   "kind": "compare",
+   "line": 473
+  },
+  {
+   "after": "+isinstance(self.choices, tuple)",
+   "before": "if ctx is None and not isinstance(self.choices, tuple):",
+   "file": "src/click/types.py",
+   "id": "src/click/types.py:473:not:2445",
+   "killed": true,
+   "kind": "not",
+   "line": 473
+  }
+ ]
+}

@@ -42,4 +42,4 @@ FAILED tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_a
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.19s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.50s

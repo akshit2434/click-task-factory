@@ -1,0 +1,230 @@
+{
+ "data": {
+  "killed": 22,
+  "score": 0.957,
+  "survivors": [
+   {
+    "after": "if not ensure:",
+    "before": "if ensure:",
+    "file": "src/click/decorators.py",
+    "id": "src/click/decorators.py:107:if-negate:264",
+    "killed": false,
+    "kind": "if-negate",
+    "line": 107
+   }
+  ],
+  "total": 23
+ },
+ "detail": "22/23 killed",
+ "key": "ade48f81f156790c9c992f35",
+ "label": "mutation:async-command-callbacks",
+ "results": [
+  {
+   "after": "if not not inspect.iscoroutinefunction(callback):",
+   "before": "if not inspect.iscoroutinefunction(callback):",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:133:if-negate:158",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 133
+  },
+  {
+   "after": "+inspect.iscoroutinefunction(callback)",
+   "before": "if not inspect.iscoroutinefunction(callback):",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:133:not:497",
+   "killed": true,
+   "kind": "not",
+   "line": 133
+  },
+  {
+   "after": "return None",
+   "before": "return callback(*args, **kwargs)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:134:return-none:498",
+   "killed": true,
+   "kind": "return-none",
+   "line": 134
+  },
+  {
+   "after": "return None",
+   "before": "return asyncio.run(coro)  # type: ignore[no-any-return]",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:141:return-none:502",
+   "killed": true,
+   "kind": "return-none",
+   "line": 141
+  },
+  {
+   "after": "pass",
+   "before": "coro.close()",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:144:drop-call:1689",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 144
+  },
+  {
+   "after": "return None",
+   "before": "return _run_callback(callback, *args, **kwargs)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:938:return-none:2175",
+   "killed": true,
+   "kind": "return-none",
+   "line": 938
+  },
+  {
+   "after": "return None",
+   "before": "return _run_callback(f, inner, *args, **kwargs)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1979:return-none:5163",
+   "killed": true,
+   "kind": "return-none",
+   "line": 1979
+  },
+  {
+   "after": "if not inspect.iscoroutinefunction(f):",
+   "before": "if inspect.iscoroutinefunction(f):",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:38:if-negate:71",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 38
+  },
+  {
+   "after": "if not inspect.iscoroutinefunction(f):",
+   "before": "if inspect.iscoroutinefunction(f):",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:61:if-negate:77",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 61
+  },
+  {
+   "after": "return None",
+   "before": "return update_wrapper(t.cast(\"t.Callable[P, R]\", new_async_func), f)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:43:return-none:237",
+   "killed": true,
+   "kind": "return-none",
+   "line": 43
+  },
+  {
+   "after": "return None",
+   "before": "return update_wrapper(t.cast(\"t.Callable[P, R]\", new_async_func), f)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:66:return-none:249",
+   "killed": true,
+   "kind": "return-none",
+   "line": 66
+  },
+  {
+   "after": "if not ensure:",
+   "before": "if ensure:",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:107:if-negate:264",
+   "killed": false,
+   "kind": "if-negate",
+   "line": 107
+  },
+  {
+   "after": "if not obj is None:",
+   "before": "if obj is None:",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:112:if-negate:265",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 112
+  },
+  {
+   "after": "return None",
+   "before": "return ctx, obj",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:119:return-none:266",
+   "killed": true,
+   "kind": "return-none",
+   "line": 119
+  },
+  {
+   "after": "if not inspect.iscoroutinefunction(f):",
+   "before": "if inspect.iscoroutinefunction(f):",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:122:if-negate:269",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 122
+  },
+  {
+   "after": "if not inspect.iscoroutinefunction(f):",
+   "before": "if inspect.iscoroutinefunction(f):",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:161:if-negate:282",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 161
+  },
+  {
+   "after": "return None",
+   "before": "return await f(get_current_context(), *args, **kwargs)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:41:return-none:586",
+   "killed": true,
+   "kind": "return-none",
+   "line": 41
+  },
+  {
+   "after": "return None",
+   "before": "return await f(get_current_context().obj, *args, **kwargs)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:64:return-none:605",
+   "killed": true,
+   "kind": "return-none",
+   "line": 64
+  },
+  {
+   "after": "obj is not None",
+   "before": "if obj is None:",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:112:compare:629",
+   "killed": true,
+   "kind": "compare",
+   "line": 112
+  },
+  {
+   "after": "return None",
+   "before": "return update_wrapper(t.cast(\"t.Callable[P, R]\", new_async_func), f)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:130:return-none:638",
+   "killed": true,
+   "kind": "return-none",
+   "line": 130
+  },
+  {
+   "after": "return None",
+   "before": "return update_wrapper(t.cast(\"t.Callable[P, R]\", new_async_func), f)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:170:return-none:658",
+   "killed": true,
+   "kind": "return-none",
+   "line": 170
+  },
+  {
+   "after": "return None",
+   "before": "return await f(obj, *args, **kwargs)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:128:return-none:1756",
+   "killed": true,
+   "kind": "return-none",
+   "line": 128
+  },
+  {
+   "after": "return None",
+   "before": "return await f(obj, *args, **kwargs)",
+   "file": "src/click/decorators.py",
+   "id": "src/click/decorators.py:168:return-none:1802",
+   "killed": true,
+   "kind": "return-none",
+   "line": 168
+  }
+ ]
+}

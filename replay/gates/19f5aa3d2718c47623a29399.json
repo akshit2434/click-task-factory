@@ -1,0 +1,77 @@
+{
+ "data": {
+  "killed": 5,
+  "score": 0.833,
+  "survivors": [
+   {
+    "after": "return None",
+    "before": "return False",
+    "file": "src/click/_compat.py",
+    "id": "src/click/_compat.py:515:return-none:1109",
+    "killed": false,
+    "kind": "return-none",
+    "line": 515
+   }
+  ],
+  "total": 6
+ },
+ "detail": "5/6 killed",
+ "key": "19f5aa3d2718c47623a29399",
+ "label": "mutation:no-color-force-color-env",
+ "results": [
+  {
+   "after": "if not os.environ.get('NO_COLOR'):",
+   "before": "if os.environ.get(\"NO_COLOR\"):",
+   "file": "src/click/_compat.py",
+   "id": "src/click/_compat.py:512:if-negate:559",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 512
+  },
+  {
+   "after": "if not os.environ.get('FORCE_COLOR'):",
+   "before": "if os.environ.get(\"FORCE_COLOR\"):",
+   "file": "src/click/_compat.py",
+   "id": "src/click/_compat.py:514:if-negate:560",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 514
+  },
+  {
+   "after": "return None",
+   "before": "return True",
+   "file": "src/click/_compat.py",
+   "id": "src/click/_compat.py:513:return-none:1107",
+   "killed": true,
+   "kind": "return-none",
+   "line": 513
+  },
+  {
+   "after": "return None",
+   "before": "return False",
+   "file": "src/click/_compat.py",
+   "id": "src/click/_compat.py:515:return-none:1109",
+   "killed": false,
+   "kind": "return-none",
+   "line": 515
+  },
+  {
+   "after": "False",
+   "before": "return True",
+   "file": "src/click/_compat.py",
+   "id": "src/click/_compat.py:513:bool-const:1763",
+   "killed": true,
+   "kind": "bool-const",
+   "line": 513
+  },
+  {
+   "after": "True",
+   "before": "return False",
+   "file": "src/click/_compat.py",
+   "id": "src/click/_compat.py:515:bool-const:1766",
+   "killed": true,
+   "kind": "bool-const",
+   "line": 515
+  }
+ ]
+}

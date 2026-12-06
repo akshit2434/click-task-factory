@@ -1,0 +1,347 @@
+{
+ "data": {
+  "killed": 35,
+  "score": 0.972,
+  "survivors": [
+   {
+    "after": "self.allow_from_autoenv or ctx.auto_envvar_prefix is not None or self.name",
+    "before": "if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:",
+    "file": "src/click/core.py",
+    "id": "src/click/core.py:3642:boolop:3739",
+    "killed": false,
+    "kind": "boolop",
+    "line": 3642
+   }
+  ],
+  "total": 36
+ },
+ "detail": "35/36 killed",
+ "key": "2d74c6c929721c7b6dca1e34",
+ "label": "mutation:envvar-in-errors",
+ "results": [
+  {
+   "after": "if not show_envvar_in_errors is None:",
+   "before": "if show_envvar_in_errors is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:529:if-negate:624",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 529
+  },
+  {
+   "after": "if not not self.envvar:",
+   "before": "if not self.envvar:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:2781:if-negate:1316",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 2781
+  },
+  {
+   "after": "if not isinstance(self.envvar, str):",
+   "before": "if isinstance(self.envvar, str):",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:2785:if-negate:1318",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 2785
+  },
+  {
+   "after": "if not (ctx is not None and ctx.show_envvar_in_errors and (self.name is not None) and (ctx.get_parameter_source(self.name) is ParameterSource.ENVIRONMENT)):",
+   "before": "if (",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3305:if-negate:1469",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3305
+  },
+  {
+   "after": "if not name is not None:",
+   "before": "if name is not None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3639:if-negate:1540",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3639
+  },
+  {
+   "after": "if not (self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name):",
+   "before": "if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3642:if-negate:1541",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3642
+  },
+  {
+   "after": "if not (param is not None and e.param is param and (e.param_hint is None) and (not isinstance(e, MissingParameter)) and ctx.show_envvar_in_errors and (param.nam",
+   "before": "if (",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:140:if-negate:1685",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 140
+  },
+  {
+   "after": "show_envvar_in_errors is not None",
+   "before": "if show_envvar_in_errors is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:529:compare:1922",
+   "killed": true,
+   "kind": "compare",
+   "line": 529
+  },
+  {
+   "after": "if not parent is not None:",
+   "before": "if parent is not None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:530:if-negate:1923",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 530
+  },
+  {
+   "after": "+self.envvar",
+   "before": "if not self.envvar:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:2781:not:3270",
+   "killed": true,
+   "kind": "not",
+   "line": 2781
+  },
+  {
+   "after": "if not os.environ.get(name):",
+   "before": "if os.environ.get(name):",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:2791:if-negate:3279",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 2791
+  },
+  {
+   "after": "ctx is not None or ctx.show_envvar_in_errors or self.name is not None or (ctx.get_parameter_source(self.name) is ParameterSource.ENVIRONMENT)",
+   "before": "ctx is not None",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3306:boolop:3580",
+   "killed": true,
+   "kind": "boolop",
+   "line": 3306
+  },
+  {
+   "after": "return None",
+   "before": "return result",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3312:return-none:3581",
+   "killed": true,
+   "kind": "return-none",
+   "line": 3312
+  },
+  {
+   "after": "name is None",
+   "before": "if name is not None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3639:compare:3737",
+   "killed": true,
+   "kind": "compare",
+   "line": 3639
+  },
+  {
+   "after": "return None",
+   "before": "return name",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3640:return-none:3738",
+   "killed": true,
+   "kind": "return-none",
+   "line": 3640
+  },
+  {
+   "after": "self.allow_from_autoenv or ctx.auto_envvar_prefix is not None or self.name",
+   "before": "if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3642:boolop:3739",
+   "killed": false,
+   "kind": "boolop",
+   "line": 3642
+  },
+  {
+   "after": "if not os.environ.get(name):",
+   "before": "if os.environ.get(name):",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3645:if-negate:3741",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3645
+  },
+  {
+   "after": "param is not None or e.param is param or e.param_hint is None or (not isinstance(e, MissingParameter)) or ctx.show_envvar_in_errors or (param.name is not None) ",
+   "before": "param is not None",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:141:boolop:3969",
+   "killed": true,
+   "kind": "boolop",
+   "line": 141
+  },
+  {
+   "after": "parent is None",
+   "before": "if parent is not None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:530:compare:4211",
+   "killed": true,
+   "kind": "compare",
+   "line": 530
+  },
+  {
+   "after": "return None",
+   "before": "return name",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:2792:return-none:5772",
+   "killed": true,
+   "kind": "return-none",
+   "line": 2792
+  },
+  {
+   "after": "ctx is None",
+   "before": "ctx is not None",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3306:compare:6133",
+   "killed": true,
+   "kind": "compare",
+   "line": 3306
+  },
+  {
+   "after": "self.name is None",
+   "before": "and self.name is not None",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3308:compare:6135",
+   "killed": true,
+   "kind": "compare",
+   "line": 3308
+  },
+  {
+   "after": "ctx.get_parameter_source(self.name) is not ParameterSource.ENVIRONMENT",
+   "before": "and ctx.get_parameter_source(self.name) is ParameterSource.ENVIRONMENT",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3309:compare:6136",
+   "killed": true,
+   "kind": "compare",
+   "line": 3309
+  },
+  {
+   "after": "ctx.auto_envvar_prefix is None",
+   "before": "if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3642:compare:6381",
+   "killed": true,
+   "kind": "compare",
+   "line": 3642
+  },
+  {
+   "after": "return None",
+   "before": "return name",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3646:return-none:6386",
+   "killed": true,
+   "kind": "return-none",
+   "line": 3646
+  },
+  {
+   "after": "param is None",
+   "before": "param is not None",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:141:compare:6646",
+   "killed": true,
+   "kind": "compare",
+   "line": 141
+  },
+  {
+   "after": "e.param is not param",
+   "before": "and e.param is param",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:142:compare:6647",
+   "killed": true,
+   "kind": "compare",
+   "line": 142
+  },
+  {
+   "after": "e.param_hint is not None",
+   "before": "and e.param_hint is None",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:143:compare:6648",
+   "killed": true,
+   "kind": "compare",
+   "line": 143
+  },
+  {
+   "after": "+isinstance(e, MissingParameter)",
+   "before": "and not isinstance(e, MissingParameter)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:144:not:6649",
+   "killed": true,
+   "kind": "not",
+   "line": 144
+  },
+  {
+   "after": "param.name is None",
+   "before": "and param.name is not None",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:146:compare:6651",
+   "killed": true,
+   "kind": "compare",
+   "line": 146
+  },
+  {
+   "after": "ctx.get_parameter_source(param.name) is not ParameterSource.ENVIRONMENT",
+   "before": "and ctx.get_parameter_source(param.name) is ParameterSource.ENVIRONMENT",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:147:compare:6652",
+   "killed": true,
+   "kind": "compare",
+   "line": 147
+  },
+  {
+   "after": "True",
+   "before": "show_envvar_in_errors = False",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:533:bool-const:6895",
+   "killed": true,
+   "kind": "bool-const",
+   "line": 533
+  },
+  {
+   "after": "if not (self.param_hint is None and self.envvar_name is not None):",
+   "before": "if self.param_hint is None and self.envvar_name is not None:",
+   "file": "src/click/exceptions.py",
+   "id": "src/click/exceptions.py:157:if-negate:187",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 157
+  },
+  {
+   "after": "self.param_hint is None or self.envvar_name is not None",
+   "before": "if self.param_hint is None and self.envvar_name is not None:",
+   "file": "src/click/exceptions.py",
+   "id": "src/click/exceptions.py:157:boolop:406",
+   "killed": true,
+   "kind": "boolop",
+   "line": 157
+  },
+  {
+   "after": "self.param_hint is not None",
+   "before": "if self.param_hint is None and self.envvar_name is not None:",
+   "file": "src/click/exceptions.py",
+   "id": "src/click/exceptions.py:157:compare:714",
+   "killed": true,
+   "kind": "compare",
+   "line": 157
+  },
+  {
+   "after": "self.envvar_name is None",
+   "before": "if self.param_hint is None and self.envvar_name is not None:",
+   "file": "src/click/exceptions.py",
+   "id": "src/click/exceptions.py:157:compare:715",
+   "killed": true,
+   "kind": "compare",
+   "line": 157
+  }
+ ]
+}

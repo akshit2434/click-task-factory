@@ -9,7 +9,7 @@
  },
  "tasks": [
   {
-   "cost_usd": 0.3169,
+   "cost_usd": 0,
    "failure": "",
    "id": "async-command-callbacks",
    "ok": true,

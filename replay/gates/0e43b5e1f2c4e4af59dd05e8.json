@@ -1,0 +1,391 @@
+{
+ "data": {
+  "killed": 42,
+  "score": 1.0,
+  "survivors": [],
+  "total": 42
+ },
+ "detail": "42/42 killed",
+ "key": "0e43b5e1f2c4e4af59dd05e8",
+ "label": "mutation:context-normalized-args",
+ "results": [
+  {
+   "after": "if not param.nargs != 1:",
+   "before": "if param.nargs != 1:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1011:if-negate:242",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 1011
+  },
+  {
+   "after": "return None",
+   "before": "return [str(value)]",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1014:return-none:243",
+   "killed": true,
+   "kind": "return-none",
+   "line": 1014
+  },
+  {
+   "after": "return None",
+   "before": "return options + arguments",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1004:return-none:791",
+   "killed": true,
+   "kind": "return-none",
+   "line": 1004
+  },
+  {
+   "after": "param.nargs == 1",
+   "before": "if param.nargs != 1:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1011:compare:796",
+   "killed": true,
+   "kind": "compare",
+   "line": 1011
+  },
+  {
+   "after": "return None",
+   "before": "return [str(item) for item in value]",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1012:return-none:797",
+   "killed": true,
+   "kind": "return-none",
+   "line": 1012
+  },
+  {
+   "after": "if not self.count:",
+   "before": "if self.count:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3393:if-negate:1496",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3393
+  },
+  {
+   "after": "if not self.multiple:",
+   "before": "if self.multiple:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3396:if-negate:1497",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3396
+  },
+  {
+   "after": "return None",
+   "before": "return rv",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3416:return-none:1500",
+   "killed": true,
+   "kind": "return-none",
+   "line": 3416
+  },
+  {
+   "after": "True",
+   "before": "def to_args(self, *, include_defaults: bool = False) -> list[str]:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:959:bool-const:2207",
+   "killed": true,
+   "kind": "bool-const",
+   "line": 959
+  },
+  {
+   "after": "if not (not param.expose_value or param.name is None):",
+   "before": "if not param.expose_value or param.name is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:981:if-negate:2217",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 981
+  },
+  {
+   "after": "if not param.name not in self.params:",
+   "before": "if param.name not in self.params:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:984:if-negate:2218",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 984
+  },
+  {
+   "after": "if not value is None:",
+   "before": "if value is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:989:if-negate:2220",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 989
+  },
+  {
+   "after": "if not (not include_defaults and self.get_parameter_source(param.name) is not ParameterSource.COMMANDLINE):",
+   "before": "if (",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:992:if-negate:2221",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 992
+  },
+  {
+   "after": "if not isinstance(param, Option):",
+   "before": "if isinstance(param, Option):",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:999:if-negate:2222",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 999
+  },
+  {
+   "after": "options - arguments",
+   "before": "return options + arguments",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1004:binop:2223",
+   "killed": true,
+   "kind": "binop",
+   "line": 1004
+  },
+  {
+   "after": "2",
+   "before": "if param.nargs != 1:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1011:int-const:2231",
+   "killed": true,
+   "kind": "int-const",
+   "line": 1011
+  },
+  {
+   "after": "if not opt.startswith('--'):",
+   "before": "if opt.startswith(\"--\"):",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3389:if-negate:3638",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3389
+  },
+  {
+   "after": "return None",
+   "before": "return [name] * value",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3394:return-none:3640",
+   "killed": true,
+   "kind": "return-none",
+   "line": 3394
+  },
+  {
+   "after": "if not (self.is_bool_flag and self.secondary_opts):",
+   "before": "if self.is_bool_flag and self.secondary_opts:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3404:if-negate:3649",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3404
+  },
+  {
+   "after": "not param.expose_value and param.name is None",
+   "before": "if not param.expose_value or param.name is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:981:boolop:4519",
+   "killed": true,
+   "kind": "boolop",
+   "line": 981
+  },
+  {
+   "after": "param.name in self.params",
+   "before": "if param.name not in self.params:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:984:compare:4521",
+   "killed": true,
+   "kind": "compare",
+   "line": 984
+  },
+  {
+   "after": "value is not None",
+   "before": "if value is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:989:compare:4525",
+   "killed": true,
+   "kind": "compare",
+   "line": 989
+  },
+  {
+   "after": "not include_defaults or self.get_parameter_source(param.name) is not ParameterSource.COMMANDLINE",
+   "before": "not include_defaults",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:993:boolop:4527",
+   "killed": true,
+   "kind": "boolop",
+   "line": 993
+  },
+  {
+   "after": "pass",
+   "before": "options.extend(param._to_args(value))",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1000:drop-call:4530",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 1000
+  },
+  {
+   "after": "pass",
+   "before": "arguments.extend(_values_to_args(param, value))",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:1002:drop-call:4531",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 1002
+  },
+  {
+   "after": "1",
+   "before": "name = self.opts[0]",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3386:int-const:6224",
+   "killed": true,
+   "kind": "int-const",
+   "line": 3386
+  },
+  {
+   "after": "[name] // value",
+   "before": "return [name] * value",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3394:binop:6234",
+   "killed": true,
+   "kind": "binop",
+   "line": 3394
+  },
+  {
+   "after": "self.is_bool_flag or self.secondary_opts",
+   "before": "if self.is_bool_flag and self.secondary_opts:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3404:boolop:6248",
+   "killed": true,
+   "kind": "boolop",
+   "line": 3404
+  },
+  {
+   "after": "if not item:",
+   "before": "if item:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3405:if-negate:6249",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3405
+  },
+  {
+   "after": "if not self.is_flag:",
+   "before": "elif self.is_flag:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3409:if-negate:6250",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3409
+  },
+  {
+   "after": "+param.expose_value",
+   "before": "if not param.expose_value or param.name is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:981:not:7227",
+   "killed": true,
+   "kind": "not",
+   "line": 981
+  },
+  {
+   "after": "param.name is not None",
+   "before": "if not param.expose_value or param.name is None:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:981:compare:7228",
+   "killed": true,
+   "kind": "compare",
+   "line": 981
+  },
+  {
+   "after": "+include_defaults",
+   "before": "not include_defaults",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:993:not:7240",
+   "killed": true,
+   "kind": "not",
+   "line": 993
+  },
+  {
+   "after": "self.get_parameter_source(param.name) is ParameterSource.COMMANDLINE",
+   "before": "and self.get_parameter_source(param.name)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:994:compare:7241",
+   "killed": true,
+   "kind": "compare",
+   "line": 994
+  },
+  {
+   "after": "pass",
+   "before": "rv.append(name)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3406:drop-call:9249",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 3406
+  },
+  {
+   "after": "pass",
+   "before": "rv.append(self.secondary_opts[0])",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3408:drop-call:9250",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 3408
+  },
+  {
+   "after": "if not item == self.flag_activation_value:",
+   "before": "if item == self.flag_activation_value:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3410:if-negate:9252",
+   "killed": true,
+   "kind": "if-negate",
+   "line": 3410
+  },
+  {
+   "after": "pass",
+   "before": "rv.append(name)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3413:drop-call:9253",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 3413
+  },
+  {
+   "after": "pass",
+   "before": "rv.extend(_values_to_args(self, item))",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3414:drop-call:9254",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 3414
+  },
+  {
+   "after": "item != self.flag_activation_value",
+   "before": "if item == self.flag_activation_value:",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3410:compare:11575",
+   "killed": true,
+   "kind": "compare",
+   "line": 3410
+  },
+  {
+   "after": "pass",
+   "before": "rv.append(name)",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3411:drop-call:11576",
+   "killed": true,
+   "kind": "drop-call",
+   "line": 3411
+  },
+  {
+   "after": "1",
+   "before": "rv.append(self.secondary_opts[0])",
+   "file": "src/click/core.py",
+   "id": "src/click/core.py:3408:int-const:13996",
+   "killed": true,
+   "kind": "int-const",
+   "line": 3408
+  }
+ ]
+}
