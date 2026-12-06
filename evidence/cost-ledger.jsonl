@@ -106,3 +106,4 @@
 {"cost_usd": 0.0, "kind": "calibration", "label": "calibrate:async-command-callbacks:claude-code:claude-sonnet-5-5", "model": "claude-sonnet-5-5"}
 {"cost_usd": 0.0, "kind": "calibration", "label": "calibrate:choice-callable-choices:claude-code:claude-haiku-5-5", "model": "claude-haiku-5-5"}
 {"cost_usd": 0.0, "kind": "calibration", "label": "calibrate:choice-callable-choices:claude-code:claude-sonnet-5-5", "model": "claude-sonnet-5-5"}
+{"cost_usd": 0.0, "kind": "calibration", "label": "calibrate:async-command-callbacks:claude-code:claude-haiku-5-5", "model": "claude-haiku-5-5"}

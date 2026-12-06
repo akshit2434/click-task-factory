@@ -47,7 +47,7 @@ def _trial_record(job: harbor_run.Job, model: str) -> list[dict[str, Any]]:
     return rows
 
 
-def run_calibration(ctx: Ctx, task_dir: Path, agent: str, model: str, trials: int, parallel: int = 3,
+def run_calibration(ctx: Ctx, task_dir: Path, agent: str, model: str, trials: int, parallel: int = 2,
                     tag: str = "") -> dict[str, Any]:
     cache = Cache("calibration")
     key = request_hash({"task": task_hash(task_dir), "agent": agent, "model": model, "trials": trials, "tag": tag})
@@ -65,7 +65,8 @@ def run_calibration(ctx: Ctx, task_dir: Path, agent: str, model: str, trials: in
     out = ctx.path("raw", "calibration", task_dir.name, f"{agent}-{model}{tag}", ".keep").parent
     shutil.rmtree(out, ignore_errors=True)
     job = harbor_run.run_job(task_dir, agent, out, k=trials, model=f"anthropic/{model}",
-                             n=parallel, timeout=7200)
+                             n=parallel, timeout=7200,
+                             extra=["--agent-setup-timeout-multiplier", "4"])
     rows = _trial_record(job, model)
     scored = [r for r in rows if r["reward"] is not None]
     passes = sum(1 for r in scored if r["reward"] == 1.0)
