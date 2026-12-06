@@ -21,7 +21,7 @@ FAILED tests/test_context_normalized_args.py::test_extra_args_not_included - ...
 FAILED tests/test_context_normalized_args.py::test_group_and_subcommand_contexts_are_separate
 FAILED tests/test_context_normalized_args.py::test_unparsed_context_returns_empty_list
 FAILED tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_and_returns_new_list
-39 failed, 1 passed in 0.32s
+39 failed, 1 passed in 0.42s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -42,4 +42,4 @@ FAILED tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_a
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.91s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.19s

@@ -22,7 +22,7 @@ FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
 FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
 FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
 FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
-26 failed, 3 passed in 0.27s
+26 failed, 3 passed in 0.31s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -43,4 +43,4 @@ FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_tru
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.03s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.47s

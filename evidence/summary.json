@@ -9,7 +9,7 @@
  },
  "tasks": [
   {
-   "cost_usd": 1.3857,
+   "cost_usd": 0.3169,
    "failure": "",
    "id": "async-command-callbacks",
    "ok": true,
@@ -30,7 +30,7 @@
    "repairs": 0
   },
   {
-   "cost_usd": 0.3194,
+   "cost_usd": 0,
    "failure": "",
    "id": "envvar-in-errors",
    "ok": true,
@@ -49,6 +49,12 @@
    "id": "context-normalized-args",
    "ok": true,
    "repairs": 1
+  }
+ ],
+ "not_built": [
+  {
+   "id": "help-preserve-newlines",
+   "reason": "not built: the target of 5 accepted tasks was reached first"
   }
  ]
 }

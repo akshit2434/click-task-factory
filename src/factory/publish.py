@@ -25,8 +25,11 @@ def card_for(run: Path, tid: str, calib: dict[str, Any] | None) -> dict[str, Any
     sec = g.get("second_solution", {}).get("data", {})
     judges = g.get("alignment_judges", {}).get("data", {}).get("verdicts", {})
     run_json = json.loads((run / "run.json").read_text())
-    cost = round(sum(c["cost_usd"] for c in run_json["calls"]
-                     if f":{tid}:" in c["label"] or c["label"].endswith(f":{tid}")), 4)
+    seen: dict[str, float] = {}
+    for c in run_json["calls"]:  # one price per distinct call, even if a run replayed it later
+        if f":{tid}:" in c["label"] or c["label"].endswith(f":{tid}"):
+            seen[c.get("key") or c["label"]] = c["cost_usd"]
+    cost = round(sum(seen.values()), 4)
     return {
         "id": tid, "title": cand["title"], "category": cand["category"], "levers": cand["levers"],
         "base_commit": config.BASE_COMMIT, "issue_refs": cand["issue_refs"],

@@ -20,7 +20,7 @@ FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_cho
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
 FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
-35 failed, 2 passed in 0.68s
+35 failed, 2 passed in 0.79s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -41,4 +41,4 @@ FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.02s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.03s

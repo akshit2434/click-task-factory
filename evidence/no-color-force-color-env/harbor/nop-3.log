@@ -20,7 +20,7 @@ FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_hon
 FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_no_color
 FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stdout]
 FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stderr]
-21 failed, 21 passed in 0.16s
+21 failed, 21 passed in 0.23s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -41,4 +41,4 @@ FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_strea
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.85s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.98s

@@ -1,0 +1,109 @@
+{
+ "agent": "claude-code",
+ "cost_usd": 0.3011,
+ "infra_retries": [
+  {
+   "error": "{'exception_type': 'NetworkConnectionError', 'exception_message': 'Command failed (exit 1): set -euo pipefail; if command -v apk &> /dev/null; then  npm install",
+   "trial": "envvar-in-errors__MCkkoyv"
+  }
+ ],
+ "key": "4db77bfa96de84d8233f9ec7",
+ "label": "calibrate:envvar-in-errors:claude-code:claude-sonnet-5-5",
+ "mean_reward": 0.987,
+ "model": "claude-sonnet-5-5",
+ "n_infra_errors": 0,
+ "n_scored": 3,
+ "n_trials": 3,
+ "pass_at_1": 0.667,
+ "task": "envvar-in-errors",
+ "task_hash": "87728d18673fd6da4581",
+ "trials": [
+  {
+   "cost_usd": 0.125,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 192183,
+    "input": 211306,
+    "output": 5803
+   },
+   "trial": "envvar-in-errors__kg4BnHq",
+   "verifier": "f2p 26/26  p2p 2437/2437  reward 1.0"
+  },
+  {
+   "cost_usd": 0.1033,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 128681,
+    "input": 140408,
+    "output": 6108
+   },
+   "trial": "envvar-in-errors__mjXVJg3",
+   "verifier": "f2p 26/26  p2p 2437/2437  reward 1.0"
+  },
+  {
+   "cost_usd": 0.0728,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 0.9615384615384616,
+   "tokens": {
+    "cache": 112208,
+    "input": 121840,
+    "output": 3749
+   },
+   "trial": "envvar-in-errors__Vwv5UeY",
+   "verifier": "f2p 25/26  p2p 2437/2437  reward 0.9615384615384616"
+  }
+ ]
+}

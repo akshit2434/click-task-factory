@@ -25,7 +25,7 @@
   "has_changelog": true
  },
  "tests": {
-  "fail_to_pass": 27,
+  "fail_to_pass": 28,
   "pass_to_pass": 2436
  },
  "harbor": {
@@ -52,19 +52,10 @@
   "leaks": []
  },
  "mutation": {
-  "killed": 22,
+  "killed": 23,
   "total": 23,
-  "score": 0.957,
-  "survivors": [
-   {
-    "file": "src/click/decorators.py",
-    "line": 107,
-    "kind": "if-negate",
-    "before": "if ensure:",
-    "after": "if not ensure:",
-    "verdict": "stated"
-   }
-  ]
+  "score": 1.0,
+  "survivors": []
  },
  "breakers": {
   "caught": 4,
@@ -122,7 +113,7 @@
    "uncovered": []
   },
   "sonnet": {
-   "overspecification": 2,
+   "overspecification": 1,
    "underspecification": 2,
    "uncovered": []
   }
@@ -139,7 +130,7 @@
   {
    "action": "rewrite tests",
    "blame": "test",
-   "failure": "behaviours the spec states but no test checks: A decorator made with make_pass_decorator on an async def function must pass the found object as the first argument and return the coroutine's result, and must not raise an error when the object is present.",
+   "failure": "behaviours the spec states but no test checks: A decorator made with make_pass_decorator using ensure=True must still create and pass a new object as the extra first argument when the context has no object, the same as today.",
    "gate": "mutation_gaps",
    "n": 2,
    "note": ""
@@ -147,5 +138,5 @@
  ],
  "manual_fixes": [],
  "calibration": null,
- "cost_usd": 2.0728
+ "cost_usd": 2.3833
 }

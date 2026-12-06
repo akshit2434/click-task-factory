@@ -1,12 +1,12 @@
 agent: nop
 trial: 2
 reward: 0.0
-verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+verifier: f2p 0/28  p2p 2436/2436  reward 0.0
 
 --- end of pytest-feature.log ---
 ", line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <coroutine object test_group_and_subcommand_use_different_event_loops.<locals>.sub at 0x7fc1d2945f20>
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <coroutine object test_group_and_subcommand_use_different_event_loops.<locals>.sub at 0x7dd465a3d080>
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +---------------- 2 ----------------
@@ -20,7 +20,7 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
     | Traceback (most recent call last):
     |   File "/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <coroutine object test_get_current_context_inside_async_subcommand.<locals>.sub at 0x7fc1d2038580>
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <coroutine object test_get_current_context_inside_async_subcommand.<locals>.sub at 0x7dd466356a40>
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +------------------------------------
@@ -44,4 +44,4 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.03s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.38s

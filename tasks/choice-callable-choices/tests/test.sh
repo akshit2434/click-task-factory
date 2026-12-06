@@ -9,12 +9,16 @@ git clean -fdq tests
 rm -f /app/conftest.py
 cp /tests/test_choice_callable_choices.py tests/test_choice_callable_choices.py
 export PYTHONPATH=/tests
+# Load only the plugin we name. Without this, a pytest plugin installed by the agent through an
+# entry point would load by itself and could rewrite test outcomes. The config file is pinned
+# for the same reason (a new pytest.ini or tox.ini in the repo must not win).
+export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 # Existing tests and feature tests run in separate pytest processes. A failing solution can leak
 # warnings from a feature test (for example a coroutine that is never awaited); that must not
 # turn an unrelated existing test red.
-HARBOR_REPORT=/logs/verifier/report-existing.json pytest -p harbor_report -p no:cacheprovider -q tests \
+HARBOR_REPORT=/logs/verifier/report-existing.json pytest -c pyproject.toml -p harbor_report -p no:cacheprovider -q tests \
   --ignore=tests/test_choice_callable_choices.py > /logs/verifier/pytest-existing.log 2>&1
-HARBOR_REPORT=/logs/verifier/report-feature.json pytest -p harbor_report -p no:cacheprovider -q \
+HARBOR_REPORT=/logs/verifier/report-feature.json pytest -c pyproject.toml -p harbor_report -p no:cacheprovider -q \
   tests/test_choice_callable_choices.py > /logs/verifier/pytest-feature.log 2>&1
 python /tests/grade.py /logs/verifier/report-existing.json /logs/verifier/report-feature.json \
   || echo 0 > /logs/verifier/reward.txt

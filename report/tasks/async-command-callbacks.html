@@ -17,10 +17,10 @@ code{background:#eceff4;padding:1px 4px}
 
 <h2>Checks</h2>
 <table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>
-<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>22/23 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
+<tr><td>alignment_judges</td><td class="ok">pass</td><td></td></tr><tr><td>breakers</td><td class="ok">pass</td><td></td></tr><tr><td>fail_to_pass</td><td class="ok">pass</td><td>28 fail-to-pass, 2436 pass-to-pass (2 of them new guards)</td></tr><tr><td>harbor_lint</td><td class="ok">pass</td><td></td></tr><tr><td>harbor_nop_oracle</td><td class="ok">pass</td><td></td></tr><tr><td>leak_check</td><td class="ok">pass</td><td></td></tr><tr><td>mutation</td><td class="ok">pass</td><td>23/23 killed</td></tr><tr><td>name_check</td><td class="ok">pass</td><td></td></tr><tr><td>patch_shape</td><td class="ok">pass</td><td></td></tr><tr><td>second_solution</td><td class="ok">pass</td><td>independent solution passes all tests</td></tr>
 </table>
 <p>Harbor: nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. Lint ignored rules: [&#39;shared-verifier&#39;].
-Mutation 22/23. Breakers caught 4/4.</p>
+Mutation 23/23. Breakers caught 4/4.</p>
 
 <h2>Repairs</h2>
 <table><tr><th>#</th><th>Gate</th><th>Blame</th><th>Action</th><th>Failure</th></tr>
@@ -34,11 +34,10 @@ ction(*args)
   |     config._ensure_unconfigure()
   |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/config/__init__.py&#34;, line 1131, in _ensure_unconfigure
   |     self._cleanup_stack.close()
-  |   File &#34;/usr/local/lib/pytho</pre></td></tr><tr><td>2</td><td>mutation_gaps</td><td>test</td><td>rewrite tests</td><td><pre>behaviours the spec states but no test checks: A decorator made with make_pass_decorator on an async def function must pass the found object as the first argument and return the coroutine&#39;s result, and must not raise an error when the object is present.</pre></td></tr></table>
+  |   File &#34;/usr/local/lib/pytho</pre></td></tr><tr><td>2</td><td>mutation_gaps</td><td>test</td><td>rewrite tests</td><td><pre>behaviours the spec states but no test checks: A decorator made with make_pass_decorator using ensure=True must still create and pass a new object as the extra first argument when the context has no object, the same as today.</pre></td></tr></table>
 
 <h2>Mutation survivors</h2>
-<table><tr><th>File</th><th>Line</th><th>Kind</th><th>Before</th><th>After</th><th>Triage</th></tr>
-<tr><td>src/click/decorators.py</td><td>107</td><td>if-negate</td><td><code>if ensure:</code></td><td><code>if not ensure:</code></td><td>stated</td></tr></table>
+<p>None.</p>
 
 <h2>Breakers</h2>
 <table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
@@ -622,6 +621,11 @@ class Thing:
         self.value = value
 
 
+class Store:
+    def __init__(self):
+        self.items = []
+
+
 def test_async_command_output_and_return_value(runner):
     &#34;&#34;&#34;R1&#34;&#34;&#34;
 
@@ -806,8 +810,15 @@ def test_sync_command_behaviour_unchanged(runner):
         click.pass_obj,
         pass_meta_key(&#34;k&#34;),
         click.make_pass_decorator(Thing),
+        click.make_pass_decorator(Store, ensure=True),
     ],
-    ids=[&#34;pass_context&#34;, &#34;pass_obj&#34;, &#34;pass_meta_key&#34;, &#34;make_pass_decorator&#34;],
+    ids=[
+        &#34;pass_context&#34;,
+        &#34;pass_obj&#34;,
+        &#34;pass_meta_key&#34;,
+        &#34;make_pass_decorator&#34;,
+        &#34;make_pass_decorator-ensure&#34;,
+    ],
 )
 def test_pass_decorators_keep_coroutine_function(decorator):
     &#34;&#34;&#34;R6&#34;&#34;&#34;
@@ -824,8 +835,9 @@ def test_pass_decorators_keep_coroutine_function(decorator):
         (click.pass_context, &#34;ctx&#34;),
         (click.pass_obj, &#34;thing&#34;),
         (pass_meta_key(&#34;k&#34;), &#34;meta-value&#34;),
+        (click.make_pass_decorator(Thing), &#34;thing&#34;),
     ],
-    ids=[&#34;pass_context&#34;, &#34;pass_obj&#34;, &#34;pass_meta_key&#34;],
+    ids=[&#34;pass_context&#34;, &#34;pass_obj&#34;, &#34;pass_meta_key&#34;, &#34;make_pass_decorator&#34;],
 )
 def test_pass_decorators_on_async_receive_extra_argument(decorator, expected):
     &#34;&#34;&#34;R6&#34;&#34;&#34;
@@ -850,47 +862,21 @@ def test_pass_decorators_on_async_receive_extra_argument(decorator, expected):
         assert first == &#34;meta-value&#34;
 
 
-def test_make_pass_decorator_async_direct_invoke_passes_object_and_returns_result():
-    &#34;&#34;&#34;R6: make_pass_decorator on async def gets the found object first and
-    invoke returns the awaited result, not a coroutine.&#34;&#34;&#34;
-    pass_thing = click.make_pass_decorator(Thing)
-    thing = Thing(&#34;t&#34;)
+def test_make_pass_decorator_ensure_creates_object_for_async_callback():
+    &#34;&#34;&#34;R6: ensure=True still creates and passes a new object when ctx has none&#34;&#34;&#34;
+    pass_store = click.make_pass_decorator(Store, ensure=True)
 
-    @pass_thing
-    async def f(obj, extra):
+    @click.command()
+    @pass_store
+    async def cli(store):
         await asyncio.sleep(0)
-        return obj, extra
+        store.items.append(&#34;x&#34;)
+        return store, click.get_current_context().obj
 
-    with click.Context(click.Command(&#34;x&#34;), obj=thing) as ctx:
-        rv = ctx.invoke(f, extra=&#34;e&#34;)
-
-    assert not inspect.iscoroutine(rv)
-    assert rv[0] is thing
-    assert rv[1] == &#34;e&#34;
-
-
-def test_make_pass_decorator_async_subcommand_finds_object_from_parent(runner):
-    &#34;&#34;&#34;R6: async subcommand with make_pass_decorator finds the object set by
-    the group and runs without error.&#34;&#34;&#34;
-    pass_thing = click.make_pass_decorator(Thing)
-
-    @click.group()
-    @click.pass_context
-    async def cli(ctx):
-        ctx.obj = Thing(&#34;db&#34;)
-
-    @cli.command()
-    @click.argument(&#34;n&#34;, type=int)
-    @pass_thing
-    async def sub(thing, n):
-        await asyncio.sleep(0)
-        click.echo(f&#34;value={thing.value}&#34;)
-        return f&#34;{thing.value}:{n}&#34;
-
-    result = runner.invoke(cli, [&#34;sub&#34;, &#34;3&#34;], standalone_mode=False)
-    assert result.exception is None
-    assert result.output == &#34;value=db\n&#34;
-    assert result.return_value == &#34;db:3&#34;
+    store, obj = cli.main([], standalone_mode=False)
+    assert isinstance(store, Store)
+    assert store.items == [&#34;x&#34;]
+    assert obj is store
 
 
 def test_ctx_invoke_and_forward_async_command():
@@ -1053,12 +1039,12 @@ def test_invoke_async_callback_inside_running_loop_raises_runtime_error():
 <h3>nop-1.log</h3><pre>agent: nop
 trial: 1
 reward: 0.0
-verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+verifier: f2p 0/28  p2p 2436/2436  reward 0.0
 
 --- end of pytest-feature.log ---
 &#34;, line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x76a5594d1f20&gt;
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x76530939a8e0&gt;
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +---------------- 2 ----------------
@@ -1072,7 +1058,7 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
     | Traceback (most recent call last):
     |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py&#34;, line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x76a558bc8580&gt;
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x765309d62a40&gt;
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +------------------------------------
@@ -1096,16 +1082,16 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.70s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.01s
 </pre><h3>nop-2.log</h3><pre>agent: nop
 trial: 2
 reward: 0.0
-verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+verifier: f2p 0/28  p2p 2436/2436  reward 0.0
 
 --- end of pytest-feature.log ---
 &#34;, line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x7fc1d2945f20&gt;
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x7dd465a3d080&gt;
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +---------------- 2 ----------------
@@ -1119,7 +1105,7 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
     | Traceback (most recent call last):
     |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py&#34;, line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x7fc1d2038580&gt;
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x7dd466356a40&gt;
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +------------------------------------
@@ -1143,16 +1129,16 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.03s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.38s
 </pre><h3>nop-3.log</h3><pre>agent: nop
 trial: 3
 reward: 0.0
-verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+verifier: f2p 0/28  p2p 2436/2436  reward 0.0
 
 --- end of pytest-feature.log ---
 &#34;, line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x70eb02b6df20&gt;
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_group_and_subcommand_use_different_event_loops.&lt;locals&gt;.sub at 0x7d9474d2b6b0&gt;
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +---------------- 2 ----------------
@@ -1166,7 +1152,7 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
     | Traceback (most recent call last):
     |   File &#34;/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py&#34;, line 67, in collect_unraisable
     |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
-    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x70eb02248580&gt;
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: &lt;coroutine object test_get_current_context_inside_async_subcommand.&lt;locals&gt;.sub at 0x7d94756b6a40&gt;
 Enable tracemalloc to get traceback where the object was allocated.
 See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
     +------------------------------------
@@ -1190,15 +1176,15 @@ See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warn
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.92s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.10s
 </pre><h3>oracle-1.log</h3><pre>agent: oracle
 trial: 1
 reward: 1.0
-verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+verifier: f2p 28/28  p2p 2436/2436  reward 1.0
 
 --- end of pytest-feature.log ---
-.............................                                            [100%]
-29 passed in 0.10s
+..............................                                           [100%]
+30 passed in 0.09s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -1219,15 +1205,15 @@ verifier: f2p 27/27  p2p 2436/2436  reward 1.0
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.91s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.97s
 </pre><h3>oracle-2.log</h3><pre>agent: oracle
 trial: 2
 reward: 1.0
-verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+verifier: f2p 28/28  p2p 2436/2436  reward 1.0
 
 --- end of pytest-feature.log ---
-.............................                                            [100%]
-29 passed in 0.07s
+..............................                                           [100%]
+30 passed in 0.10s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -1248,15 +1234,15 @@ verifier: f2p 27/27  p2p 2436/2436  reward 1.0
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.79s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.04s
 </pre><h3>oracle-3.log</h3><pre>agent: oracle
 trial: 3
 reward: 1.0
-verifier: f2p 27/27  p2p 2436/2436  reward 1.0
+verifier: f2p 28/28  p2p 2436/2436  reward 1.0
 
 --- end of pytest-feature.log ---
-.............................                                            [100%]
-29 passed in 0.07s
+..............................                                           [100%]
+30 passed in 0.09s
 
 --- end of pytest-existing.log ---
 ...................................................................... [ 52%]
@@ -1277,6 +1263,6 @@ verifier: f2p 27/27  p2p 2436/2436  reward 1.0
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
 ...........                                                              [100%]
-2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.79s
+2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.96s
 </pre>
 </main>

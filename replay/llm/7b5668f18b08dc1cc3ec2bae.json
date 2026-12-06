@@ -1,0 +1,43 @@
+{
+ "cost_usd": 0.00657,
+ "key": "7b5668f18b08dc1cc3ec2bae",
+ "label": "triage:envvar-in-errors:claude-sonnet-5-5",
+ "model": "claude-sonnet-5-5",
+ "request": {
+  "effort": "low",
+  "max_tokens": 1500,
+  "model": "claude-sonnet-5-5",
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "reasoning": {
+     "type": "string"
+    },
+    "verdict": {
+     "enum": [
+      "fair_failure",
+      "spec_gap",
+      "test_problem",
+      "unclear"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "verdict",
+    "reasoning"
+   ],
+   "type": "object"
+  },
+  "system": "You work on a pipeline that builds benchmark tasks for AI coding agents from the Python library pallets/click, release 8.5.1 (Python 3.12, pytest). A task is a feature request written like a good GitHub issue, plus hidden tests that check it. Agents will be graded on whether their change passes the tests, so the text and the tests must be fair and exact.\n\nWrite simple, direct English that non-native speakers can follow. No marketing words (\"robust\", \"seamless\", \"comprehensive\", \"powerful\"), no emoji, no em dashes, no filler such as \"In this task you will\". Never use bullet lists to say what one sentence can say.\n",
+  "user": "A coding agent worked on the feature request below and its solution failed some hidden tests. Decide whether the failure is fair.\n\n- fair_failure: the request states the behaviour the failing tests check, and the agent did not implement it (or broke old behaviour).\n- spec_gap: the failing tests check something the request does not state or states ambiguously.\n- test_problem: the failing tests look wrong or contradict the request.\n- unclear: the output is not enough to tell.\n\nAnswer from the request text and the failure output only. One short reasoning paragraph.\n\n# Feature request\nWhen an option gets a bad value from an environment variable, click 8.5.1 reports it as if the user typed the option. For example `Invalid value for '--port': 'abc' is not a valid integer.` is confusing when the user never passed `--port` and the value really came from `APP_PORT` set in a shell profile. I would like an opt-in setting that makes the error say which environment variable gave the value.\n\nPlease add a context setting `show_envvar_in_errors`. It is a new keyword argument of `Context` (type `bool | None`, default `None`) and is stored as the attribute `Context.show_envvar_in_errors`. Like `show_default`, a value of `None` inherits the parent context's value, so a setting on a group applies to all its subcommands. On a root context, `None` is stored as `False`. It can be set through `context_settings` or passed as an extra keyword to `main()`.\n\nWhen the setting is `True` and a `BadParameter` is raised while processing a parameter whose value source is `ParameterSource.ENVIRONMENT`, the parameter hint in the formatted message gets the suffix `(from env var 'NAME')`, separated by one space, where `NAME` is the variable that actually supplied the value. This covers errors from type conversion and from parameter callbacks, for both options and arguments. The suffix is part of `format_message()` and of the printed error; `e.message` is not changed. The exception stays `BadParameter` and the exit code stays 2.\n\nWith the setting off (the default), or for values from any other source, messages are exactly as in 8.5.1.\n\n## Examples\n\n```python\n@click.command(context_settings={\"show_envvar_in_errors\": True})\n@click.option(\"--port\", type=int, envvar=\"APP_PORT\")\ndef serve(port):\n    click.echo(port)\n```\n\nRunning `serve` with `APP_PORT=abc` exits with code 2 and prints:\n\n```\nError: Invalid value for '--port' (from env var 'APP_PORT'): 'abc' is not a valid integer.\n```\n\nRunning `serve --port abc` (with or without `APP_PORT` set) still prints `Error: Invalid value for '--port': 'abc' is not a valid integer.`\n\nAutomatic env var names are reported too:\n\n```python\n@click.command()\n@click.option(\"--port\", type=int)\ndef serve(port):\n    pass\n\nrunner.invoke(serve, [], auto_envvar_prefix=\"APP\",\n              show_envvar_in_errors=True, env={\"APP_PORT\": \"abc\"})\n# output contains: Invalid value for '--port' (from env var 'APP_PORT'): 'abc' is not a valid integer.\n```\n\nFor a subcommand `run` of a group with prefix `APP`, the reported name is `APP_RUN_PORT`.\n\n## Edge cases\n\n| Case | Result |\n| --- | --- |\n| `envvar` is a list | Name the first non-empty variable, the one whose value was used. |\n| Explicit `envvar` is unset or empty and the auto env var supplied the value | Name the auto env var. |\n| Option also has `show_envvar=True` | The suffix replaces the usual `(env var: ...)` list, so only `(from env var 'NAME')` appears. |\n| Value from command line, prompt, `default_map` or default | No suffix. |\n| `BadParameter` raised with an explicit `param_hint` | The given hint is used unchanged, no suffix. |\n| `MissingParameter` | Unchanged, no suffix. |\n| Setting `False` on a subcommand while the parent has `True` | The subcommand's own `False` wins. |\n| Argument with `envvar=\"SRC\"` and a bad value | `Invalid value for 'SRC' (from env var 'SRC'): ...` using the argument's normal hint. |\n\n\n# Result of one trial (1 of 3 trials scored below 1.0)\nreward: 0.9615384615384616\nverifier line: f2p 25/26  p2p 2437/2437  reward 0.9615384615384616\nfailing tests (first ones): ['tests/test_chain.py::test_group_chaining', 'tests/test_termui.py::test_getchar_windows[True-h]', 'tests/test_termui.py::test_getchar_windows[True-H]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xe9]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xc0]', 'tests/test_termui.py::test_getchar_windows[True- ]', 'tests/test_termui.py::test_getchar_windows[True-\\\\u5b57]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xe0H]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xe0R]', 'tests/test_termui.py::test_getchar_windows[False-h]', 'tests/test_termui.py::test_getchar_windows[False-H]', 'tests/test_termui.py::test_getchar_windows[False-\\\\xe9]', 'tests/test_termui.py::test_getchar_windows[False-\\\\xc0]', 'tests/test_termui.py::test_getchar_windows[False- ]', 'tests/test_termui.py::test_getchar_windows[False-\\\\u5b57]']\nerror: none\n"
+ },
+ "seconds": 4.8,
+ "text": "{\"verdict\":\"unclear\",\"reasoning\":\"The verifier shows f2p 25/26 (one feature test failed) and p2p 2437/2437 (no regressions). The listed failing tests (test_group_chaining, test_getchar_windows) are unrelated to the feature, and they appear to be pass-to-pass tests that are not counted as failed since p2p is full. The actual failing f2p test is not shown, and the error field is empty. We cannot tell which behaviour failed or whether the request states it, so no fair judgment is possible.\"}",
+ "usage": {
+  "cache_read": 0,
+  "cache_write": 0,
+  "input": 2394,
+  "output": 178
+ }
+}

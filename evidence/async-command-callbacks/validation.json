@@ -6,20 +6,19 @@
      "opus": {
       "open_tests": [],
       "overspecification": 1,
-      "reasoning": "Every requirement R1 to R11 has at least one test. R1 is checked by test_async_command_output_and_return_value. R2 by the ctx.invoke add test. R3 by the group, chain and invoke_without_command tests. R4 by the result_callback= argument test and the chained mixed sync/async test. R5 by the coroutine-object and plain sync tests. R6 by the parametrized decorator tests plus the two make_pass_decorator tests. R7 by test_ctx_invoke_and_forward_async_command. R8 by the propagation tests and the standalone exit-code tests. R9 by the ctx.exit and Abort tests. R10 by the two get_current_context tests. R11 by the distinct-loop test and the running-loop RuntimeError test. The assertions use only values the request states or that follow from existing click behaviour: example outputs, exit codes 1, 2 and 3, 'Aborted!', the exception message appearing in output, identity of the propagated exception, and forward reusing the caller's params (count=3 gives 6). The chained result callback test depends on awaiting inside the existing result_callback composition. The request states this outcome explicitly in its edge-case table, so it is not hidden. The RuntimeError test checks only the type, as the request says. No test depends on wording, naming or ordering the request leaves open.",
+      "reasoning": "Every assertion follows from the request or from click 8.5.1 behaviour that the request says stays the same. R1 is covered by test_async_command_output_and_return_value, which matches the first example exactly. R2 is covered by test_context_invoke_async_function_with_args_and_kwargs, which passes positional and keyword arguments through invoke. R3 is covered by the group, chain and invoke_without_command tests. Click already passes the group return value to the result callback when invoke_without_command=True, and the edge-case table states this. R4 is covered by the result_callback= argument test and by the mixed sync/async chained test (x123), which the edge-case table describes. R5 is covered by the coroutine-object test, which checks that the object is returned unchanged and never run, and by the sync regression test. R6 is covered by the parametrized iscoroutinefunction test over all listed decorators, the extra-argument test and the ensure=True test. ensure_object setting ctx.obj is existing click behaviour. R7 is covered by the invoke/forward test; forward reuses ctx.params, which is existing behaviour. R8 is covered by identity checks on the propagated exceptions and by the exit codes 2 and 1 with the message in the output, which is standard click error formatting. R9 is covered by the ctx.exit(3) and Abort tests; 'Aborted!' is stated in the request. R10 is covered by the get_current_context tests on a command and a subcommand. R11 is covered by the distinct-loop test, where both loops stay referenced so the identity check is sound, and by the running-loop RuntimeError test, which checks only the exception type as the request says. No test depends on exact wording that the request leaves open, and no requirement lacks a test.",
       "uncovered_requirements": [],
       "underspecification": 1
      },
      "sonnet": {
       "open_tests": [
-       "test_group_and_subcommand_use_different_event_loops",
-       "test_async_click_errors_in_standalone_mode",
-       "test_pass_decorators_on_async_receive_extra_argument",
+       "test_make_pass_decorator_ensure_creates_object_for_async_callback",
        "test_pass_decorators_keep_coroutine_function",
+       "test_async_click_errors_in_standalone_mode",
        "test_async_abort_prints_aborted"
       ],
-      "overspecification": 2,
-      "reasoning": "All requirements R1-R11 have at least one test. Most assertions follow from the request. Some points are open or slightly beyond it.\n\ntest_group_and_subcommand_use_different_event_loops: it asserts `loops[0] is not loops[1]`. A loop that was created, closed and garbage collected could in theory be reused at the same identity, but this is unlikely. The request says the loops are separate, so the assertion is fair.\n\ntest_async_click_errors_in_standalone_mode: it asserts `exc.message in result.output`. The request only gives the exit codes, not the output text, though this matches normal click sync behaviour, so it is mild.\n\ntest_async_abort_prints_aborted: the request says \"Aborted!\" with exit code 1, so this is fine.\n\ntest_pass_decorators_on_async_receive_extra_argument: it calls `ctx.invoke(wrapped, extra=\"e\")` with a keyword argument and assumes pass_meta_key reads `ctx.meta[\"k\"]`. The request says pass_meta_key keeps working and receives the same extra first argument as today, so this is acceptable.\n\ntest_pass_decorators_keep_coroutine_function: it applies `pass_meta_key(\"k\")` and `make_pass_decorator(Thing)` and checks `inspect.iscoroutinefunction`. This follows from the request. Using `pass_meta_key` imported from `click.decorators` is existing API.\n\ntest_invoke_async_callback_inside_running_loop_raises_runtime_error: the request states that RuntimeError is raised. There is a filterwarnings guard for the un-awaited coroutine warning, so it is fine.\n\ntest_sync_callback_returning_coroutine_object_is_unchanged: it matches the request.\n\nThere is little underspecification. The request is explicit on the key behaviours: new loop per callback, awaited results chained, and the exceptions that propagate.",
+      "overspecification": 1,
+      "reasoning": "Nearly every assertion follows from the request, and every requirement R1-R11 has at least one test, so uncovered_requirements is empty. Overspecification is low. Underspecification is small but real.\n\ntest_make_pass_decorator_ensure_creates_object_for_async_callback: the request never mentions `ensure=True`. It also does not say that `ctx.obj` is set to the created object. The test asserts `obj is store`, which relies on today's sync behaviour, which a reader could infer from 'works as today'. It also calls `cli.main([])` and reads `click.get_current_context().obj`, which is fine.\n\ntest_pass_decorators_keep_coroutine_function: the request says a decorator applied to an async def function must keep it a coroutine function. The test also applies `pass_meta_key(\"k\")` and imports it from `click.decorators`, which the request does not name directly. The request does say `pass_meta_key`, and the import path is a real location. `pass_meta_key` is also never exported at top level. This is a minor unstated detail.\n\ntest_async_click_errors_in_standalone_mode: `exc.message in result.output` relies on how click prints errors. The request says only 'handled exactly as for sync', so this is derivable.\n\ntest_async_abort_prints_aborted: `\"Aborted!\" in result.output` follows from the edge-case table.\n\ntest_invoke_async_callback_inside_running_loop_raises_runtime_error: the request says RuntimeError, and the test does not check the message. The `filterwarnings` mark handles the un-awaited coroutine warning, and that is test-side only.\n\ntest_group_and_subcommand_use_different_event_loops: this follows from the request text ('do not share a loop').\n\nThe test that nests `ctx.invoke(target, count=5)` and `ctx.forward(target)` follows from R7 and the request.",
       "uncovered_requirements": [],
       "underspecification": 2
      }
@@ -76,7 +75,7 @@
   "fail_to_pass": {
    "data": {
     "base_runs": 3,
-    "f2p": 27,
+    "f2p": 28,
     "f2p_ids": [
      "tests/test_async_command_callbacks.py::test_async_abort_prints_aborted",
      "tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[click-exception]",
@@ -96,18 +95,19 @@
      "tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops",
      "tests/test_async_command_callbacks.py::test_invoke_async_callback_inside_running_loop_raises_runtime_error",
      "tests/test_async_command_callbacks.py::test_invoke_without_command_async_group_result_goes_to_result_callback",
-     "tests/test_async_command_callbacks.py::test_make_pass_decorator_async_direct_invoke_passes_object_and_returns_result",
-     "tests/test_async_command_callbacks.py::test_make_pass_decorator_async_subcommand_finds_object_from_parent",
+     "tests/test_async_command_callbacks.py::test_make_pass_decorator_ensure_creates_object_for_async_callback",
+     "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[make_pass_decorator-ensure]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[make_pass_decorator]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_context]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_meta_key]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_keep_coroutine_function[pass_obj]",
+     "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[make_pass_decorator]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_context]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_meta_key]",
      "tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_obj]"
     ],
     "failed_with_patch": [],
-    "feature_tests": 29,
+    "feature_tests": 30,
     "flaky_at_base": [],
     "patched_runs": 3,
     "regression_count": 0,
@@ -117,7 +117,7 @@
      "tests/test_async_command_callbacks.py::test_sync_command_behaviour_unchanged"
     ]
    },
-   "detail": "27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)",
+   "detail": "28 fail-to-pass, 2436 pass-to-pass (2 of them new guards)",
    "name": "fail_to_pass",
    "passed": true
   },
@@ -162,27 +162,13 @@
   },
   "mutation": {
    "data": {
-    "killed": 22,
-    "score": 0.957,
-    "stated_gaps": [
-     "A decorator made with make_pass_decorator using ensure=True must still create and pass a new object as the extra first argument when the context has no object, the same as today."
-    ],
-    "survivors": [
-     {
-      "after": "if not ensure:",
-      "before": "if ensure:",
-      "behaviour": "A decorator made with make_pass_decorator using ensure=True must still create and pass a new object as the extra first argument when the context has no object, the same as today.",
-      "file": "src/click/decorators.py",
-      "id": "src/click/decorators.py:107:if-negate:264",
-      "killed": false,
-      "kind": "if-negate",
-      "line": 107,
-      "verdict": "stated"
-     }
-    ],
+    "killed": 23,
+    "score": 1.0,
+    "stated_gaps": [],
+    "survivors": [],
     "total": 23
    },
-   "detail": "22/23 killed",
+   "detail": "23/23 killed",
    "name": "mutation",
    "passed": true
   },
@@ -202,6 +188,7 @@
      "decorators",
      "default",
      "echo",
+     "ensure",
      "get_current_context",
      "group",
      "invoke_without_command",
@@ -275,7 +262,7 @@
   {
    "action": "rewrite tests",
    "blame": "test",
-   "failure": "behaviours the spec states but no test checks: A decorator made with make_pass_decorator on an async def function must pass the found object as the first argument and return the coroutine's result, and must not raise an error when the object is present.",
+   "failure": "behaviours the spec states but no test checks: A decorator made with make_pass_decorator using ensure=True must still create and pass a new object as the extra first argument when the context has no object, the same as today.",
    "gate": "mutation_gaps",
    "n": 2,
    "note": ""
