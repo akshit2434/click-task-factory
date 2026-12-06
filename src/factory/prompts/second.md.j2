@@ -1,0 +1,10 @@
+You are a developer using click 8.5.1 (the checkout in the current directory). Implement the feature request below, exactly as written. Nobody has told you how; read the library source to find where it belongs.
+
+# Feature request
+{{ spec }}
+
+# How to work
+- Run tests with `./.factory-pytest.sh <pytest args>` (pytest in a Docker image with this folder mounted). All existing tests must keep passing: run `./.factory-pytest.sh tests -q -x` at the end.
+- Check your work with your own tests in `tests/test_scratch_feature.py` (thrown away afterwards).
+- Change only `src/click`, `docs/` and `CHANGES.md`. No new dependencies. No network.
+- When done, reply with one short paragraph.

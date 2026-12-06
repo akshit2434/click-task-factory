@@ -1,0 +1,33 @@
+Write the hidden pytest file for the feature request below. You see only the request and the public API of click 8.5.1. You do not see the solution, and you must not guess at its internals.
+
+# Feature request
+{{ spec }}
+
+# Requirements the request states
+{% for r in requirements %}- {{ r.id }}: {{ r.text }}
+{% endfor %}
+# Rules
+- File name will be `{{ filename }}`. Put everything in this one file. Import only public click names (from `click`, `click.testing`, `click.shell_completion`, `click.types`, `click.exceptions`) that exist in click 8.5.1 or that the request names.
+- Test through the public API only: `CliRunner().invoke(...)`, `Command.main(standalone_mode=False)`, public classes and functions, public attributes. Never read or set private attributes (names that start with an underscore). Never count calls or check call order.
+- Assert outcomes: exit code, output text, exception class, return value. Assert exact message text only where the request quotes it; otherwise assert that the message mentions the relevant name or value.
+- Cover every requirement R1 and up, each edge case and each error path in the request, and one or two tests that old behaviour is unchanged when the feature is not used. Many small focused tests (12 to 30). Each test checks something the others do not. No padding, no near-duplicates. Use `pytest.mark.parametrize` for value tables.
+- No network, no real terminal, no timing, no randomness, no dependence on the current directory or on environment variables you do not set with `monkeypatch` or the runner's `env=`. Use `tmp_path` if you need files.
+- Test names: `test_<what it checks>`, plain and specific. A short docstring or comment naming the requirement id (R3) is good.
+- Do not test things the request does not state. If the request does not decide something, do not test it.
+- Every test must be able to fail on a wrong implementation, and pass on every correct one.
+
+# Public API of click 8.5.1 (for names and signatures)
+{{ api }}
+
+# Style of an existing click test file (head of tests/test_basic.py)
+{{ style }}
+{% if feedback %}
+
+# Problems found in the previous version of this file (fix these)
+{{ feedback }}
+
+# Previous version
+```python
+{{ previous }}
+```
+{% endif %}

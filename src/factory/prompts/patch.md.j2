@@ -1,0 +1,17 @@
+You are an engineer on the click project (version 8.5.1). The checkout in the current directory is click at that release. Implement the feature request below.
+
+# Feature request
+{{ spec }}
+
+# How to work
+- Run tests with `./.factory-pytest.sh <pytest args>` (it runs pytest in the project's Docker image with this folder mounted). Run it on the whole suite at the start and at the end: `./.factory-pytest.sh tests -q -x`. All existing tests must still pass.
+- To check your work, write your own tests in a new file `tests/test_scratch_feature.py`. It is for you only and is thrown away.
+- Change only `src/click`, `docs/` and `CHANGES.md`. Follow click's conventions: full type hints (`import typing as t`, `collections.abc as cabc`); no new dependencies; wrap user-facing strings in `_()` and format with `.format()`; avoid conditional expressions (ternaries); add `:param:` lines and `.. versionadded:: 8.6` notes for new public API; add one bullet under "Version 8.6.0 Unreleased" in `CHANGES.md`; update the matching page in `docs/` (for example `docs/*.md`), wrapped at 80 columns.
+- New behaviour must be off by default or leave existing output unchanged.
+- Keep the change focused and small. Do not refactor unrelated code. Do not use the network.
+- When done, reply with a short summary of what you changed.
+{% if feedback %}
+
+# Problems found in an earlier attempt (fix these)
+{{ feedback }}
+{% endif %}

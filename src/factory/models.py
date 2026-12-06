@@ -77,3 +77,9 @@ class Adjudication(BaseModel):
     blame: Literal["test", "patch", "spec"]
     reasoning: str
     fix: str = Field(description="what to change, one or two sentences")
+
+
+class UpstreamCheck(BaseModel):
+    exists: Literal["yes", "partial", "no"]
+    evidence_quote: str = Field(description="one line copied from the source that implements it, or empty")
+    reasoning: str

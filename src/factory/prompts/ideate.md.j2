@@ -1,0 +1,47 @@
+Propose {{ n }} candidate features for click 8.5.1. Each must be a NEW feature or a change to existing behaviour that real click users have asked for or would clearly want. Bug fixes are out of scope.
+
+## Hard rules
+- The feature must not exist in click's main branch or any later release. If you are not sure, leave it out.
+- Testable with pytest and `click.testing.CliRunner` only: no real terminal, no network, no Windows-only code, no time or randomness.
+- Do not propose anything on the "rejected or left to add-ons" list, the "already upstream" list, or the "in flight" list below.
+- New behaviour must be off by default or must not change existing output.
+- Real change size: 2 to 4 source files, about 60 to 250 changed lines. No tiny one-liners, no giant rewrites.
+- Be different from each other: spread across the categories, modules and difficulty levers. Never propose five variants of "add an option".
+- Prefer features backed by an issue in the snapshot. A few you may invent from your own knowledge of click users' needs; then leave `issue_refs` empty.
+
+## Categories (use exactly one per candidate)
+{{ categories | join(", ") }}
+
+## Difficulty levers (name the ones a candidate uses)
+- reach_across_modules: one behaviour that must hold in 3 or more places (parsing, help output, completion)
+- existing_rules: must respect a rule click already has (command line beats env beats default)
+- backward_compat: new behaviour off by default, old output unchanged
+- multi_step_state: a later step depends on an earlier one (chained groups, context state)
+- error_paths: which error, in which order, with which exit code
+- edge_semantics: empty, unset, None, repeated values
+- size_of_change: more real code, not more words
+
+## Seeds (real demand, checked absent on main). Use them if good, and invent others.
+{% for s in seeds -%}
+- {{ s.name }} (issues {{ s.issues | join(", ") or "none" }}): {{ s.text }}
+{% endfor %}
+## Rejected by maintainers or left to add-ons (do not propose)
+{{ rejected | join("; ") }}
+
+## Already upstream (do not propose)
+{{ upstream | join("; ") }}
+
+## In flight upstream (avoid)
+{{ in_flight | join("; ") }}
+
+## Source modules in src/click (line counts)
+{{ modules }}
+
+## Issue snapshot (6 Dec 2026): number, title, thumbs-up, comments, labels
+{% for i in issues -%}
+#{{ i.number }} [{{ i.state }}] {{ i.title }} (+{{ i.plus_one }}, {{ i.comments }} comments{% if i.labels %}, {{ i.labels | join("/") }}{% endif %})
+{% endfor %}
+## Public API (names only, for reference)
+{{ api_names }}
+
+Score each candidate honestly from 1 to 5 for demand, realism, testability and difficulty (difficulty for a strong coding agent). In `not_upstream_note` say in one sentence why click main does not have it. `new_symbols` are the public names the change would add (functions, classes, parameters, attributes, keywords), used later to check that main has none of them.

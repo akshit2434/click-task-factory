@@ -1,0 +1,35 @@
+Write `instruction.md` for this feature task. A coding agent will read only this text and must be able to build the feature and pass hidden tests. People will also judge the text, so it must read like a short, good GitHub issue from a click user, not like generated filler.
+
+## The feature
+Title: {{ c.title }}
+Category: {{ c.category }}
+Need: {{ c.user_need }}
+Behaviour: {{ c.behaviour }}
+Related click issues: {{ c.issue_refs | join(", ") or "none" }}
+Public names the change adds (you may rename them if a better public name exists): {{ c.new_symbols | join(", ") }}
+
+## Rules for the text
+- Open with the user need in one or two sentences. Name the click version (8.5.1).
+- State the exact public names (functions, classes, parameters, attributes, keywords) and the exact behaviour, so two engineers would build the same thing. Say what the default is. Say that existing behaviour does not change unless the new feature is used.
+- Give 2 or 3 short code examples a user would write, with the output or result they should see. Examples must be correct for click 8.5.1 plus this feature.
+- List the edge cases and error paths one by one. If there are more than three, use a small table. For every error the tests may check, say the exception class, the exit code if relevant, and quote the message text only if you want it checked exactly; otherwise say what the message must mention.
+- Every behaviour the hidden tests could check must be written in the text. Do not leave a rule open that a reasonable engineer could decide two ways. Decide it and write it.
+- Do NOT tell the agent how to build it: no file paths, no private or internal names, no function names to add other than public API, no algorithm steps, no code that is the solution. Say the end state.
+- Do NOT add side requests: no docs, changelog or test instructions.
+- Keep it short: 250 to 600 words. No headings beyond "Examples" and "Edge cases" if you need them. No bullet walls.
+- If the feature comes from a click issue, you may say so in one line ("Related: pallets/click#NNN").
+
+Also return:
+- `requirements`: the atomic behaviours (R1, R2, ...), each one a single testable sentence that is stated in the text. 6 to 14 of them.
+- `public_names`: every new public name the text states.
+- `quoted_strings`: every exact message text the text quotes (empty if none).
+
+## Click 8.5.1 source for the files this change touches (so your statements about current behaviour are correct)
+{% for name, text in sources.items() %}
+##### src/click/{{ name }}
+{{ text }}
+{% endfor %}
+{% if feedback %}
+## Revision notes (fix these in this version)
+{{ feedback }}
+{% endif %}
