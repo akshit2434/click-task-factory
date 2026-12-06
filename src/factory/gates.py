@@ -90,7 +90,7 @@ def gate_lists(ctx: Ctx, st: State, stable_ids: list[str], repeats: int) -> Gate
     """Fail-to-pass rule and stable pass-to-pass list, from repeated runs in the task image."""
     tdir, file = st.tdir, st.feature_file
     target = f"tests/{file}"
-    base_runs, patched_runs = [], []
+    base_runs, patched_runs, tails = [], [], []
     last_tail = ""
     for _ in range(repeats):
         rep, tail = docker_env.run_pytest(tdir, feature_file=file, targets=target)
@@ -102,6 +102,7 @@ def gate_lists(ctx: Ctx, st: State, stable_ids: list[str], repeats: int) -> Gate
                         "no test report with the patch applied (patch does not apply, or the "
                         "test file cannot be collected): " + short_fail_text(tail), {})
         patched_runs.append(rep)
+        tails.append(tail)
         last_tail = tail
     feat_ids = sorted({n for r in patched_runs for n in r if n.startswith(target + "::")})
     feat_pass = [n for n in feat_ids if all(r.get(n) == "passed" for r in patched_runs)]
@@ -113,9 +114,10 @@ def gate_lists(ctx: Ctx, st: State, stable_ids: list[str], repeats: int) -> Gate
             "failed_with_patch": feat_fail_patched, "regressions": reg[:50],
             "regression_count": len(reg), "base_runs": repeats, "patched_runs": repeats}
     if reg:
+        bad_run = next((i for i, r in enumerate(patched_runs) if r.get(reg[0]) != "passed"), 0)
         return Gate("fail_to_pass", False,
                     f"the reference patch breaks {len(reg)} existing tests, e.g. {reg[:5]}\n"
-                    + short_fail_text(last_tail), data)
+                    + short_fail_text(tails[bad_run]), data)
     if feat_fail_patched:
         return Gate("fail_to_pass", False,
                     f"{len(feat_fail_patched)} feature tests fail with the reference patch: "
@@ -256,27 +258,27 @@ def gate_breakers(ctx: Ctx, st: State, n: int = 4, tag: str = "a0") -> Gate:
                  if p.startswith("src/click/") and p.endswith(".py")}
         retry = ""
         valid: list[dict] = []
-        for attempt in range(2):
+        for attempt in range(3):
             user = render("breakers.md.j2", n=n, spec=st.spec.instruction_md,
                           requirements=st.spec.requirements, files=files, retry=retry)
             br = ctx.llm.complete(label=f"breakers:{st.cand.id}:{tag}:{attempt}", model=config.SONNET,
                                   system=system_prompt(), user=user, schema=Breakers, effort="medium",
                                   max_tokens=8000)
             problems = []
-            valid = []
             for b in br.breakers:
                 text = files.get(b.file)
                 if text is None:
                     problems.append(f"{b.name}: file {b.file} is not one of the solution files")
                 elif text.count(b.old) != 1:
-                    problems.append(f"{b.name}: `old` occurs {text.count(b.old)} times, need exactly 1")
+                    problems.append(f"{b.name}: `old` occurs {text.count(b.old)} times, need exactly 1; "
+                                    "copy a longer exact piece of text so that it is unique")
                 elif b.old == b.new:
                     problems.append(f"{b.name}: no change")
-                else:
+                elif all((b.file, b.old) != (v["file"], v["old"]) for v in valid):
                     valid.append(b.model_dump())
             if len(valid) >= 3:
                 break
-            retry = "\n".join(problems)
+            retry = "\n".join(problems) + f"\nYou already have {len(valid)} valid breakers; write more."
         results = []
         tmp = Path(tempfile.mkdtemp(prefix="brk-"))
         try:
@@ -300,12 +302,14 @@ def gate_breakers(ctx: Ctx, st: State, n: int = 4, tag: str = "a0") -> Gate:
     missed = [r for r in results if not r["caught"]]
     ok = len(results) >= 3 and not missed and len(caught) == len(results)
     detail = ""
-    if len(results) < 3:
+    tooling = len(results) < 3
+    if tooling:
         detail = f"only {len(results)} valid breakers"
     if missed:
         detail = "wrong versions that the tests do not catch: " + "; ".join(
             f"{m['violates']}: {m['description']}" for m in missed)
-    return Gate("breakers", ok, detail, {"results": results, "caught": len(caught), "total": len(results)})
+    return Gate("breakers", ok, detail, {"results": results, "caught": len(caught), "total": len(results),
+                                         "tooling_failure": tooling})
 
 
 # ---------------------------------------------------------------- second solution

@@ -78,9 +78,14 @@ def name_check(test_code: str, spec_text: str, api_text: str) -> list[str]:
 
 
 def new_identifiers(patch: str) -> set[str]:
+    """Names the patch defines in library code (docs examples do not count)."""
     ids: set[str] = set()
+    in_src = False
     for line in patch.splitlines():
-        if not line.startswith("+") or line.startswith("+++"):
+        if line.startswith("diff --git"):
+            in_src = bool(re.match(r"diff --git a/src/\S+\.py ", line))
+            continue
+        if not in_src or not line.startswith("+") or line.startswith("+++"):
             continue
         s = line[1:].strip()
         for m in re.finditer(r"^(?:async\s+)?(?:def|class)\s+(\w+)", s):

@@ -195,6 +195,8 @@ def route(ctx, st, failed, out, log_repair, regen_tests, regen_patch, regen_spec
         # the lists gate passed but Harbor disagrees: treat as a test list problem
         log_repair(failed, "test", "rewrite tests", "harbor result differs from direct run")
         regen_tests(detail)
+    elif name == "breakers" and failed.data.get("tooling_failure"):
+        out.failure = "breakers: could not write 3 valid wrong versions (tooling failure, not a test problem)"
     elif name in ("mutation_gaps", "breakers"):
         log_repair(failed, "test", "rewrite tests")
         regen_tests("The tests are too weak: " + detail + ". Add focused tests for these behaviours.")

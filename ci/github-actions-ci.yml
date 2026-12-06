@@ -1,0 +1,24 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  lint-and-unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run ruff check src tests
+      - run: uv run pytest
+
+  nop-and-oracle:
+    # Harbor builds each task image from the pinned click commit, then checks that an
+    # untouched repo scores 0.0 and the reference patch scores 1.0. Takes about 10 minutes.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run factory doctor
+      - run: uv run factory verify --repeats 1
