@@ -94,3 +94,25 @@ def update_readme(root: Path) -> None:
         head, rest = text.split(a, 1)
         _, tail = rest.split(b, 1)
         p.write_text(head + a + "\n" + table + b + tail)
+
+
+def anomalies_markdown(root: Path) -> str:
+    f = root / "evidence" / "anomalies.json"
+    items = json.loads(f.read_text()) if f.exists() else []
+    out = []
+    for i, a in enumerate(items, 1):
+        out.append(f"{i}. **{a['what']}**  \n   Checked: {a['checked']}  \n   Class: {a['cls']}.  \n   Action: {a['action']}")
+    return "\n\n".join(out) + "\n"
+
+
+def _fill(path: Path, name: str, body: str) -> None:
+    a, b = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+    text = path.read_text()
+    if a in text and b in text:
+        head, rest = text.split(a, 1)
+        _, tail = rest.split(b, 1)
+        path.write_text(head + a + "\n" + body + b + tail)
+
+
+def update_docs(root: Path) -> None:
+    _fill(root / "docs" / "technical.md", "anomalies", anomalies_markdown(root))

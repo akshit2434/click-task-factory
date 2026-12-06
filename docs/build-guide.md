@@ -2,6 +2,14 @@
 
 What the factory must do, the facts it rests on, and the rules for building it. Read this before writing code. Quality rules are in [quality.md](quality.md), difficulty in [difficulty.md](difficulty.md), sources and seeds in [inspiration.md](inspiration.md).
 
+> **Where the build differs from this plan (updated 6 Dec 2026).**
+> - Verifier mode: kept Harbor's default "shared" mode. "Separate" mode needs a second environment and artifact collection; it was not adopted. `harbor lint` runs with `--ignore shared-verifier`; every other rule is on and passes. `tests/test.sh` restores the original `tests/` and `pyproject.toml` before grading. See [technical.md](technical.md) section 4.
+> - `tests/test.sh` runs existing tests and feature tests in two separate pytest processes, so a warning leaked by a failing feature test cannot fail an existing test.
+> - A feature test that passes with and without the patch is kept as a pass-to-pass guard (it checks that old behaviour is unchanged) instead of being dropped.
+> - Reference patches and second solutions are written by Claude Code in a one-commit checkout on the host; tests run inside the task image through a wrapper script. Models per stage are in [technical.md](technical.md) section 6.
+> - Mutation uses our own AST mutator on added lines (`mutate.py`), not mutmut.
+> - The GitHub Actions file is in `ci/` (the push token had no `workflow` scope).
+
 ## 1. The job in one paragraph
 
 One command reads pallets/click at a fixed release and produces feature-development tasks in Harbor 0.25 format. Each task: a plain-language spec, a reference patch, hidden tests. Every task must score 0.0 when nothing is changed and 1.0 with the reference patch, and must come with evidence that its tests are fair (accept any correct solution) and strong (reject wrong ones). At least 5 tasks, clearly different in behaviour. Judges re-run it in a standard Docker setup, and an automated, repeatable pipeline beats hand-fixed output.

@@ -1,0 +1,104 @@
+{
+ "agent": "claude-code",
+ "cost_usd": 0.0717,
+ "infra_retries": [],
+ "key": "2f662e4ae7574d452228ceaf",
+ "label": "calibrate:async-command-callbacks:claude-code:claude-haiku-5-5",
+ "mean_reward": 1.0,
+ "model": "claude-haiku-5-5",
+ "n_infra_errors": 0,
+ "n_scored": 3,
+ "n_trials": 3,
+ "pass_at_1": 1.0,
+ "task": "async-command-callbacks",
+ "task_hash": "35ef853d9c0c0d0677e1",
+ "trials": [
+  {
+   "cost_usd": 0.022,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 673434,
+    "input": 706745,
+    "output": 22234
+   },
+   "trial": "async-command-callbacks__484MSoZ",
+   "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+  },
+  {
+   "cost_usd": 0.0281,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 1032822,
+    "input": 1079175,
+    "output": 24012
+   },
+   "trial": "async-command-callbacks__KSHt4RX",
+   "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+  },
+  {
+   "cost_usd": 0.0216,
+   "error": "",
+   "failing": [
+    "tests/test_chain.py::test_group_chaining",
+    "tests/test_termui.py::test_getchar_windows[True-h]",
+    "tests/test_termui.py::test_getchar_windows[True-H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[True- ]",
+    "tests/test_termui.py::test_getchar_windows[True-\\u5b57]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0H]",
+    "tests/test_termui.py::test_getchar_windows[True-\\xe0R]",
+    "tests/test_termui.py::test_getchar_windows[False-h]",
+    "tests/test_termui.py::test_getchar_windows[False-H]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xe9]",
+    "tests/test_termui.py::test_getchar_windows[False-\\xc0]",
+    "tests/test_termui.py::test_getchar_windows[False- ]",
+    "tests/test_termui.py::test_getchar_windows[False-\\u5b57]"
+   ],
+   "reward": 1.0,
+   "tokens": {
+    "cache": 662846,
+    "input": 694629,
+    "output": 22007
+   },
+   "trial": "async-command-callbacks__eLNZzqT",
+   "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+  }
+ ]
+}

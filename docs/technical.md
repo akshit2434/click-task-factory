@@ -87,6 +87,37 @@ Tools: Claude Code 2.1 (headless, `--bare`), Harbor 0.25.0, Docker, git, `gh` (r
 
 Candidates are tagged with one of 11 categories, the source files they touch, an API area and difficulty levers (reach across modules, existing rules, backward compatibility, multi-step state, error paths, edge semantics, size of change). Selection scores demand, realism, testability and difficulty, then picks greedily by a weighted distance (0.35 category, 0.30 source files, 0.15 API area, 0.20 levers) and never picks the same category twice while others are left. The grid is in the report. Tasks differ in behaviour, not in wording: see the table of accepted tasks in the README.
 
-## 8. Limits
+## 8. Anomalies checked
+
+Every surprising result is read before it is reported. The list is `evidence/anomalies.json` and is shown in the report. Classes: infrastructure (re-run, kept out of scores), agent over-reach, real miss, unfair test or spec (fix the task through the pipeline), harness fault (fix for all tasks).
+
+<!-- anomalies:start -->
+1. **async-command-callbacks: claude-sonnet-5-5 scored 1 of 3 while claude-haiku-5-5 scored 3 of 3 (preliminary calibration, before the grading fix).**  
+   Checked: Read verifier logs and the agent trajectory of both failed Sonnet trials. Both missed the same two feature tests (result callbacks chained with a mix of sync and async functions; ctx.exit inside an async callback). Both are written in the request. The agent's final message says it did not run the request's edge-case table. The reference patch's first draft made the same mistake on the chained result callbacks test (repair 1 in the card).  
+   Class: real miss (agent under-verified) and harness fault.  
+   Action: Kept as a real miss. The same trials also showed a harness fault: an un-awaited coroutine leaked by a failing feature test was reported by pytest inside an unrelated existing test (test_param_named_help), which turned a partial score into reward 0.0. Feature tests now run in their own pytest process (tests/test.sh and the pipeline's container script), for all tasks. All tasks were re-validated and re-calibrated after the change; the preliminary numbers are not used.
+
+2. **First calibration attempt: pass@1 None for every trial of several task and agent pairs.**  
+   Checked: Trial result.json files show AgentSetupTimeoutError (Harbor installing Claude Code in the container timed out after 360 s with 3 trials in parallel) and, at one point, a full root disk on the host.  
+   Class: infrastructure.  
+   Action: Excluded from all scores and never cached. Re-run with 2 parallel trials and a 4x agent setup timeout. The pipeline now waits when the root disk has under 3 GB free and removes trial images and containers after each Harbor job.
+
+3. **envvar-in-errors was dropped in one run with APIConnectionError (peer closed connection).**  
+   Checked: The error is raised by the Anthropic SDK after its own retries; no gate had failed.  
+   Class: infrastructure.  
+   Action: Model calls now retry connection errors with backoff and the pipeline retries the candidate; infrastructure drops are listed under infrastructure_errors in run.json and are not counted in the funnel. The task was re-run alone and merged (factory merge).
+
+4. **Several repairs in the first development runs (async-command-callbacks, choice-callable-choices) were caused by our own checks, not by the tasks.**  
+   Checked: The leak check flagged a docs example line as copied code; the fail-to-pass gate treated tests that pass before and after the patch (backward compatibility guards) as errors; breaker generation gave up after two attempts.  
+   Class: harness fault.  
+   Action: The leak check now looks at library code only; unchanged-behaviour tests become pass-to-pass guards; breakers accumulate valid wrong versions over 3 attempts. Unit tests cover the first two.
+
+5. **no-color-force-color-env has a very small reference patch (27 added lines).**  
+   Checked: Read the patch and spec. The rule is small but has many edge cases (precedence, empty values, explicit colour, CliRunner).  
+   Class: expected (small by design).  
+   Action: Kept and labelled in its card. It is the easiest task of the five; see calibration.
+<!-- anomalies:end -->
+
+## 9. Limits
 
 See the README section "What is weak".

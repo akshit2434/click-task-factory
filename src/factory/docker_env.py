@@ -46,8 +46,8 @@ def pytest_script(feature_file: str | None, patch: bool, targets: str = "tests")
         parts.append("git apply /solution/solution.patch || { echo PATCH-FAILED; exit 3; }")
     if feature_file:
         parts.append(f"cp /tests/{feature_file} tests/{feature_file}")
-    base = "pytest -p harbor_report -p no:cacheprovider -q --tb=short"
-    parts.append("export PYTHONPATH=/tests PYTHONDONTWRITEBYTECODE=1")
+    base = "pytest -c pyproject.toml -p harbor_report -p no:cacheprovider -q --tb=short"
+    parts.append("export PYTHONPATH=/tests PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1")
     if feature_file and targets == "tests":
         merge = (
             "python - <<'PY'\nimport json\nd = {}\nfor f in ('/tmp/r1.json', '/tmp/r2.json'):\n"

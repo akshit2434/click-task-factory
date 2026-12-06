@@ -1,0 +1,43 @@
+{
+ "cost_usd": 0.00729,
+ "key": "addb850a39b2ddff002b7e54",
+ "label": "triage:async-command-callbacks:claude-sonnet-5-5",
+ "model": "claude-sonnet-5-5",
+ "request": {
+  "effort": "low",
+  "max_tokens": 1500,
+  "model": "claude-sonnet-5-5",
+  "schema": {
+   "additionalProperties": false,
+   "properties": {
+    "reasoning": {
+     "type": "string"
+    },
+    "verdict": {
+     "enum": [
+      "fair_failure",
+      "spec_gap",
+      "test_problem",
+      "unclear"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "verdict",
+    "reasoning"
+   ],
+   "type": "object"
+  },
+  "system": "You work on a pipeline that builds benchmark tasks for AI coding agents from the Python library pallets/click, release 8.5.1 (Python 3.12, pytest). A task is a feature request written like a good GitHub issue, plus hidden tests that check it. Agents will be graded on whether their change passes the tests, so the text and the tests must be fair and exact.\n\nWrite simple, direct English that non-native speakers can follow. No marketing words (\"robust\", \"seamless\", \"comprehensive\", \"powerful\"), no emoji, no em dashes, no filler such as \"In this task you will\". Never use bullet lists to say what one sentence can say.\n",
+  "user": "A coding agent worked on the feature request below and its solution failed some hidden tests. Decide whether the failure is fair.\n\n- fair_failure: the request states the behaviour the failing tests check, and the agent did not implement it (or broke old behaviour).\n- spec_gap: the failing tests check something the request does not state or states ambiguously.\n- test_problem: the failing tests look wrong or contradict the request.\n- unclear: the output is not enough to tell.\n\nAnswer from the request text and the failure output only. One short reasoning paragraph.\n\n# Feature request\nI build async applications with click 8.5.1 and want to write `async def` commands directly. Right now an `async def` callback only returns a coroutine object that is never awaited, so every command needs its own `asyncio.run()` wrapper. Click should do this for me.\n\nWhen the callback passed to `Context.invoke` is a coroutine function (`inspect.iscoroutinefunction(callback)` is true), click runs it to completion in a new event loop, the same way `asyncio.run()` does, and `invoke` returns the coroutine's result. This applies everywhere click calls a callback through `invoke`: command callbacks, group callbacks, result callbacks registered with `Group.result_callback()` or the `result_callback=` argument, `ctx.invoke(some_async_function, ...)`, and `ctx.invoke(command)` or `ctx.forward(command)` where the command's callback is async. Each async callback gets its own new event loop; a group callback and its subcommand callback do not share a loop. Sync callbacks are not changed. In particular, a plain `def` callback that returns a coroutine object still returns that object as is. There is no new option or flag; this behaviour is always on and only affects coroutine functions.\n\n`pass_context`, `pass_obj`, `pass_meta_key`, and decorators made with `make_pass_decorator` must keep working on `async def` functions: the decorated callback is itself reported as a coroutine function by `inspect.iscoroutinefunction`, receives the same extra first argument as today, and is run as described above.\n\nRelated: pallets/click#2033\n\n## Examples\n\n```python\nimport asyncio\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--name\", default=\"world\")\nasync def hello(name):\n    await asyncio.sleep(0)\n    click.echo(f\"Hello {name}!\")\n    return name.upper()\n\nresult = CliRunner().invoke(hello, [\"--name\", \"Ada\"], standalone_mode=False)\nprint(result.output)        # Hello Ada!\nprint(result.return_value)  # ADA\n```\n\n```python\n@click.group(chain=True)\n@click.pass_context\nasync def cli(ctx):\n    ctx.obj = \"db\"\n\n@cli.command()\n@click.pass_obj\nasync def a(obj):\n    return f\"a:{obj}\"\n\n@cli.command()\ndef b():\n    return \"b\"\n\n@cli.result_callback()\nasync def done(results):\n    click.echo(\" \".join(results))\n\nCliRunner().invoke(cli, [\"a\", \"b\"]).output  # \"a:db b\\n\"\n```\n\n```python\nasync def add(x, y):\n    return x + y\n\nwith click.Context(click.Command(\"x\")) as ctx:\n    print(ctx.invoke(add, 2, 3))  # 5\n```\n\n## Edge cases\n\n| Case | Result |\n| --- | --- |\n| Async callback raises any exception | The same exception propagates out of `invoke` unchanged. In standalone mode it is handled exactly as for sync callbacks, e.g. `click.UsageError` gives exit code 2, `click.ClickException` exit code 1. |\n| Async callback calls `ctx.exit(code)` or raises `click.Abort` | Same as sync: exit code `code`, or \"Aborted!\" with exit code 1. |\n| Inside the coroutine | `click.get_current_context()` returns the same context a sync callback would see. |\n| Several result callbacks chained with `result_callback()` (no `replace`), some async and some sync | Each one runs in order and receives the awaited result of the previous one. |\n| `invoke` with an async callback is called while an event loop is already running in the current thread | `RuntimeError` is raised (the error from `asyncio.run`); the message is not checked. |\n| Group with `invoke_without_command=True` and an async callback, no subcommand | The group coroutine runs and its result goes to the result callback. |\n\n\n# Result of one trial (2 of 3 trials scored below 1.0)\nreward: 0.9629629629629629\nverifier line: f2p 26/27  p2p 2436/2436  reward 0.9629629629629629\nfailing tests (first ones): ['tests/test_chain.py::test_group_chaining', 'tests/test_termui.py::test_getchar_windows[True-h]', 'tests/test_termui.py::test_getchar_windows[True-H]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xe9]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xc0]', 'tests/test_termui.py::test_getchar_windows[True- ]', 'tests/test_termui.py::test_getchar_windows[True-\\\\u5b57]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xe0H]', 'tests/test_termui.py::test_getchar_windows[True-\\\\xe0R]', 'tests/test_termui.py::test_getchar_windows[False-h]', 'tests/test_termui.py::test_getchar_windows[False-H]', 'tests/test_termui.py::test_getchar_windows[False-\\\\xe9]', 'tests/test_termui.py::test_getchar_windows[False-\\\\xc0]', 'tests/test_termui.py::test_getchar_windows[False- ]', 'tests/test_termui.py::test_getchar_windows[False-\\\\u5b57]']\nerror: none\n"
+ },
+ "seconds": 6.0,
+ "text": "{\"verdict\":\"unclear\",\"reasoning\":\"The output does not show why any test failed (error: none, no assertions or tracebacks). The failing list mixes tests/test_chain.py::test_group_chaining with many tests/test_termui.py::test_getchar_windows cases, which test Windows getchar and look unrelated to async callbacks. The verifier line also says f2p 26/27 and p2p 2436/2436, so only one fail-to-pass test failed. The listed getchar tests look like they should be pass-to-pass tests, yet p2p is fully passing, so the list does not match the counts. Without failure details or the test code, I cannot tell whether the agent missed stated behaviour, the spec left something out, or the test is wrong.\"}",
+ "usage": {
+  "cache_read": 0,
+  "cache_write": 0,
+  "input": 2432,
+  "output": 243
+ }
+}
