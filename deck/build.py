@@ -63,7 +63,9 @@ def calib(c):
             out[name.split(":")[-1].replace("claude-", "").replace("-5-5", " 5.5")] = v["pass_at_1"]
     return out or None
 
-CAL_FINAL = all(calib(c) for c in cards)
+# Founder decision (6 Dec): agent calibration stays in the repo report and README, not in the deck or form texts.
+SHOW_AGENTS = "--show-agents" in sys.argv
+CAL_FINAL = SHOW_AGENTS and all(calib(c) for c in cards)
 PEND = '<span class="pend">pending</span>'
 def money(v): return f"${v:,.2f}"
 
