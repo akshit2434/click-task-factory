@@ -50,8 +50,9 @@ def gen_spec(ctx: Ctx, c: Candidate, feedback: str = "", previous: str = "",
 
 def gen_patch(ctx: Ctx, c: Candidate, spec_md: str, feedback: str = "", tag: str = "a0") -> AgentResult:
     prompt = render("patch.md.j2", spec=spec_md, feedback=feedback)
-    return run_agent(ctx, label=f"patch:{c.id}:{tag}", prompt=prompt, name=f"{c.id}-patch",
-                     model=config.SONNET)
+    hard = c.difficulty >= config.HARD_DIFFICULTY or tag != "a0"
+    model = config.STAGE_MODELS["patch_hard_or_repair" if hard else "patch_first"]
+    return run_agent(ctx, label=f"patch:{c.id}:{tag}", prompt=prompt, name=f"{c.id}-patch", model=model)
 
 
 def gen_tests(ctx: Ctx, c: Candidate, spec: SpecDoc, feedback: str = "", previous: str = "",
@@ -64,6 +65,6 @@ def gen_tests(ctx: Ctx, c: Candidate, spec: SpecDoc, feedback: str = "", previou
         filename=test_filename(c.id), api=api, style=style, feedback=feedback, previous=previous,
     )
     return ctx.llm.complete(
-        label=f"tests:{c.id}:{tag}", model=config.SONNET, system=system_prompt(), user=user,
+        label=f"tests:{c.id}:{tag}", model=config.STAGE_MODELS["tests"], system=system_prompt(), user=user,
         schema=TestDoc, effort="medium", max_tokens=16000,
     )

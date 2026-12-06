@@ -56,3 +56,15 @@ CATEGORIES = [
 def cost_usd(model: str, inp: int, out: int, cache_read: int = 0, cache_write: int = 0) -> float:
     p_in, p_out, p_cr, p_cw = PRICES[model]
     return (inp * p_in + out * p_out + cache_read * p_cr + cache_write * p_cw) / 1_000_000
+
+
+# Which model does which stage, and why (also in docs/technical.md).
+# Opus 5.5 where a wrong answer costs a whole task; Sonnet 5.5 for routine calls and first
+# attempts; Haiku 5.5 for cheap checks.
+STAGE_MODELS = {
+    "ideate": OPUS, "spec": OPUS, "tests": OPUS, "breakers": OPUS, "judge_a": OPUS,
+    "adjudicate": OPUS, "judge_b": SONNET, "patch_first": SONNET, "patch_hard_or_repair": OPUS,
+    "second_first": SONNET, "second_retry": OPUS, "triage": SONNET, "survivors": HAIKU,
+    "upstream_check": HAIKU,
+}
+HARD_DIFFICULTY = 4  # candidates rated this hard or harder get Opus for the reference patch

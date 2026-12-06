@@ -261,7 +261,7 @@ def gate_breakers(ctx: Ctx, st: State, n: int = 4, tag: str = "a0") -> Gate:
         for attempt in range(3):
             user = render("breakers.md.j2", n=n, spec=st.spec.instruction_md,
                           requirements=st.spec.requirements, files=files, retry=retry)
-            br = ctx.llm.complete(label=f"breakers:{st.cand.id}:{tag}:{attempt}", model=config.SONNET,
+            br = ctx.llm.complete(label=f"breakers:{st.cand.id}:{tag}:{attempt}", model=config.STAGE_MODELS["breakers"],
                                   system=system_prompt(), user=user, schema=Breakers, effort="medium",
                                   max_tokens=8000)
             problems = []
@@ -321,7 +321,7 @@ def gate_second_solution(ctx: Ctx, st: State, tag: str = "a0") -> tuple[Gate, st
     if tag != "r0":
         prompt += f"\n(Run id {tag}.)\n"
     res = run_agent(ctx, label=f"second:{st.cand.id}:{tag}", prompt=prompt, name=f"{st.cand.id}-second",
-                    model=config.SONNET)
+                    model=config.STAGE_MODELS["second_first" if tag == "r0" else "second_retry"])
     shape = patch_shape(res.diff)
     if shape["problems"]:
         return Gate("second_solution", False, "second solution unusable: " + "; ".join(shape["problems"]),
@@ -355,7 +355,7 @@ def gate_judges(ctx: Ctx, st: State, tag: str = "a0") -> Gate:
     user = render("judge.md.j2", spec=st.spec.instruction_md, requirements=st.spec.requirements,
                   tests=st.test_code)
     verdicts = {}
-    for who, model in (("opus", config.OPUS), ("sonnet", config.SONNET)):
+    for who, model in (("opus", config.STAGE_MODELS["judge_a"]), ("sonnet", config.STAGE_MODELS["judge_b"])):
         v = ctx.llm.complete(label=f"judge-{who}:{st.cand.id}:{tag}", model=model,
                              system=system_prompt(), user=user, schema=JudgeVerdict,
                              effort="medium", max_tokens=6000)
