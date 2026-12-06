@@ -33,14 +33,15 @@ def test_filename(cid: str) -> str:
     return "test_" + re.sub(r"[^a-z0-9]+", "_", cid.lower()).strip("_") + ".py"
 
 
-def gen_spec(ctx: Ctx, c: Candidate, feedback: str = "", tag: str = "a0") -> SpecDoc:
+def gen_spec(ctx: Ctx, c: Candidate, feedback: str = "", previous: str = "",
+             tag: str = "a0") -> SpecDoc:
     src = base_sources(ctx)
     sources = {}
     for m in dict.fromkeys(x.split("/")[-1] for x in c.modules):
         p = src / "click" / m
         if p.exists():
             sources[m] = p.read_text()
-    user = render("spec.md.j2", c=c, sources=sources, feedback=feedback)
+    user = render("spec.md.j2", c=c, sources=sources, feedback=feedback, previous=previous)
     return ctx.llm.complete(
         label=f"spec:{c.id}:{tag}", model=config.OPUS, system=system_prompt(), user=user,
         schema=SpecDoc, effort="medium", max_tokens=12000,

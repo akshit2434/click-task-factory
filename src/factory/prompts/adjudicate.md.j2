@@ -1,0 +1,23 @@
+A hidden test fails against the reference solution of a benchmark task. Decide who is wrong.
+
+- "test": the test asserts something the request does not say, or contradicts it, or has a bug.
+- "patch": the request clearly requires what the test checks, and the solution does not do it.
+- "spec": the request leaves the point open or is ambiguous, so the test and the solution each took a reasonable but different reading.
+
+If you blame the test, `fix` must say what the test should check instead, using only the request's words. Do not quote or describe the solution's code in `fix`. If you blame the patch, `fix` says which behaviour from the request is missing, in the request's words. If you blame the spec, `fix` states the missing rule in one or two sentences, and which reading is better.
+
+# Feature request
+{{ spec }}
+
+# Failing tests and their output
+{{ failures }}
+
+# Test file
+```python
+{{ tests }}
+```
+
+# Reference solution (diff)
+```diff
+{{ patch }}
+```

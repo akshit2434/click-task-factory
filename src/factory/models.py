@@ -83,3 +83,13 @@ class UpstreamCheck(BaseModel):
     exists: Literal["yes", "partial", "no"]
     evidence_quote: str = Field(description="one line copied from the source that implements it, or empty")
     reasoning: str
+
+
+class SurvivorVerdict(BaseModel):
+    index: int
+    verdict: Literal["equivalent", "stated", "unstated"]
+    behaviour: str
+
+
+class SurvivorTriage(BaseModel):
+    items: list[SurvivorVerdict]

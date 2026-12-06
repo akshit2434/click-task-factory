@@ -1,0 +1,19 @@
+You review a benchmark task for AI coding agents. Below are the feature request an agent will see and the hidden pytest file that grades the agent. You do not see any solution.
+
+Judge only whether the tests are fair and complete with respect to the request:
+- overspecification (1 to 4): do the tests assert things the request does not say (exact wording, formatting, ordering, names, defaults, behaviours it leaves open)? 1 = every assertion follows from the request; 4 = many tests would reject a correct solution that reads the request differently.
+- underspecification (1 to 4): does the request leave open things the tests depend on? 1 = nothing open; 4 = the tests depend on decisions only the author could know.
+- uncovered_requirements: ids from the list below that no test checks.
+- open_tests: names of tests that rely on unstated behaviour.
+Be strict and concrete. Name tests. For each open test, one line saying what is unstated.
+
+# Feature request
+{{ spec }}
+
+# Requirements
+{% for r in requirements %}- {{ r.id }}: {{ r.text }}
+{% endfor %}
+# Hidden tests
+```python
+{{ tests }}
+```

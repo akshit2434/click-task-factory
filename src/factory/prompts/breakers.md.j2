@@ -1,0 +1,23 @@
+We test whether the hidden tests of a benchmark task are strong. Write {{ n }} wrong versions ("breakers") of the finished solution. Each one must break exactly ONE requirement from the list and leave everything else working, so a good test suite catches it and a weak one does not.
+
+Rules:
+- Each breaker is one edit: in one file, replace an exact piece of text with another. `old` must be copied exactly from the file below and occur exactly once in it. Keep the edit small (one to five lines).
+- The module must still import and the other requirements must still hold.
+- Use a different requirement for each breaker. Prefer subtle mistakes a real engineer could make: an off-by-one, a wrong default, a missing edge case, the wrong exception class, skipping the check on one code path, ignoring an existing rule such as "command line beats environment variable".
+- `violates` is the requirement id. `description` says in one sentence what the wrong version does.
+
+# Feature request
+{{ spec }}
+
+# Requirements
+{% for r in requirements %}- {{ r.id }}: {{ r.text }}
+{% endfor %}
+# Solution files after the change
+{% for name, text in files.items() %}
+##### {{ name }}
+{{ text }}
+{% endfor %}
+{% if retry %}
+# Problems with your previous answer (fix these)
+{{ retry }}
+{% endif %}

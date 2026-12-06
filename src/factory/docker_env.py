@@ -43,8 +43,8 @@ def pytest_script(feature_file: str | None, patch: bool, targets: str = "tests")
         parts.append(f"cp /tests/{feature_file} tests/{feature_file}")
     parts += [
         "export HARBOR_REPORT=/tmp/report.json PYTHONPATH=/tests PYTHONDONTWRITEBYTECODE=1",
-        f"pytest -p harbor_report -p no:cacheprovider -q {targets} > /tmp/pytest.log 2>&1",
-        "tail -n 40 /tmp/pytest.log | head -c 6000",
+        f"pytest -p harbor_report -p no:cacheprovider -q --tb=short {targets} > /tmp/pytest.log 2>&1",
+        "tail -c 9000 /tmp/pytest.log",
         f"echo {MARK_A}; cat /tmp/report.json 2>/dev/null; echo; echo {MARK_B}",
     ]
     return "\n".join(parts)

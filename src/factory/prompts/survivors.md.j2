@@ -1,0 +1,14 @@
+A mutation test changed one line of a finished feature and the hidden tests did not notice. For each surviving mutation decide:
+- equivalent: the change does not alter observable behaviour (dead code, same result, internal detail, documentation only).
+- stated: the change alters behaviour that the feature request below states, so the tests have a gap. Then write `behaviour` as one sentence in the request's own terms that a test should check. Do not mention code, line numbers or names that are not in the request.
+- unstated: the change alters behaviour that the request does not state (an implementation choice). Then `behaviour` is empty.
+
+# Feature request
+{{ spec }}
+
+# Surviving mutations
+{% for m in survivors %}
+[{{ loop.index0 }}] {{ m.file }} line {{ m.line }} ({{ m.kind }})
+before: {{ m.before }}
+after:  {{ m.after }}
+{% endfor %}
