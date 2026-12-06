@@ -156,7 +156,10 @@ def merge_runs(runs: list[Path], out: Path) -> Path:
     order = json.loads((out / "selection.json").read_text())["chosen"]
     tasks.sort(key=lambda t: order.index(t["id"]) if t["id"] in order else 99)
     summ0 = json.loads((first / "summary.json").read_text())
-    (out / "summary.json").write_text(json.dumps({**summ0, "tasks": tasks}, indent=1))
+    built = {t["id"] for t in tasks}
+    not_built = [{"id": i, "reason": "not built: the target of 5 accepted tasks was reached first"}
+                 for i in order if i not in built]
+    (out / "summary.json").write_text(json.dumps({**summ0, "tasks": tasks, "not_built": not_built}, indent=1))
     by_model: dict[str, dict[str, float]] = {}
     for c in calls:
         m = by_model.setdefault(c["model"], {"calls": 0, "cost_usd": 0.0})

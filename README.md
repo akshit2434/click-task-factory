@@ -6,7 +6,7 @@ Built for the Innodata AI Hackathon 2026, Track 1: Coding Task Factory. Base com
 
 ## Quick start (3 steps, no API key)
 
-You need Docker (running), git and [uv](https://docs.astral.sh/uv/). About 10 GB of disk.
+You need Docker (running), git and [uv](https://docs.astral.sh/uv/). About 15 GB of free disk (Docker images and logs).
 
 ```bash
 git clone https://github.com/akshit2434/click-task-factory && cd click-task-factory
@@ -25,8 +25,8 @@ To run the real thing with the Anthropic API, set `ANTHROPIC_API_KEY` and run `u
 The Harbor commands from the organisers' guide work on any task folder:
 
 ```bash
-harbor run -p tasks/no-color-force-color-env -a nop    -k 1 -o out/nop    --no-delete -y   # reward 0.0
-harbor run -p tasks/no-color-force-color-env -a oracle -k 1 -o out/oracle --no-delete -y   # reward 1.0
+uv run harbor run -p tasks/no-color-force-color-env -a nop    -k 1 -o out/nop    --no-delete -y   # reward 0.0
+uv run harbor run -p tasks/no-color-force-color-env -a oracle -k 1 -o out/oracle --no-delete -y   # reward 1.0
 ```
 
 ## Results

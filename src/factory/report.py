@@ -60,7 +60,7 @@ def build_report(root: Path, out: Path) -> Path:
                               f"{funnel['shortlist']} shortlisted, {funnel['after_upstream']} after the upstream "
                               f"check, {funnel['chosen']} chosen for diversity, {len(summary['tasks'])} built, "
                               f"{len(cards)} accepted."),
-        not_built=not_built, dropped=failures, cards=cards, manual=[],
+        not_built=not_built + summary.get("not_built", []), dropped=failures, cards=cards, manual=[],
         infra="Infrastructure errors (Docker or Harbor crashes) are retried and kept apart from task failures; "
               "none were recorded as task failures."))
     return out / "index.html"
@@ -80,6 +80,17 @@ def results_markdown(root: Path) -> str:
             f"| {c['id']} | {c['category']} | {nop} / {ora} | {c['tests']['fail_to_pass']} / {c['tests']['pass_to_pass']} "
             f"| {len(c['patch']['files'])} files, +{c['patch']['lines_added']} | {c['mutation']['killed']}/{c['mutation']['total']} "
             f"| {c['breakers']['caught']}/{c['breakers']['total']} | {'passes' if c['second_solution']['passed'] else 'fails'} | {agents} |")
+    from .llm import ledger_total
+
+    ledger = ledger_total(root / "evidence" / "cost-ledger.jsonl")
+    rows.append("")
+    rows.append("Reward is fractional: the share of fail-to-pass tests that pass, or 0.0 if any pass-to-pass "
+                "test fails. nop gives 0.0 and oracle gives 1.0 for every task, three runs each.")
+    rows.append("")
+    rows.append(f"All API spend for this repository, including development runs, re-runs and calibration, "
+                f"is USD {ledger:.2f} (`evidence/cost-ledger.jsonl`, one line per paid call). Per-task cost on "
+                "the cards counts every call made for that task, including calls replayed from the cache at "
+                "their original price.")
     return "\n".join(rows) + "\n"
 
 

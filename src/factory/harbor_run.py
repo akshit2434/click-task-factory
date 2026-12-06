@@ -79,8 +79,9 @@ def run_job(task_dir: Path, agent: str, out_dir: Path, k: int = 1, model: str | 
     full_env = dict(os.environ)
     full_env.update(env or {})
     r = run(cmd, env=full_env, timeout=timeout)
-    cleanup_trial_artifacts(task_dir.name)
     new = sorted(p for p in out_dir.iterdir() if p.name not in before and p.is_dir())
+    for job_dir in new:  # only this job's own trials: other jobs may run at the same time
+        cleanup_trial_artifacts([t.name for t in job_dir.iterdir() if t.is_dir()])
     if not new:
         return Job(False, [], None, r.text[-1500:])
     return Job(r.ok or True, read_job(new[-1]), new[-1], r.text[-800:])
@@ -98,12 +99,13 @@ def lint(task_dir: Path, ignore: tuple[str, ...] = ("shared-verifier",)) -> tupl
     return r.ok and not findings, findings
 
 
-def cleanup_trial_artifacts(task_name: str) -> None:
-    """Remove the trial images and stopped containers Harbor built for this task (and only those)."""
-    ids = run(["docker", "ps", "-aq", "--filter", f"name={task_name}__"]).out.split()
-    if ids:
-        run(["docker", "rm", "-f", *ids], timeout=120)
+def cleanup_trial_artifacts(trial_names: list[str]) -> None:
+    """Remove the images and containers Harbor built for these trials (and only these)."""
+    for trial in trial_names:
+        ids = run(["docker", "ps", "-aq", "--filter", f"name={trial}__"]).out.split()
+        if ids:
+            run(["docker", "rm", "-f", *ids], timeout=120)
     imgs = run(["docker", "images", "--format", "{{.Repository}}:{{.Tag}}"]).out.split()
-    mine = [i for i in imgs if i.startswith(f"{task_name}__")]
+    mine = [i for i in imgs if any(i.startswith(f"{t}__") for t in trial_names)]
     if mine:
         run(["docker", "rmi", "-f", *mine], timeout=120)
