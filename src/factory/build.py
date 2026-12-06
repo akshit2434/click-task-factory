@@ -34,6 +34,7 @@ def build_task(ctx: Ctx, cand: Candidate, stable_ids: list[str], api_text: str,
     feature_file = test_filename(tid)
     out = Outcome(tid, False)
     tdir = ctx.task_dir(tid) / "task"
+    ctx.path("tasks", tid, "repairs.jsonl").unlink(missing_ok=True)
     ctx.say(f"[bold]task {tid}[/]")
 
     # --- first versions

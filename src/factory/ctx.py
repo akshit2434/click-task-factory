@@ -21,6 +21,7 @@ class Ctx:
     repeats: int = 3
     console: Console = field(default_factory=Console)
     stage_times: dict[str, float] = field(default_factory=dict)
+    infra_errors: list[dict] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.run_dir = self.run_dir.resolve()
@@ -74,6 +75,7 @@ class Ctx:
             "ledger_total_usd": ledger_total(),
             "by_model": by_model,
             "stage_seconds": self.stage_times,
+            "infrastructure_errors": self.infra_errors,
         }
         doc.update(extra or {})
         self.path("run.json").write_text(json.dumps(doc, indent=1, sort_keys=True))

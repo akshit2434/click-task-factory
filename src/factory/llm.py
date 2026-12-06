@@ -203,8 +203,18 @@ class LLM:
         if schema:
             out_cfg["format"] = {"type": "json_schema", "schema": req["schema"]}
         kwargs["output_config"] = out_cfg
-        with self.client.messages.stream(**kwargs) as stream:
-            msg = stream.get_final_message()
+        msg = None
+        for attempt in range(5):  # connection drops are infrastructure, not a quality result
+            try:
+                with self.client.messages.stream(**kwargs) as stream:
+                    msg = stream.get_final_message()
+                break
+            except Exception as e:
+                if type(e).__name__ not in ("APIConnectionError", "APITimeoutError", "InternalServerError",
+                                            "OverloadedError") or attempt == 4:
+                    raise
+                time.sleep(5 * 2**attempt)
+        assert msg is not None
         if msg.stop_reason in ("refusal", "max_tokens"):
             raise RuntimeError(f"call '{label}' stopped: {msg.stop_reason}")
         text = "".join(b.text for b in msg.content if b.type == "text")
