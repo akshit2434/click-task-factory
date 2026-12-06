@@ -51,6 +51,9 @@ def short_fail_text(tail: str, limit: int = 3500) -> str:
     """Keep the failure sections of a pytest log; drop timings so replay hashes stay stable."""
     import re
 
+    if "= FAILURES =" in tail:
+        tail = tail[tail.index("= FAILURES ="):]
+    tail = "\n".join(ln for ln in tail.splitlines() if not re.fullmatch(r"[.sxXFE]+\s*(\[\s*\d+%\])?", ln.strip()))
     t = re.sub(r"\bin \d+\.\d+s\b", "", tail)
     t = re.sub(r"0x[0-9a-f]{6,}", "0x", t)
     t = re.sub(r"/tmp/pytest-of-\w+/pytest-\d+/", "/tmp/pytest/", t)

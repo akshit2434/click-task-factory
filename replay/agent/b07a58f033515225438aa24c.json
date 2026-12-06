@@ -1,0 +1,50 @@
+{
+ "cost_usd": 0.04062,
+ "diff": "diff --git a/CHANGES.md b/CHANGES.md\nindex 9fdc700..bb1502c 100644\n--- a/CHANGES.md\n+++ b/CHANGES.md\n@@ -1,3 +1,8 @@\n+## Unreleased\n+\n+- Honour the `NO_COLOR` and `FORCE_COLOR` environment variables when deciding whether\n+  to strip ANSI styles. An explicit `color` or `Context.color` still wins. {issue}`3022`\n+\n ## Version 8.5.1\n \n Released 2026-11-09\ndiff --git a/src/click/_compat.py b/src/click/_compat.py\nindex 8507a50..d9b7585 100644\n--- a/src/click/_compat.py\n+++ b/src/click/_compat.py\n@@ -509,6 +509,10 @@ def should_strip_ansi(\n             # ._termui_impl._PagerWriter handles stripping ansi itself,\n             # so we don't need to strip it here\n             return False\n+        if os.environ.get(\"NO_COLOR\"):\n+            return True\n+        if os.environ.get(\"FORCE_COLOR\"):\n+            return False\n         return not isatty(stream) and not _is_jupyter_kernel_output(stream)\n     return not color\n \n",
+ "is_error": false,
+ "key": "b07a58f033515225438aa24c",
+ "label": "second:no-color-force-color-env:r3",
+ "model": "claude-sonnet-5-5",
+ "prompt": "You are a developer using click 8.5.1 (the checkout in the current directory). Implement the feature request below, exactly as written. Nobody has told you how; read the library source to find where it belongs.\n\n# Feature request\nMany tools follow the `NO_COLOR` and `FORCE_COLOR` conventions, and CI systems set them so that colour can be turned off or on without code changes. Click 8.5.1 ignores both variables: it only looks at the `color` argument, the context's `color` setting, and whether the output stream is a terminal. I would like click to honour these two variables.\n\nThe change applies wherever click decides whether to remove ANSI styles from output, for example `click.echo()` and `click.secho()`, on both stdout and stderr and for any `file` passed in. The decision is made in this order:\n\n1. If a `color` value is given explicitly (the `color=True` or `color=False` argument, or `Context.color` set to `True` or `False` on the current context), that value wins, as it does today.\n2. Otherwise, if the `NO_COLOR` environment variable is set to a non-empty value, styles are removed, even when the output is a terminal.\n3. Otherwise, if the `FORCE_COLOR` environment variable is set to a non-empty value, styles are kept, even when the output is not a terminal.\n4. Otherwise, the current behaviour is unchanged: styles are kept for a terminal and removed for anything else.\n\nAny non-empty string counts as set, including values such as `0` or `false`; only whether the string is empty matters, not its meaning. An empty string is treated the same as the variable not being set. The variables are read every time output is written, not once at import, so changing `os.environ` at runtime takes effect on the next call. When neither variable is set, or both are empty, nothing changes compared to click 8.5.1. `click.style()` itself is not affected: it always returns the string with ANSI codes, and only the output step removes them. The value of `Context.color` is not changed by the variables; it stays `None` unless set.\n\n`CliRunner.invoke` keeps its 8.5.1 behaviour. Inside an invocation, an explicit `color` argument or `Context.color` still wins, and otherwise the runner's own `color` argument (default `False`) decides whether styles are kept. `NO_COLOR` and `FORCE_COLOR` do not change this, whether they come from `os.environ` or from the `env` argument of `invoke`.\n\nRelated: pallets/click#3022\n\n## Examples\n\n```python\nimport io, os, click\n\nos.environ[\"FORCE_COLOR\"] = \"1\"\nbuf = io.StringIO()  # not a terminal\nclick.secho(\"hi\", fg=\"red\", file=buf)\nprint(repr(buf.getvalue()))\n# '\\x1b[31mhi\\x1b[0m\\n'\n```\n\n```python\nos.environ[\"NO_COLOR\"] = \"1\"\nos.environ[\"FORCE_COLOR\"] = \"1\"\nbuf = io.StringIO()\nclick.secho(\"hi\", fg=\"red\", file=buf)\nprint(repr(buf.getvalue()))\n# 'hi\\n'  (NO_COLOR wins)\n```\n\n```python\nos.environ[\"NO_COLOR\"] = \"1\"\nbuf = io.StringIO()\nclick.secho(\"hi\", fg=\"red\", file=buf, color=True)\nprint(repr(buf.getvalue()))\n# '\\x1b[31mhi\\x1b[0m\\n'  (explicit color wins)\n```\n\n## Edge cases\n\n| Situation | Result |\n|---|---|\n| `NO_COLOR` non-empty, output is a terminal, no explicit color | styles removed |\n| `FORCE_COLOR` non-empty, output is not a terminal, no explicit color | styles kept |\n| Both non-empty | styles removed |\n| `NO_COLOR=\"\"` and `FORCE_COLOR` non-empty | styles kept |\n| `FORCE_COLOR=\"\"`, output not a terminal | styles removed (as today) |\n| `color=False` with `FORCE_COLOR` non-empty | styles removed |\n| `color=True` with `NO_COLOR` non-empty | styles kept |\n| `Context.color` is `True` or `False` | context value wins over both variables |\n| `FORCE_COLOR=\"0\"` | counts as set, styles kept |\n| Inside `CliRunner.invoke` with either variable set | runner's `color` argument decides, as in 8.5.1 |\n\nNo new exceptions are raised; invalid or unusual values never cause an error.\n\n# How to work\n- Run tests with `./.factory-pytest.sh <pytest args>` (pytest in a Docker image with this folder mounted). All existing tests must keep passing: run `./.factory-pytest.sh tests -q -x` at the end.\n- Check your work with your own tests in `tests/test_scratch_feature.py` (thrown away afterwards).\n- Change only `src/click`, `docs/` and `CHANGES.md`. No new dependencies. No network.\n- When done, reply with one short paragraph.\n\n(Run id r3.)\n",
+ "seconds": 29.2,
+ "text": "Click now honours `NO_COLOR` and `FORCE_COLOR` when it decides whether to strip ANSI styles. The full suite passes (`./.factory-pytest.sh tests -q -x`), including a scratch test I wrote for the main cases.\n\nThe change is in `should_strip_ansi` in `src/click/_compat.py`. When no explicit `color` or `Context.color` is set, it now checks `NO_COLOR` first, then `FORCE_COLOR`, and falls back to the terminal check. Any non-empty value counts as set, and the variables are read on every call.\n\n`CliRunner.invoke` is unaffected. It swaps in its own `should_strip_ansi` during an invocation, so the variables never reach it.\n\nI added an \"Unreleased\" entry to `CHANGES.md`. I didn't touch `docs/`.\n\nMy scratch test covers `FORCE_COLOR` on a non-terminal, both variables set, explicit `color=True` and `color=False`, `FORCE_COLOR=0`, and both empty. It doesn't cover `CliRunner` or a real terminal.",
+ "turns": 8,
+ "usage": {
+  "models": {
+   "claude-haiku-5-5": {
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "contextWindow": 1000000,
+    "costBasis": "list",
+    "costUSD": 0.0002971,
+    "inputTokens": 2826,
+    "maxOutputTokens": 128000,
+    "outputTokens": 29,
+    "provider": "firstParty",
+    "thinkingTokens": 0,
+    "webSearchRequests": 0
+   },
+   "claude-sonnet-5-5": {
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 6118,
+    "cacheCreationInputTokens": 6118,
+    "cacheReadInputTokens": 35258,
+    "canonicalModel": "claude-sonnet-5-5",
+    "contextWindow": 1000000,
+    "costBasis": "list",
+    "costUSD": 0.0403228,
+    "inputTokens": 16,
+    "maxOutputTokens": 128000,
+    "outputTokens": 2147,
+    "provider": "firstParty",
+    "thinkingTokens": 150,
+    "webSearchRequests": 0
+   }
+  },
+  "num_turns": 8,
+  "stop": "completed"
+ }
+}
