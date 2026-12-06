@@ -303,6 +303,8 @@ def gate_second_solution(ctx: Ctx, st: State, tag: str = "a0") -> tuple[Gate, st
     from .ideate import render as r
 
     prompt = r("second.md.j2", spec=st.spec.instruction_md)
+    if tag != "r0":
+        prompt += f"\n(Run id {tag}.)\n"
     res = run_agent(ctx, label=f"second:{st.cand.id}:{tag}", prompt=prompt, name=f"{st.cand.id}-second",
                     model=config.SONNET)
     shape = patch_shape(res.diff)

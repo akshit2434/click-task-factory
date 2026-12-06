@@ -203,12 +203,11 @@ def route(ctx, st, failed, out, log_repair, regen_tests, regen_patch, regen_spec
     elif name == "second_solution":
         adj = G.adjudicate(ctx, st, "A second, independent solution written from the request alone "
                            f"fails these tests: {failed.data.get('failing_ids')}.\n{detail}", f"r{n}")
-        log_repair(failed, adj.blame, {"test": "rewrite tests", "patch": "rewrite patch",
+        log_repair(failed, adj.blame, {"test": "rewrite tests", "patch": "ask for another independent solution",
                                        "spec": "revise spec, patch and tests"}[adj.blame], adj.reasoning[:400])
         if adj.blame == "patch":
-            # the independent solution is fine to disagree with the reference only if the spec is open
-            regen_spec(f"An independent engineer read this and built something different. {adj.fix}",
-                       redo_all=True)
+            # the independent solution is at fault, the task is fine: ask for another sample
+            out.repairs[-1]["action"] = "ask for another independent solution"
         elif adj.blame == "test":
             regen_tests(f"A correct independent solution fails these tests. {adj.fix}")
         else:
