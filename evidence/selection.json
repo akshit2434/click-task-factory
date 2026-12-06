@@ -1,0 +1,617 @@
+{
+ "candidates": {
+  "async-command-callbacks": {
+   "api_area": "Command",
+   "behaviour": "When a command callback is a coroutine function, invoke runs it in a new event loop and returns its result. Group callbacks and result callbacks work the same way. Sync callbacks are unchanged.",
+   "category": "decorators",
+   "demand": 5,
+   "difficulty": 3,
+   "id": "async-command-callbacks",
+   "issue_refs": [
+    2033
+   ],
+   "levers": [
+    "multi_step_state",
+    "reach_across_modules",
+    "error_paths"
+   ],
+   "modules": [
+    "core.py",
+    "decorators.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Issue 2033 is open and Context.invoke on main calls the callback directly.",
+   "realism": 5,
+   "testability": 5,
+   "title": "Run coroutine function callbacks with asyncio",
+   "user_need": "Developers of async applications want to write async def commands without wrapping each one."
+  },
+  "choice-callable-choices": {
+   "api_area": "Choice",
+   "behaviour": "Choice accepts a callable in place of a sequence. The callable receives the current context and returns the choices. The result is used for conversion, the invalid choice message, the help metavar and shell completion. When no context is available, help shows a generic metavar instead of calling the function.",
+   "category": "parameter-types",
+   "demand": 4,
+   "difficulty": 4,
+   "id": "choice-callable-choices",
+   "issue_refs": [
+    928
+   ],
+   "levers": [
+    "reach_across_modules",
+    "edge_semantics",
+    "backward_compat"
+   ],
+   "modules": [
+    "types.py",
+    "core.py",
+    "shell_completion.py"
+   ],
+   "new_symbols": [
+    "Choice.get_choices"
+   ],
+   "not_upstream_note": "Issue 928 is open and Choice on main only stores a fixed sequence in self.choices.",
+   "realism": 5,
+   "testability": 5,
+   "title": "Let Choice take a callable that returns the choices from the context",
+   "user_need": "CLI authors whose valid values depend on runtime state, such as a config or an earlier option, need Choice to compute its list when it is used."
+  },
+  "completion-ctx-params-typed-values": {
+   "api_area": "Parameter.shell_complete",
+   "behaviour": "When completion builds the context, ctx.params holds the converted values for parameters that appear before the incomplete word. Today these entries are None. Parameters that are not typed yet still use their default or stay None, and conversion errors for earlier values do not break completion.",
+   "category": "completion",
+   "demand": 4,
+   "difficulty": 4,
+   "id": "completion-ctx-params-typed-values",
+   "issue_refs": [
+    2303,
+    2184,
+    1574
+   ],
+   "levers": [
+    "multi_step_state",
+    "edge_semantics",
+    "error_paths"
+   ],
+   "modules": [
+    "shell_completion.py",
+    "core.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Issues 2303 and 2184 are still open and the completion context is built with resilient_parsing that leaves params unprocessed.",
+   "realism": 5,
+   "testability": 4,
+   "title": "Expose already typed values in ctx.params during shell completion",
+   "user_need": "Authors of completion callbacks need the values the user typed before the cursor so they can suggest values that depend on earlier options."
+  },
+  "context-normalized-args": {
+   "api_area": "Context",
+   "behaviour": "Context gains a method that builds a list of command line args from the parameters whose source is the command line, using the first long option name, flag names for booleans and repeated options for multiple. Arguments follow options in declaration order. Values from env or defaults are left out unless asked.",
+   "category": "introspection",
+   "demand": 2,
+   "difficulty": 4,
+   "id": "context-normalized-args",
+   "issue_refs": [
+    1279
+   ],
+   "levers": [
+    "edge_semantics",
+    "existing_rules",
+    "size_of_change"
+   ],
+   "modules": [
+    "core.py"
+   ],
+   "new_symbols": [
+    "Context.to_args"
+   ],
+   "not_upstream_note": "Issue 1279 is open and Context on main has no method that rebuilds args.",
+   "realism": 3,
+   "testability": 5,
+   "title": "Return a normalized argument list that reproduces the params",
+   "user_need": "Tools that re-run or log commands need a canonical list of args that gives the same parameter values."
+  },
+  "envvar-in-errors": {
+   "api_area": "BadParameter",
+   "behaviour": "A context setting adds the env var name to BadParameter messages when the source is ENVIRONMENT. Errors from command line values are unchanged. Auto env var names are reported too.",
+   "category": "env-and-config",
+   "demand": 3,
+   "difficulty": 3,
+   "id": "envvar-in-errors",
+   "issue_refs": [],
+   "levers": [
+    "existing_rules",
+    "error_paths",
+    "backward_compat"
+   ],
+   "modules": [
+    "core.py",
+    "exceptions.py"
+   ],
+   "new_symbols": [
+    "Context.show_envvar_in_errors"
+   ],
+   "not_upstream_note": "BadParameter on main only uses the param hint and never mentions the env var.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Opt-in naming of the env var in invalid value errors",
+   "user_need": "Users get errors about an option they never typed because the bad value came from an env var."
+  },
+  "help-preserve-newlines": {
+   "api_area": "HelpFormatter",
+   "behaviour": "A context setting makes help text keep single newlines as line breaks while still wrapping long lines. Blank lines still separate paragraphs. With the setting off, text is rewrapped as today.",
+   "category": "help-formatting",
+   "demand": 2,
+   "difficulty": 3,
+   "id": "help-preserve-newlines",
+   "issue_refs": [
+    3010
+   ],
+   "levers": [
+    "backward_compat",
+    "edge_semantics"
+   ],
+   "modules": [
+    "formatting.py",
+    "core.py"
+   ],
+   "new_symbols": [
+    "Context.help_keep_newlines"
+   ],
+   "not_upstream_note": "Issue 3010 is open and wrap_text on main joins single newlines.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Opt-in preservation of single newlines in help text",
+   "user_need": "Authors want single line breaks in help text kept without adding the backspace marker to every paragraph."
+  },
+  "no-color-force-color-env": {
+   "api_area": "echo",
+   "behaviour": "When colour is not set explicitly by the color argument or the context, a non-empty NO_COLOR strips styles and a non-empty FORCE_COLOR keeps them even when output is not a terminal. An explicit color value always wins. Empty values are treated as unset, and NO_COLOR wins if both are set.",
+   "category": "terminal-io",
+   "demand": 3,
+   "difficulty": 3,
+   "id": "no-color-force-color-env",
+   "issue_refs": [
+    3022
+   ],
+   "levers": [
+    "existing_rules",
+    "edge_semantics",
+    "reach_across_modules"
+   ],
+   "modules": [
+    "_compat.py",
+    "utils.py",
+    "globals.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Issue 3022 is open and should_strip_ansi on main only checks isatty and the color argument.",
+   "realism": 5,
+   "testability": 4,
+   "title": "Honour NO_COLOR and FORCE_COLOR environment variables",
+   "user_need": "Users and CI systems expect the common NO_COLOR and FORCE_COLOR conventions to turn colour off or on without code changes."
+  }
+ },
+ "chosen": [
+  "async-command-callbacks",
+  "choice-callable-choices",
+  "no-color-force-color-env",
+  "envvar-in-errors",
+  "completion-ctx-params-typed-values",
+  "context-normalized-args",
+  "help-preserve-newlines"
+ ],
+ "dropped": [
+  {
+   "id": "generic-context-obj",
+   "reason": "hard to test without a terminal"
+  },
+  {
+   "id": "styled-error-prefix",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "epilog-flush-left",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "parameter-source-invoke",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "info-dict-usage",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "prog-name-in-help",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "multiple-option-ellipsis",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "hide-range-in-help",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "exception-notes-output",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "invoked-command-path",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "option-envvar-separator",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "tuple-positional-completion",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "signature-defaults",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "style-hex-colors",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "group-walk-commands",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "context-lookup-param",
+   "reason": "below shortlist"
+  },
+  {
+   "id": "completion-test-helper",
+   "reason": "already in click main (partial):     def get_completions("
+  },
+  {
+   "id": "runner-terminal-width",
+   "reason": "already in click main (partial): formatting.FORCED_WIDTH = 80"
+  },
+  {
+   "id": "show-envvar-context-setting",
+   "reason": "already in click main (partial):     show_envvar: bool"
+  },
+  {
+   "id": "report-all-missing",
+   "reason": "less different than chosen ones"
+  },
+  {
+   "id": "key-value-param-type",
+   "reason": "less different than chosen ones"
+  },
+  {
+   "id": "main-custom-streams",
+   "reason": "less different than chosen ones"
+  },
+  {
+   "id": "duration-param-type",
+   "reason": "less different than chosen ones"
+  }
+ ],
+ "funnel": {
+  "after_rules": 29,
+  "after_upstream": 11,
+  "chosen": 7,
+  "ideas": 30,
+  "shortlist": 14
+ },
+ "grid": {
+  "category": {
+   "async-command-callbacks": "decorators",
+   "choice-callable-choices": "parameter-types",
+   "completion-ctx-params-typed-values": "completion",
+   "context-normalized-args": "introspection",
+   "envvar-in-errors": "env-and-config",
+   "help-preserve-newlines": "help-formatting",
+   "no-color-force-color-env": "terminal-io"
+  },
+  "ids": [
+   "async-command-callbacks",
+   "choice-callable-choices",
+   "no-color-force-color-env",
+   "envvar-in-errors",
+   "completion-ctx-params-typed-values",
+   "context-normalized-args",
+   "help-preserve-newlines"
+  ],
+  "levers": {
+   "async-command-callbacks": [
+    "multi_step_state",
+    "reach_across_modules",
+    "error_paths"
+   ],
+   "choice-callable-choices": [
+    "reach_across_modules",
+    "edge_semantics",
+    "backward_compat"
+   ],
+   "completion-ctx-params-typed-values": [
+    "multi_step_state",
+    "edge_semantics",
+    "error_paths"
+   ],
+   "context-normalized-args": [
+    "edge_semantics",
+    "existing_rules",
+    "size_of_change"
+   ],
+   "envvar-in-errors": [
+    "existing_rules",
+    "error_paths",
+    "backward_compat"
+   ],
+   "help-preserve-newlines": [
+    "backward_compat",
+    "edge_semantics"
+   ],
+   "no-color-force-color-env": [
+    "existing_rules",
+    "edge_semantics",
+    "reach_across_modules"
+   ]
+  },
+  "matrix": [
+   [
+    0.0,
+    0.885,
+    0.96,
+    0.86,
+    0.8,
+    0.85,
+    0.9
+   ],
+   [
+    0.885,
+    0.0,
+    0.9,
+    0.885,
+    0.76,
+    0.86,
+    0.792
+   ],
+   [
+    0.96,
+    0.9,
+    0.0,
+    0.96,
+    0.96,
+    0.9,
+    0.95
+   ],
+   [
+    0.86,
+    0.885,
+    0.96,
+    0.0,
+    0.86,
+    0.81,
+    0.85
+   ],
+   [
+    0.8,
+    0.76,
+    0.96,
+    0.86,
+    0.0,
+    0.81,
+    0.85
+   ],
+   [
+    0.85,
+    0.86,
+    0.9,
+    0.81,
+    0.81,
+    0.0,
+    0.8
+   ],
+   [
+    0.9,
+    0.792,
+    0.95,
+    0.85,
+    0.85,
+    0.8,
+    0.0
+   ]
+  ],
+  "min_pair_distance": 0.76,
+  "modules": {
+   "async-command-callbacks": [
+    "core.py",
+    "decorators.py"
+   ],
+   "choice-callable-choices": [
+    "types.py",
+    "core.py",
+    "shell_completion.py"
+   ],
+   "completion-ctx-params-typed-values": [
+    "shell_completion.py",
+    "core.py"
+   ],
+   "context-normalized-args": [
+    "core.py"
+   ],
+   "envvar-in-errors": [
+    "core.py",
+    "exceptions.py"
+   ],
+   "help-preserve-newlines": [
+    "formatting.py",
+    "core.py"
+   ],
+   "no-color-force-color-env": [
+    "_compat.py",
+    "utils.py",
+    "globals.py"
+   ]
+  }
+ },
+ "upstream_checks": {
+  "async-command-callbacks": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The source has no code that detects coroutine functions or runs callbacks in an asyncio event loop. Ctx.invoke and Command.invoke call callbacks directly and return their raw result. Nothing imports asyncio or calls asyncio.run. The feature is absent."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "choice-callable-choices": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "Choice.__init__ only accepts an iterable and calls tuple(choices) once; there is no callable form, no get_choices method, and no context-driven choice lookup. The shell_complete, convert, get_metavar and get_invalid_choice_message methods all read self.choices directly. The change log and source contain no mention of a callable choices option. The only near thing is ctx passed through normalize_choice and _normalized_mapping, which affects token normalization, not the choice list itself, so it is not a partial implementation of the requested feature."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "completion-ctx-params-typed-values": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The requested feature is that during shell completion, ctx.params holds converted values for parameters before the incomplete word. In the source, _resolve_context calls cli.make_context with resilient_parsing=True, and parse_args runs handle_parse_result for every parameter, which calls process_value/type_cast_value and stores the converted value in ctx.params. Under resilient_parsing, conversion errors are caught and the value is set to UNSET, which parse_args later converts to None. Defaults are also applied. So the completion context already holds converted values for earlier parameters, and conversion errors are swallowed. However, the feature description says today these entries are None, which contradicts the source: the source already stores converted values. The described behaviour (typed values exposed, untyped ones default or None, errors do not break completion) is in fact present in the code path. Because the source does provide the converted values, the behaviour as described is largely there, so the closest answer is partial rather than no. The description's premise that entries are None today is not borne out by this source, and the feature's claim of a gap is not confirmed. I classify this as partial because the core mechanism exists but the stated gap does not match the code."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "completion-test-helper": {
+   "haiku": {
+    "evidence_quote": "    def get_completions(",
+    "exists": "partial",
+    "reasoning": "Click main has ShellComplete.get_completions(args, incomplete), which resolves context and calls obj.shell_complete to return CompletionItem objects, and _resolve_context/_resolve_incomplete. But CliRunner has no complete method, no env/obj passing for completion, and no runner-level helper, so only the underlying shared code path exists, not the requested CliRunner.complete API."
+   },
+   "quote_verified": true,
+   "symbol_hits": {
+    "CliRunner.complete": [
+     "src/click/shell_completion.py"
+    ]
+   }
+  },
+  "context-normalized-args": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The source has Parameter.spec, Parameter.opts, get_help_spec and ParameterSource, which give parts of the building blocks (the first long option spelling can be derived from opts or spec). But there is no Context.to_args method and nothing that builds a list of command line tokens from parameters whose source is COMMANDLINE, with flag names for booleans, repeated options for multiple values, or declaration-order handling. The requested public name Context.to_args is absent, so the feature as described is not present."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "duration-param-type": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The provided types.py and __init__.py contain no Duration type, no timedelta import, and no parsing of strings like 90, 1h30m, 2d or 1.5s into datetime.timedelta. The closest existing types are DateTime (datetime strptime formats) and FloatRange/IntRange, which do not cover duration parsing. The changelog has no entry for a Duration type either, so the feature is absent."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "envvar-in-errors": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The source has no Context.show_envvar_in_errors attribute or setting. Error hints come from Parameter.get_error_hint, and only Option.get_error_hint adds the env var name, gated by self.show_envvar (a per-option flag), not by a context setting that applies only to ENVIRONMENT-sourced errors. Option.get_error_hint appends '(env var: ...)' whenever show_envvar is set, regardless of the value source, so the proposed opt-in context switch and the ENVIRONMENT-only condition are absent. The close part is per-option show_envvar, which already shows env var names in error messages, so this is partial rather than a no-match."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "help-preserve-newlines": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The source has no Context.help_keep_newlines attribute or parameter. Context.__init__ has no such argument. wrap_text and HelpFormatter.write_text always rewrap single newlines inside a paragraph: wrap_text joins the lines of a paragraph with spaces (\" \".join(buf)) before calling wrapper.fill, and only a blank line starts a new paragraph. The only related feature is the \\b marker, which turns off rewrapping for one whole paragraph block, and that is a per-paragraph opt-out, not a context setting that keeps single newlines as line breaks while still wrapping. So the requested opt-in behaviour is absent. The \\b paragraph marker is a close part, but it does not meet the description, so the answer is no rather than partial."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "key-value-param-type": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The source has no KeyValue type. types.py defines ParamType subclasses such as Tuple, Choice, Path, and DateTime, but none splits on the first '=' or returns a key/value pair. The __init__.py exports contain no KeyValue. Tuple can build fixed-size composites, and multiple=True collects repeated values into a tuple, but neither splits key=value or builds a dict with later keys winning. Nothing in core.py converts multiple values into a dict either, so the behaviour is absent."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "main-custom-streams": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The source has no Context.stdout or Context.stderr attributes. Context.__init__ sets no stream fields, and Command.main takes no stdout or stderr parameter. The main method passes **extra to the context, but the extra keys are not stream handling. echo falls back to _default_text_stdout or _default_text_stderr, and ClickException.show, UsageError.show and the abort path all use get_text_stderr or sys.stderr directly, so none of them read a per-context stream. Nothing in the source implements the requested behaviour, even in part."
+   },
+   "quote_verified": false,
+   "symbol_hits": {
+    "Context.stderr": [
+     "src/click/_compat.py",
+     "src/click/_termui_impl.py",
+     "src/click/core.py",
+     "src/click/termui.py",
+     "src/click/testing.py",
+     "src/click/utils.py"
+    ],
+    "Context.stdout": [
+     "src/click/_compat.py",
+     "src/click/_termui_impl.py",
+     "src/click/core.py",
+     "src/click/decorators.py",
+     "src/click/shell_completion.py",
+     "src/click/termui.py",
+     "src/click/testing.py",
+     "src/click/types.py",
+     "src/click/utils.py"
+    ]
+   }
+  },
+  "no-color-force-color-env": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "The source has no reference to NO_COLOR or FORCE_COLOR. Colour is decided by resolve_color_default (explicit argument, then context color) and should_strip_ansi, which strips only when the stream is not a tty (or color is False). There is no environment variable check, so the requested env-var behaviour is absent. The explicit color argument precedence already exists, but that alone is not the requested feature, so the answer is no."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "report-all-missing": {
+   "haiku": {
+    "evidence_quote": "",
+    "exists": "no",
+    "reasoning": "Click main has no Context.report_all_missing and no context setting that collects all missing required parameters. Parse_args in Command processes params in order and Parameter.process_value raises MissingParameter on the first missing required value, so parsing stops at the first missing parameter. Context.__init__ has no such flag. The closest pieces are MissingParameter and the per-parameter required check, which only report one parameter at a time, so this is not even partially present."
+   },
+   "quote_verified": false,
+   "symbol_hits": {}
+  },
+  "runner-terminal-width": {
+   "haiku": {
+    "evidence_quote": "formatting.FORCED_WIDTH = 80",
+    "exists": "partial",
+    "reasoning": "CliRunner has no terminal_width argument, so the requested public option is absent. isolation() already forces help width to a fixed 80 during invoke and restores the old value in its finally block, which is a close part of the request. It is not configurable, and it does not defer to a context's own terminal_width or max_content_width setting, so the feature is only partly present."
+   },
+   "quote_verified": true,
+   "symbol_hits": {
+    "terminal_width": [
+     "src/click/core.py"
+    ]
+   }
+  },
+  "show-envvar-context-setting": {
+   "haiku": {
+    "evidence_quote": "    show_envvar: bool",
+    "exists": "partial",
+    "reasoning": "Click main has Option.show_envvar (a per-option setting that controls whether env var names appear in help and error messages, and Option.get_help_extra uses auto_envvar_prefix to build the shown name when show_envvar is on). However, Context has no show_envvar attribute or constructor parameter, so context_settings cannot set it and it is not inherited by sub contexts. The feature's context-level inheritance and the override rule are missing. The per-option part and the auto prefix display already exist, so this is partial."
+   },
+   "quote_verified": true,
+   "symbol_hits": {
+    "Context.show_envvar": [
+     "src/click/core.py"
+    ]
+   }
+  }
+ }
+}

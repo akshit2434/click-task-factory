@@ -1,0 +1,23 @@
+[
+ "tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_force_color",
+ "tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_no_color",
+ "tests/test_no_color_force_color_env.py::test_empty_no_color_does_not_block_force_color",
+ "tests/test_no_color_force_color_env.py::test_environment_is_read_on_each_call",
+ "tests/test_no_color_force_color_env.py::test_force_color_applies_inside_command_without_context_color",
+ "tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[ ]",
+ "tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[0]",
+ "tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[1]",
+ "tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[false]",
+ "tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[no]",
+ "tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[yes]",
+ "tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stderr]",
+ "tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stdout]",
+ "tests/test_no_color_force_color_env.py::test_no_color_applies_inside_command_without_context_color",
+ "tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[ ]",
+ "tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[0]",
+ "tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[1]",
+ "tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[false]",
+ "tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[no]",
+ "tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[yes]",
+ "tests/test_no_color_force_color_env.py::test_no_color_wins_when_both_set[tty]"
+]

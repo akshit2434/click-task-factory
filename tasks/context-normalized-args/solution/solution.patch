@@ -1,0 +1,164 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..9767635 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,10 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add {meth}`Context.to_args`, which builds a canonical list of command line
++  args from the parsed parameter values. {issue}`1279`
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/commands-and-groups.md b/docs/commands-and-groups.md
+index 1ce9360..0c27c9c 100644
+--- a/docs/commands-and-groups.md
++++ b/docs/commands-and-groups.md
+@@ -424,3 +424,33 @@ enum.
+     invoke(cli, prog_name='cli', args=[])
+     println()
+ ```
++
++
++### Rebuilding the Command Line
++
++{meth}`Context.to_args` turns the values in {attr}`Context.params` back into
++a list of command line args that gives the same values when parsed again. This
++is useful to log or re-run a command.
++
++By default only parameters given on the command line are included. Pass
++`include_defaults=True` to also include values from the environment, the
++default map, defaults and prompts. Parameters whose value is `None` are always
++left out.
++
++Options come first, in declaration order, followed by arguments. Each option
++is written with its first long name (starting with `--`), and each name and
++value is a separate item.
++
++```python
++@click.command()
++@click.option("-n", "--name")
++@click.option("--port", type=int, default=8000)
++@click.argument("src")
++def cli(name, port, src): ...
++
++ctx = cli.make_context("cli", ["data.txt", "-n", "bob"])
++ctx.to_args()
++# ['--name', 'bob', 'data.txt']
++ctx.to_args(include_defaults=True)
++# ['--name', 'bob', '--port', '8000', 'data.txt']
++```
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0921d47 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -956,6 +956,63 @@ class Context:
+         """
+         return self._parameter_source.get(name)
+ 
++    def to_args(self, *, include_defaults: bool = False) -> list[str]:
++        """Build a canonical list of command line args that gives the
++        same parameter values again when parsed by :attr:`command`.
++
++        Uses the values in :attr:`params`. Options come first, in
++        declaration order, followed by arguments, in declaration order.
++        Each option name and each value is a separate item. Parameters
++        whose value is ``None``, parameters with ``expose_value=False``
++        and the help option are left out. The parent context,
++        subcommands, :attr:`info_name` and :attr:`args` are never
++        included.
++
++        :param include_defaults: By default only parameters whose source
++            is :attr:`ParameterSource.COMMANDLINE` are included. If
++            ``True``, parameters from every source are included.
++
++        .. versionadded:: 8.6
++        """
++        options: list[str] = []
++        arguments: list[str] = []
++
++        for param in self.command.params:
++            if not param.expose_value or param.name is None:
++                continue
++
++            if param.name not in self.params:
++                continue
++
++            value = self.params[param.name]
++
++            if value is None:
++                continue
++
++            if (
++                not include_defaults
++                and self.get_parameter_source(param.name)
++                is not ParameterSource.COMMANDLINE
++            ):
++                continue
++
++            if isinstance(param, Option):
++                options.extend(param._to_args(value))
++            else:
++                arguments.extend(_values_to_args(param, value))
++
++        return options + arguments
++
++
++def _values_to_args(param: Parameter, value: t.Any) -> list[str]:
++    """Flatten a parameter value into a list of strings, one per value,
++    based on ``nargs``. Used by :meth:`Context.to_args`.
++    """
++    if param.nargs != 1:
++        return [str(item) for item in value]
++
++    return [str(value)]
++
+ 
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+@@ -3322,6 +3379,42 @@ class Option(Parameter):
+ 
+         return name, opts, secondary_opts
+ 
++    def _to_args(self, value: t.Any) -> list[str]:
++        """Turn a value of this option back into command line args. Used
++        by :meth:`Context.to_args`.
++        """
++        name = self.opts[0]
++
++        for opt in self.opts:
++            if opt.startswith("--"):
++                name = opt
++                break
++
++        if self.count:
++            return [name] * value
++
++        if self.multiple:
++            items = list(value)
++        else:
++            items = [value]
++
++        rv: list[str] = []
++
++        for item in items:
++            if self.is_bool_flag and self.secondary_opts:
++                if item:
++                    rv.append(name)
++                else:
++                    rv.append(self.secondary_opts[0])
++            elif self.is_flag:
++                if item == self.flag_activation_value:
++                    rv.append(name)
++            else:
++                rv.append(name)
++                rv.extend(_values_to_args(self, item))
++
++        return rv
++
+     def add_to_parser(self, parser: _OptionParser, ctx: Context) -> None:
+         if self.multiple:
+             action = "append"

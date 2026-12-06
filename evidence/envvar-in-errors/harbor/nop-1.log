@@ -1,0 +1,36 @@
+agent: nop
+trial: 1
+reward: 0.0
+verifier: f2p 0/27  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+r
+=========================== short test summary info ============================
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]
+FAILED tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]
+FAILED tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]
+FAILED tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]
+FAILED tests/test_envvar_in_errors.py::test_context_settings_enables_suffix
+FAILED tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message
+FAILED tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]
+FAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]
+FAILED tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_reported - asser...
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-unset]
+FAILED tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-empty]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[unset]
+FAILED tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[empty]
+FAILED tests/test_envvar_in_errors.py::test_show_envvar_replaced_by_suffix - ...
+FAILED tests/test_envvar_in_errors.py::test_explicit_param_hint_unchanged - a...
+FAILED tests/test_envvar_in_errors.py::test_missing_parameter_from_env_value_unchanged
+FAILED tests/test_envvar_in_errors.py::test_argument_suffix - assert 1 == 2
+FAILED tests/test_envvar_in_errors.py::test_callback_error_gets_suffix - asse...
+FAILED tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand
+FAILED tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true
+27 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.96s

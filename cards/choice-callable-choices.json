@@ -1,0 +1,151 @@
+{
+ "id": "choice-callable-choices",
+ "title": "Let Choice take a callable that returns the choices from the context",
+ "category": "parameter-types",
+ "levers": [
+  "reach_across_modules",
+  "edge_semantics",
+  "backward_compat"
+ ],
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "issue_refs": [
+  928
+ ],
+ "spec_words": 513,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/parameter-types.md",
+   "src/click/termui.py",
+   "src/click/types.py"
+  ],
+  "lines_added": 111,
+  "lines_removed": 15,
+  "has_docs": true,
+  "has_changelog": true
+ },
+ "tests": {
+  "fail_to_pass": 35,
+  "pass_to_pass": 2436
+ },
+ "harbor": {
+  "runs": 3,
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lint_clean_except": [
+   "shared-verifier"
+  ],
+  "lint_findings": 0
+ },
+ "name_check": {
+  "violations": []
+ },
+ "leak_check": {
+  "leaks": []
+ },
+ "mutation": {
+  "killed": 18,
+  "total": 19,
+  "score": 0.947,
+  "survivors": [
+   {
+    "file": "src/click/termui.py",
+    "line": 118,
+    "kind": "compare",
+    "before": "type is not None",
+    "after": "type is None",
+    "verdict": "equivalent"
+   }
+  ]
+ },
+ "breakers": {
+  "caught": 4,
+  "total": 4,
+  "cases": [
+   {
+    "caught": true,
+    "description": "get_choices caches the first result of the callable on the instance and returns it on later calls instead of calling the function again.",
+    "file": "src/click/types.py",
+    "imports": true,
+    "name": "cache-callable-result",
+    "violates": "R2"
+   },
+   {
+    "caught": true,
+    "description": "get_metavar no longer returns None early for callable choices when ctx is None, so it calls the function with None.",
+    "file": "src/click/types.py",
+    "imports": true,
+    "name": "metavar-calls-func-without-ctx",
+    "violates": "R7"
+   },
+   {
+    "caught": true,
+    "description": "The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural 'is not one of' wording.",
+    "file": "src/click/types.py",
+    "imports": true,
+    "name": "plural-count-off-by-one",
+    "violates": "R4"
+   },
+   {
+    "caught": true,
+    "description": "Any callable, including an Enum class, is stored as a choices function instead of being converted to a static tuple.",
+    "file": "src/click/types.py",
+    "imports": true,
+    "name": "enum-class-treated-as-callable",
+    "violates": "R9"
+   }
+  ]
+ },
+ "second_solution": {
+  "passed": true,
+  "reward": 1.0,
+  "files": [
+   "CHANGES.md",
+   "docs/parameter-types.md",
+   "src/click/termui.py",
+   "src/click/types.py"
+  ],
+  "lines_added": 105
+ },
+ "judges": {
+  "opus": {
+   "overspecification": 1,
+   "underspecification": 1,
+   "uncovered": []
+  },
+  "sonnet": {
+   "overspecification": 2,
+   "underspecification": 2,
+   "uncovered": []
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "behaviours the spec states but no test checks: By default, with no case_sensitive argument, a value that differs from a listed choice only in letter case is rejected, for example 'EU' is rejected when 'eu' is the only choice. | When an option with callable choices and prompt=True receives an answer that is not among the computed choices, the prompt rejects it and asks again, and an answer that is among them is accepted.",
+   "gate": "mutation_gaps",
+   "n": 1,
+   "note": ""
+  },
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "wrong versions that the tests do not catch: R4: The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural 'is not one of' wording.",
+   "gate": "breakers",
+   "n": 2,
+   "note": ""
+  }
+ ],
+ "manual_fixes": [],
+ "calibration": null,
+ "cost_usd": 2.3956
+}

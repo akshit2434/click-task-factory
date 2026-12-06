@@ -1,0 +1,54 @@
+{
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "funnel": {
+  "after_rules": 29,
+  "after_upstream": 11,
+  "chosen": 7,
+  "ideas": 30,
+  "shortlist": 14
+ },
+ "tasks": [
+  {
+   "cost_usd": 0.6595,
+   "failure": "",
+   "id": "async-command-callbacks",
+   "ok": true,
+   "repairs": 1
+  },
+  {
+   "cost_usd": 1.1246,
+   "failure": "",
+   "id": "choice-callable-choices",
+   "ok": true,
+   "repairs": 2
+  },
+  {
+   "cost_usd": 0.4082,
+   "failure": "",
+   "id": "no-color-force-color-env",
+   "ok": true,
+   "repairs": 0
+  },
+  {
+   "cost_usd": 1.7694,
+   "failure": "",
+   "id": "envvar-in-errors",
+   "ok": true,
+   "repairs": 1
+  },
+  {
+   "cost_usd": 2.1848,
+   "failure": "fail_to_pass: 1 feature tests fail with the reference patch: ['tests/test_completion_ctx_params_typed_values.py::test_required_parameters_do_not_raise']\n= FAILURES ===================================\n____________________ test_required_parameters_do_not_raise _____________________\ntests/test_completion_ctx_params_",
+   "id": "completion-ctx-params-typed-values",
+   "ok": false,
+   "repairs": 3
+  },
+  {
+   "cost_usd": 1.6437,
+   "failure": "",
+   "id": "context-normalized-args",
+   "ok": true,
+   "repairs": 1
+  }
+ ]
+}

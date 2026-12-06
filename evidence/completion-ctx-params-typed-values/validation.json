@@ -1,0 +1,126 @@
+{
+ "gates": {
+  "fail_to_pass": {
+   "data": {
+    "base_runs": 3,
+    "f2p": 16,
+    "failed_with_patch": [
+     "tests/test_completion_ctx_params_typed_values.py::test_required_parameters_do_not_raise"
+    ],
+    "feature_tests": 29,
+    "flaky_at_base": [],
+    "patched_runs": 3,
+    "regression_count": 0,
+    "regressions": [],
+    "unchanged_behaviour_guards": [
+     "tests/test_completion_ctx_params_typed_values.py::test_bad_earlier_option_value_becomes_none[choice]",
+     "tests/test_completion_ctx_params_typed_values.py::test_bad_earlier_option_value_becomes_none[int]",
+     "tests/test_completion_ctx_params_typed_values.py::test_custom_callback_uses_earlier_option",
+     "tests/test_completion_ctx_params_typed_values.py::test_existing_completion_results_unchanged[choice]",
+     "tests/test_completion_ctx_params_typed_values.py::test_existing_completion_results_unchanged[option-names]",
+     "tests/test_completion_ctx_params_typed_values.py::test_existing_completion_results_unchanged[subcommands]",
+     "tests/test_completion_ctx_params_typed_values.py::test_expose_value_false_not_stored",
+     "tests/test_completion_ctx_params_typed_values.py::test_multiple_option_is_tuple_of_converted_values",
+     "tests/test_completion_ctx_params_typed_values.py::test_normal_invocation_unchanged",
+     "tests/test_completion_ctx_params_typed_values.py::test_typed_option_value_is_converted[choice]",
+     "tests/test_completion_ctx_params_typed_values.py::test_typed_option_value_is_converted[int]",
+     "tests/test_completion_ctx_params_typed_values.py::test_untyped_parameters_defaults_and_none"
+    ]
+   },
+   "detail": "1 feature tests fail with the reference patch: ['tests/test_completion_ctx_params_typed_values.py::test_required_parameters_do_not_raise']\n= FAILURES ===================================\n____________________ test_required_parameters_do_not_raise _____________________\ntests/test_completion_ctx_params_typed_values.py:250: in test_required_parameters_do_not_raise\n    assert seen[\"tags\"] == ()\nE   assert None == ()\n=========================== short test summary info ============================\nFAILED tests/test_completion_ctx_params_typed_values.py::test_required_parameters_do_not_raise\n1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed ",
+   "name": "fail_to_pass",
+   "passed": false
+  },
+  "leak_check": {
+   "data": {
+    "leaks": []
+   },
+   "detail": "",
+   "name": "leak_check",
+   "passed": true
+  },
+  "name_check": {
+   "data": {
+    "used": [
+     "Argument",
+     "Choice",
+     "CliRunner",
+     "Command",
+     "CompletionItem",
+     "Option",
+     "ParamType",
+     "ShellComplete",
+     "argument",
+     "callback",
+     "case_sensitive",
+     "command",
+     "default",
+     "echo",
+     "expose_value",
+     "group",
+     "multiple",
+     "nargs",
+     "option",
+     "params",
+     "prompt",
+     "required",
+     "shell_complete",
+     "shell_completion",
+     "testing",
+     "type"
+    ],
+    "violations": []
+   },
+   "detail": "",
+   "name": "name_check",
+   "passed": true
+  },
+  "patch_shape": {
+   "data": {
+    "files": [
+     "CHANGES.md",
+     "docs/shell-completion.md",
+     "src/click/parser.py"
+    ],
+    "has_changelog": true,
+    "has_docs": true,
+    "lines_added": 50,
+    "lines_removed": 1,
+    "problems": [],
+    "soft_warnings": [],
+    "source_files": [
+     "src/click/parser.py"
+    ]
+   },
+   "detail": "",
+   "name": "patch_shape",
+   "passed": true
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite patch",
+   "blame": "patch",
+   "failure": "1 feature tests fail with the reference patch: ['tests/test_completion_ctx_params_typed_values.py::test_required_parameters_not_typed_do_not_raise']\n= FAILURES ===================================\n_______________ test_required_parameters_not_typed_do_not_raise ________________\ntests/test_completion_ctx_params_typed_values.py:245: in test_required_parameters_not_typed_do_not_raise\n    assert seen[\"tags\"] == ()\nE   assert None == ()\n=========================== short test summary info ============================\nFAILED tests/test_completion_ctx_params_typed_values.py::test_required_parameters_not_typed_do_not_raise\n1 failed, 2471 passed, 24 skipped, 31000 deselected, 1 xfailed ",
+   "gate": "fail_to_pass",
+   "n": 1,
+   "note": "The edge-case table covers this case directly. A required parameter that is not typed gets `None`, \"(or `()` as above)\". \"As above\" points to the row that says `()` for `multiple=True` or `nargs=-1`. So a required `multiple=True` option that is not typed must appear as `()` in `ctx.params`. The test checks exactly that: `seen[\"tags\"] == ()`. The reference solution returns `None` for it. It keeps t"
+  },
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "only 1 feature tests fail without the patch and pass with it; need at least 8. 37 tests passed without the patch too and only guard old behaviour.",
+   "gate": "fail_to_pass",
+   "n": 2,
+   "note": ""
+  },
+  {
+   "action": "rewrite patch",
+   "blame": "patch",
+   "failure": "17 feature tests fail with the reference patch: ['tests/test_completion_ctx_params_typed_values.py::test_argument_and_later_option_both_available', 'tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[choice]', 'tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[float]', 'tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[int]', 'tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[nargs-unlimited]', 'tests/test_completion_ctx_params_typed_values.py::test_argument_before_option_value_is_converted[nargs2]', 'tests/",
+   "gate": "fail_to_pass",
+   "n": 3,
+   "note": "Every failing test has a positional argument typed before an option whose value is being completed, for example `7 --region <TAB>` or `gcp --region <TAB>`. In each case the argument shows up as None. The request says plainly that `ctx.params[name]` must hold the converted value for every parameter that appears on the command line before the incomplete word. The edge-case table names this case dire"
+  }
+ ]
+}

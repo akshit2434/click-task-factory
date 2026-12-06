@@ -1,0 +1,141 @@
+{
+ "id": "envvar-in-errors",
+ "title": "Opt-in naming of the env var in invalid value errors",
+ "category": "env-and-config",
+ "levers": [
+  "existing_rules",
+  "error_paths",
+  "backward_compat"
+ ],
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "issue_refs": [],
+ "spec_words": 518,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/commands-and-groups.md",
+   "src/click/core.py",
+   "src/click/exceptions.py"
+  ],
+  "lines_added": 111,
+  "lines_removed": 1,
+  "has_docs": true,
+  "has_changelog": true
+ },
+ "tests": {
+  "fail_to_pass": 27,
+  "pass_to_pass": 2436
+ },
+ "harbor": {
+  "runs": 3,
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lint_clean_except": [
+   "shared-verifier"
+  ],
+  "lint_findings": 0
+ },
+ "name_check": {
+  "violations": []
+ },
+ "leak_check": {
+  "leaks": []
+ },
+ "mutation": {
+  "killed": 35,
+  "total": 36,
+  "score": 0.972,
+  "survivors": [
+   {
+    "file": "src/click/core.py",
+    "line": 3642,
+    "kind": "boolop",
+    "before": "if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:",
+    "after": "self.allow_from_autoenv or ctx.auto_envvar_prefix is not None or self.name",
+    "verdict": "unstated"
+   }
+  ]
+ },
+ "breakers": {
+  "caught": 4,
+  "total": 4,
+  "cases": [
+   {
+    "caught": true,
+    "description": "A child context given an explicit show_envvar_in_errors=False still inherits True from the parent, because the code checks for falsy instead of None.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "false-child-inherits-parent",
+    "violates": "R2"
+   },
+   {
+    "caught": true,
+    "description": "When envvar is a list, the reported name is the last non-empty variable instead of the first one, whose value was actually used.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "list-envvar-last-wins",
+    "violates": "R9"
+   },
+   {
+    "caught": true,
+    "description": "With show_envvar=True, the usual (env var: ...) list is still added to the hint next to the (from env var 'NAME') suffix.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "show-envvar-list-kept",
+    "violates": "R11"
+   },
+   {
+    "caught": true,
+    "description": "The suffix is also added when the value came from the command line (or a prompt) while a matching env var is set, because the source check uses <= instead of identity with ENVIRONMENT.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "commandline-source-gets-suffix",
+    "violates": "R6"
+   }
+  ]
+ },
+ "second_solution": {
+  "passed": true,
+  "reward": 1.0,
+  "files": [
+   "CHANGES.md",
+   "docs/options.md",
+   "src/click/core.py",
+   "src/click/exceptions.py"
+  ],
+  "lines_added": 132
+ },
+ "judges": {
+  "opus": {
+   "overspecification": 1,
+   "underspecification": 1,
+   "uncovered": []
+  },
+  "sonnet": {
+   "overspecification": 1,
+   "underspecification": 2,
+   "uncovered": []
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "1 feature tests fail with the reference patch: ['tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]']\n= FAILURES ===================================\n_________________ test_non_env_sources_have_no_suffix[prompt] __________________\ntests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix\n    assert result.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result SystemExit(1)>.exit_code\n=========================== short test summary info ============================\nFAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]\n1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed ",
+   "gate": "fail_to_pass",
+   "n": 1,
+   "note": "The prompt case fails because it assumes a callback `BadParameter` for a prompted value produces exit code 2 and an `Invalid value for '--port': nope` line. In click 8.5.1, a bad prompted value makes the prompt ask again. With only one line of input the prompt then aborts and exits with code 1. That behaviour has nothing to do with this feature. The request only says a value from a prompt gets no "
+  }
+ ],
+ "manual_fixes": [],
+ "calibration": null,
+ "cost_usd": 1.7754
+}

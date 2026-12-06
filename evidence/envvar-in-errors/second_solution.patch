@@ -1,0 +1,219 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..d539e79 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add the `show_envvar_in_errors` context setting. When enabled, an invalid
++  parameter value that came from an environment variable is reported with the
++  name of that variable, for example
++  `Invalid value for '--port' (from env var 'APP_PORT'): ...`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/options.md b/docs/options.md
+index df78abb..03b9fff 100644
+--- a/docs/options.md
++++ b/docs/options.md
+@@ -715,6 +715,34 @@ So an option defined as `--flag/--no-flag`, with an `envvar="FLAG"` parameter, t
+ If the flag is activated, its value is set to `flag_value`. Otherwise, the value
+ defaults to `None`.
+ 
++### Naming the environment variable in errors
++
++By default, an invalid value read from an environment variable is reported as
++if it had been passed on the command line, for example
++`Invalid value for '--port': 'abc' is not a valid integer.` Set the
++`show_envvar_in_errors` context setting to name the variable that supplied the
++value instead. Like `show_default`, it is inherited by subcommands unless they
++set it themselves, and it can also be passed as a keyword argument to `main()`.
++
++```{eval-rst}
++.. click:example::
++
++    @click.command(context_settings={"show_envvar_in_errors": True})
++    @click.option("--port", type=int, envvar="APP_PORT")
++    def serve(port):
++        click.echo(port)
++
++.. click:run::
++
++    invoke(serve, env={"APP_PORT": "abc"})
++```
++
++The error then reads
++`Invalid value for '--port' (from env var 'APP_PORT'): 'abc' is not a valid integer.`
++This applies to errors from type conversion and from parameter callbacks, for
++options and arguments, and to automatic environment variable names built from
++`auto_envvar_prefix`. Values from any other source are reported as usual.
++
+ ## Multiple Options from Environment Values
+ 
+ As options can accept multiple values, pulling in such values from
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..4538cc7 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -280,6 +280,13 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param show_envvar_in_errors: When a parameter's value came from an
++        environment variable and fails validation, name that variable in
++        the error message. If this value is not set, it defaults to the
++        value from the parent context, or ``False`` for a root context.
++
++    .. versionchanged:: 8.6
++        Added the ``show_envvar_in_errors`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +343,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    show_envvar_in_errors: bool
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +368,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        show_envvar_in_errors: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +516,17 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if show_envvar_in_errors is None:
++            show_envvar_in_errors = (
++                parent.show_envvar_in_errors if parent is not None else False
++            )
++
++        #: Name the environment variable that supplied a parameter's value
++        #: in the error message when that value is invalid.
++        #:
++        #: .. versionadded:: 8.6
++        self.show_envvar_in_errors = bool(show_envvar_in_errors)
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -2809,6 +2829,12 @@ class Parameter(ABC):
+             # Process the value through the parameter's type.
+             try:
+                 value = self.process_value(ctx, value)
++            except BadParameter as e:
++                if not ctx.resilient_parsing:
++                    if source == ParameterSource.ENVIRONMENT:
++                        self._attach_envvar_hint(ctx, e)
++                    raise
++                value = UNSET
+             except Exception:
+                 if not ctx.resilient_parsing:
+                     raise
+@@ -2848,6 +2874,53 @@ class Parameter(ABC):
+ 
+         return value, args
+ 
++    def _attach_envvar_hint(self, ctx: Context, error: BadParameter) -> None:
++        """If enabled by :attr:`Context.show_envvar_in_errors`, record on
++        ``error`` a parameter hint naming the environment variable that
++        supplied this parameter's value.
++
++        :meta private:
++        """
++        if (
++            not ctx.show_envvar_in_errors
++            or isinstance(error, MissingParameter)
++            or error.param_hint is not None
++            or (error.param is not None and error.param is not self)
++        ):
++            return
++
++        name = self._resolve_envvar_name(ctx)
++
++        if name is None:
++            return
++
++        hint = self._get_base_error_hint(error.ctx or ctx)
++        error._envvar_param_hint = f"{hint} (from env var '{name}')"
++
++    def _get_base_error_hint(self, ctx: Context | None) -> str:
++        """The error hint without any environment variable details.
++
++        :meta private:
++        """
++        return self.get_error_hint(ctx)
++
++    def _resolve_envvar_name(self, ctx: Context) -> str | None:
++        """Return the name of the environment variable that
++        :meth:`resolve_envvar_value` reads its value from, or ``None``.
++
++        :meta private:
++        """
++        if not self.envvar:
++            return None
++
++        envvars = [self.envvar] if isinstance(self.envvar, str) else self.envvar
++
++        for envvar in envvars:
++            if os.environ.get(envvar):
++                return envvar
++
++        return None
++
+     def get_help_record(self, ctx: Context) -> tuple[str, str] | None:
+         return None
+ 
+@@ -3251,6 +3324,23 @@ class Option(Parameter):
+             value = value()
+         return value
+ 
++    def _get_base_error_hint(self, ctx: Context | None) -> str:
++        return super().get_error_hint(ctx)
++
++    def _resolve_envvar_name(self, ctx: Context) -> str | None:
++        name = super()._resolve_envvar_name(ctx)
++
++        if name is not None:
++            return name
++
++        if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
++            envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
++
++            if os.environ.get(envvar):
++                return envvar
++
++        return None
++
+     def get_error_hint(self, ctx: Context | None) -> str:
+         result = super().get_error_hint(ctx)
+         if self.show_envvar and self.envvar:
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..127be13 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -142,10 +142,15 @@ class BadParameter(UsageError):
+         super().__init__(message, ctx)
+         self.param = param
+         self.param_hint = param_hint
++        # Set by click when the value came from an environment variable and
++        # ``Context.show_envvar_in_errors`` is enabled.
++        self._envvar_param_hint: str | None = None
+ 
+     def format_message(self) -> str:
+         if self.param_hint is not None:
+             param_hint = self.param_hint
++        elif getattr(self, "_envvar_param_hint", None) is not None:
++            param_hint = self._envvar_param_hint
+         elif self.param is not None:
+             param_hint = self.param.get_error_hint(self.ctx)
+         else:

@@ -1,0 +1,266 @@
+{
+ "gates": {
+  "alignment_judges": {
+   "data": {
+    "verdicts": {
+     "opus": {
+      "open_tests": [],
+      "overspecification": 1,
+      "reasoning": "Every requirement R1 to R14 has at least one test. R5 is checked in test_main_extra_keyword_enables_suffix_and_keeps_message and R13 in test_missing_parameter_from_env_value_unchanged. The exact lines asserted come straight from the request's examples. These are NEW_LINE, OLD_LINE, the APP_RUN_PORT line, the argument line \"Invalid value for 'SRC' (from env var 'SRC'): ...\" and the param_hint case \"Invalid value for 'custom': bad\". test_main_extra_keyword checks format_message() and e.message, and the request names both. The prompt and MissingParameter tests compare output with the setting on against output with it off, so they do not depend on exact wording the request leaves open. test_setting_off_with_show_envvar_keeps_old_hint asserts that '(env var:' appears with the setting off. The request states this as 8.5.1 behaviour (\"the usual (env var: ...) list\"), so it is not a new demand. The envvar list cases (first set, first unset, first empty) and the unset or empty explicit envvar falling back to the auto env var match the edge case table and click's existing resolve logic. No test depends on a choice the request does not make.",
+      "uncovered_requirements": [],
+      "underspecification": 1
+     },
+     "sonnet": {
+      "open_tests": [
+       "test_non_env_sources_have_no_suffix",
+       "test_prompt_value_same_as_without_setting",
+       "test_setting_off_with_show_envvar_keeps_old_hint",
+       "test_callback_error_gets_suffix"
+      ],
+      "overspecification": 1,
+      "reasoning": "Every requirement R1 to R14 has at least one test, and most assertions follow directly from the request examples and edge-case table. Overspecification is low. Assertions on exact lines such as 'Error: Invalid value for ... nope' use the format the request says is unchanged from 8.5.1, so they are fair. test_envvar_list_reports_variable_used checks that an empty first variable is skipped, which the request states ('first non-empty'). test_auto_envvar_used_when_explicit_unset_or_empty asserts 'CUSTOM' not in output, which follows from naming the auto var. Some underspecification remains. test_non_env_sources_have_no_suffix passes env={'APP_PORT': None} and default_map={'port': '5'}, and the 'default' case uses default=5 with a callback that always raises; these rely on the request's 'default' and 'default_map' rows plus the unstated assumption that callbacks run on those values, which is standard click behaviour. test_prompt_value_same_as_without_setting relies on prompt input handling and on a callback running after prompt, which is standard but not described. test_setting_off_with_show_envvar_keeps_old_hint asserts '(env var:' appears in output, which relies on 8.5.1 behaviour that the request mentions only indirectly (the R7 'exactly as in 8.5.1' wording and the show_envvar row). test_callback_error_gets_suffix uses a callback that gets an int value, which follows from type=int, so it is fine. Overall the tests are fair, with only minor reliance on standard click behaviour.",
+      "uncovered_requirements": [],
+      "underspecification": 2
+     }
+    }
+   },
+   "detail": "",
+   "name": "alignment_judges",
+   "passed": true
+  },
+  "breakers": {
+   "data": {
+    "caught": 4,
+    "results": [
+     {
+      "caught": true,
+      "description": "A child context given an explicit show_envvar_in_errors=False still inherits True from the parent, because the code checks for falsy instead of None.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "false-child-inherits-parent",
+      "violates": "R2"
+     },
+     {
+      "caught": true,
+      "description": "When envvar is a list, the reported name is the last non-empty variable instead of the first one, whose value was actually used.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "list-envvar-last-wins",
+      "violates": "R9"
+     },
+     {
+      "caught": true,
+      "description": "With show_envvar=True, the usual (env var: ...) list is still added to the hint next to the (from env var 'NAME') suffix.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "show-envvar-list-kept",
+      "violates": "R11"
+     },
+     {
+      "caught": true,
+      "description": "The suffix is also added when the value came from the command line (or a prompt) while a matching env var is set, because the source check uses <= instead of identity with ENVIRONMENT.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "commandline-source-gets-suffix",
+      "violates": "R6"
+     }
+    ],
+    "tooling_failure": false,
+    "total": 4
+   },
+   "detail": "",
+   "name": "breakers",
+   "passed": true
+  },
+  "fail_to_pass": {
+   "data": {
+    "base_runs": 3,
+    "f2p": 27,
+    "f2p_ids": [
+     "tests/test_envvar_in_errors.py::test_argument_suffix",
+     "tests/test_envvar_in_errors.py::test_auto_envvar_name_for_subcommand",
+     "tests/test_envvar_in_errors.py::test_auto_envvar_name_reported",
+     "tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[empty]",
+     "tests/test_envvar_in_errors.py::test_auto_envvar_used_when_explicit_unset_or_empty[unset]",
+     "tests/test_envvar_in_errors.py::test_callback_error_gets_suffix",
+     "tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[False-True]",
+     "tests/test_envvar_in_errors.py::test_child_context_explicit_value_overrides_parent[True-False]",
+     "tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[False]",
+     "tests/test_envvar_in_errors.py::test_child_context_inherits_parent_setting[True]",
+     "tests/test_envvar_in_errors.py::test_command_line_value_has_no_suffix",
+     "tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[False]",
+     "tests/test_envvar_in_errors.py::test_context_attribute_accepts_explicit_value[True]",
+     "tests/test_envvar_in_errors.py::test_context_attribute_defaults_to_false_on_root",
+     "tests/test_envvar_in_errors.py::test_context_settings_enables_suffix",
+     "tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-empty]",
+     "tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-set]",
+     "tests/test_envvar_in_errors.py::test_envvar_list_reports_variable_used[first-unset]",
+     "tests/test_envvar_in_errors.py::test_explicit_param_hint_unchanged",
+     "tests/test_envvar_in_errors.py::test_group_setting_applies_to_subcommand",
+     "tests/test_envvar_in_errors.py::test_main_extra_keyword_enables_suffix_and_keeps_message",
+     "tests/test_envvar_in_errors.py::test_missing_parameter_from_env_value_unchanged",
+     "tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default]",
+     "tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[default_map]",
+     "tests/test_envvar_in_errors.py::test_prompt_value_same_as_without_setting",
+     "tests/test_envvar_in_errors.py::test_show_envvar_replaced_by_suffix",
+     "tests/test_envvar_in_errors.py::test_subcommand_false_overrides_group_true"
+    ],
+    "failed_with_patch": [],
+    "feature_tests": 29,
+    "flaky_at_base": [],
+    "patched_runs": 3,
+    "regression_count": 0,
+    "regressions": [],
+    "unchanged_behaviour_guards": [
+     "tests/test_envvar_in_errors.py::test_setting_off_keeps_old_message",
+     "tests/test_envvar_in_errors.py::test_setting_off_with_show_envvar_keeps_old_hint"
+    ]
+   },
+   "detail": "27 fail-to-pass, 2436 pass-to-pass (2 of them new guards)",
+   "name": "fail_to_pass",
+   "passed": true
+  },
+  "harbor_lint": {
+   "data": {
+    "findings": [],
+    "ignored_rules": [
+     "shared-verifier"
+    ]
+   },
+   "detail": "",
+   "name": "harbor_lint",
+   "passed": true
+  },
+  "harbor_nop_oracle": {
+   "data": {
+    "k": 3,
+    "nop_errors": [],
+    "nop_rewards": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "oracle_errors": [],
+    "oracle_rewards": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "detail": "",
+   "name": "harbor_nop_oracle",
+   "passed": true
+  },
+  "leak_check": {
+   "data": {
+    "leaks": []
+   },
+   "detail": "",
+   "name": "leak_check",
+   "passed": true
+  },
+  "mutation": {
+   "data": {
+    "killed": 35,
+    "score": 0.972,
+    "stated_gaps": [],
+    "survivors": [
+     {
+      "after": "self.allow_from_autoenv or ctx.auto_envvar_prefix is not None or self.name",
+      "before": "if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:",
+      "behaviour": "",
+      "file": "src/click/core.py",
+      "id": "src/click/core.py:3642:boolop:3739",
+      "killed": false,
+      "kind": "boolop",
+      "line": 3642,
+      "verdict": "unstated"
+     }
+    ],
+    "total": 36
+   },
+   "detail": "35/36 killed",
+   "name": "mutation",
+   "passed": true
+  },
+  "name_check": {
+   "data": {
+    "used": [
+     "BadParameter",
+     "CliRunner",
+     "Command",
+     "Context",
+     "Group",
+     "MissingParameter",
+     "argument",
+     "command",
+     "context_settings",
+     "echo",
+     "envvar",
+     "group",
+     "option",
+     "param_hint",
+     "parent",
+     "show_envvar_in_errors",
+     "testing",
+     "type"
+    ],
+    "violations": []
+   },
+   "detail": "",
+   "name": "name_check",
+   "passed": true
+  },
+  "patch_shape": {
+   "data": {
+    "files": [
+     "CHANGES.md",
+     "docs/commands-and-groups.md",
+     "src/click/core.py",
+     "src/click/exceptions.py"
+    ],
+    "has_changelog": true,
+    "has_docs": true,
+    "lines_added": 111,
+    "lines_removed": 1,
+    "problems": [],
+    "soft_warnings": [],
+    "source_files": [
+     "src/click/core.py",
+     "src/click/exceptions.py"
+    ]
+   },
+   "detail": "",
+   "name": "patch_shape",
+   "passed": true
+  },
+  "second_solution": {
+   "data": {
+    "cost_usd": 0.41417,
+    "files": [
+     "CHANGES.md",
+     "docs/options.md",
+     "src/click/core.py",
+     "src/click/exceptions.py"
+    ],
+    "lines_added": 132,
+    "patch_lines": 219,
+    "reward": 1.0,
+    "turns": 14
+   },
+   "detail": "independent solution passes all tests",
+   "name": "second_solution",
+   "passed": true
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "1 feature tests fail with the reference patch: ['tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]']\n= FAILURES ===================================\n_________________ test_non_env_sources_have_no_suffix[prompt] __________________\ntests/test_envvar_in_errors.py:118: in test_non_env_sources_have_no_suffix\n    assert result.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result SystemExit(1)>.exit_code\n=========================== short test summary info ============================\nFAILED tests/test_envvar_in_errors.py::test_non_env_sources_have_no_suffix[prompt]\n1 failed, 2462 passed, 24 skipped, 31000 deselected, 1 xfailed ",
+   "gate": "fail_to_pass",
+   "n": 1,
+   "note": "The prompt case fails because it assumes a callback `BadParameter` for a prompted value produces exit code 2 and an `Invalid value for '--port': nope` line. In click 8.5.1, a bad prompted value makes the prompt ask again. With only one line of input the prompt then aborts and exits with code 1. That behaviour has nothing to do with this feature. The request only says a value from a prompt gets no "
+  }
+ ]
+}

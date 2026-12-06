@@ -1,0 +1,29 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..b94b0f9 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,9 @@
++## Unreleased
++
++- Honor the `NO_COLOR` and `FORCE_COLOR` environment variables when deciding
++  whether to strip ANSI styles. An explicit `color` still wins, then `NO_COLOR`,
++  then `FORCE_COLOR`. Empty values count as unset. {issue}`3022`
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 8507a50..d9b7585 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -509,6 +509,10 @@ def should_strip_ansi(
+             # ._termui_impl._PagerWriter handles stripping ansi itself,
+             # so we don't need to strip it here
+             return False
++        if os.environ.get("NO_COLOR"):
++            return True
++        if os.environ.get("FORCE_COLOR"):
++            return False
+         return not isatty(stream) and not _is_jupyter_kernel_output(stream)
+     return not color
+ 

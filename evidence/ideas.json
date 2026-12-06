@@ -1,0 +1,805 @@
+{
+ "candidates": [
+  {
+   "api_area": "Parameter.shell_complete",
+   "behaviour": "When completion builds the context, ctx.params holds the converted values for parameters that appear before the incomplete word. Today these entries are None. Parameters that are not typed yet still use their default or stay None, and conversion errors for earlier values do not break completion.",
+   "category": "completion",
+   "demand": 4,
+   "difficulty": 4,
+   "id": "completion-ctx-params-typed-values",
+   "issue_refs": [
+    2303,
+    2184,
+    1574
+   ],
+   "levers": [
+    "multi_step_state",
+    "edge_semantics",
+    "error_paths"
+   ],
+   "modules": [
+    "shell_completion.py",
+    "core.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Issues 2303 and 2184 are still open and the completion context is built with resilient_parsing that leaves params unprocessed.",
+   "realism": 5,
+   "testability": 4,
+   "title": "Expose already typed values in ctx.params during shell completion",
+   "user_need": "Authors of completion callbacks need the values the user typed before the cursor so they can suggest values that depend on earlier options."
+  },
+  {
+   "api_area": "Choice",
+   "behaviour": "Choice accepts a callable in place of a sequence. The callable receives the current context and returns the choices. The result is used for conversion, the invalid choice message, the help metavar and shell completion. When no context is available, help shows a generic metavar instead of calling the function.",
+   "category": "parameter-types",
+   "demand": 4,
+   "difficulty": 4,
+   "id": "choice-callable-choices",
+   "issue_refs": [
+    928
+   ],
+   "levers": [
+    "reach_across_modules",
+    "edge_semantics",
+    "backward_compat"
+   ],
+   "modules": [
+    "types.py",
+    "core.py",
+    "shell_completion.py"
+   ],
+   "new_symbols": [
+    "Choice.get_choices"
+   ],
+   "not_upstream_note": "Issue 928 is open and Choice on main only stores a fixed sequence in self.choices.",
+   "realism": 5,
+   "testability": 5,
+   "title": "Let Choice take a callable that returns the choices from the context",
+   "user_need": "CLI authors whose valid values depend on runtime state, such as a config or an earlier option, need Choice to compute its list when it is used."
+  },
+  {
+   "api_area": "ClickException",
+   "behaviour": "ClickException and UsageError gain a class attribute that holds style keywords for the Error: prefix. The default is no style, so output is unchanged. When a style is set and colour is enabled, the prefix is styled; when colour is off or output is not a terminal, plain text is printed.",
+   "category": "error-output",
+   "demand": 3,
+   "difficulty": 2,
+   "id": "styled-error-prefix",
+   "issue_refs": [
+    944
+   ],
+   "levers": [
+    "backward_compat",
+    "reach_across_modules",
+    "edge_semantics"
+   ],
+   "modules": [
+    "exceptions.py",
+    "termui.py"
+   ],
+   "new_symbols": [
+    "ClickException.error_style"
+   ],
+   "not_upstream_note": "Issue 944 is open; main only added show_color control, not a style for the prefix.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Style the Error: line of ClickException when colour is enabled",
+   "user_need": "Users of CLIs want error lines to stand out in red so they see them in long output."
+  },
+  {
+   "api_area": "Command",
+   "behaviour": "Command and Group accept a new flag that controls epilog indentation. By default the epilog is indented as today. When the flag is false, the epilog is written without the indent but still wrapped to the terminal width and still honours the no-rewrap marker.",
+   "category": "help-formatting",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "epilog-flush-left",
+   "issue_refs": [
+    2881
+   ],
+   "levers": [
+    "backward_compat",
+    "edge_semantics"
+   ],
+   "modules": [
+    "core.py",
+    "formatting.py"
+   ],
+   "new_symbols": [
+    "epilog_indent"
+   ],
+   "not_upstream_note": "Issue 2881 is open and format_epilog on main always calls formatter.indentation().",
+   "realism": 4,
+   "testability": 5,
+   "title": "Opt-in flush-left epilog in help output",
+   "user_need": "Authors who put examples or links in the epilog want it aligned with the left margin like the usage line."
+  },
+  {
+   "api_area": "Context.get_parameter_source",
+   "behaviour": "ParameterSource gains a member for values given as keyword arguments to ctx.invoke or ctx.forward. Parameters filled from their defaults during invoke report DEFAULT or DEFAULT_MAP as usual. Forwarded values keep the source they had in the parent context.",
+   "category": "context-and-state",
+   "demand": 2,
+   "difficulty": 3,
+   "id": "parameter-source-invoke",
+   "issue_refs": [
+    2753
+   ],
+   "levers": [
+    "multi_step_state",
+    "existing_rules",
+    "edge_semantics"
+   ],
+   "modules": [
+    "core.py"
+   ],
+   "new_symbols": [
+    "ParameterSource.INVOKE"
+   ],
+   "not_upstream_note": "Issue 2753 notes get_parameter_source returns None after ctx.invoke and ParameterSource has no member for it on main.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Report a parameter source for values passed through ctx.invoke and ctx.forward",
+   "user_need": "Commands that branch on where a value came from break when another command calls them through ctx.invoke, because the source is None."
+  },
+  {
+   "api_area": "Context",
+   "behaviour": "Context becomes generic in the type of obj, so Context[MyState] is valid at runtime and in type checkers. pass_obj, make_pass_decorator and get_current_context keep working and their annotations carry the type. Runtime behaviour does not change.",
+   "category": "context-and-state",
+   "demand": 4,
+   "difficulty": 3,
+   "id": "generic-context-obj",
+   "issue_refs": [
+    2493
+   ],
+   "levers": [
+    "reach_across_modules",
+    "backward_compat"
+   ],
+   "modules": [
+    "core.py",
+    "decorators.py",
+    "globals.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Issue 2493 is open and Context on main is not a typing.Generic subclass.",
+   "realism": 4,
+   "testability": 2,
+   "title": "Make Context generic over the type of obj",
+   "user_need": "Users of type checkers want ctx.obj to have their own type without casts."
+  },
+  {
+   "api_area": "echo",
+   "behaviour": "When colour is not set explicitly by the color argument or the context, a non-empty NO_COLOR strips styles and a non-empty FORCE_COLOR keeps them even when output is not a terminal. An explicit color value always wins. Empty values are treated as unset, and NO_COLOR wins if both are set.",
+   "category": "terminal-io",
+   "demand": 3,
+   "difficulty": 3,
+   "id": "no-color-force-color-env",
+   "issue_refs": [
+    3022
+   ],
+   "levers": [
+    "existing_rules",
+    "edge_semantics",
+    "reach_across_modules"
+   ],
+   "modules": [
+    "_compat.py",
+    "utils.py",
+    "globals.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Issue 3022 is open and should_strip_ansi on main only checks isatty and the color argument.",
+   "realism": 5,
+   "testability": 4,
+   "title": "Honour NO_COLOR and FORCE_COLOR environment variables",
+   "user_need": "Users and CI systems expect the common NO_COLOR and FORCE_COLOR conventions to turn colour off or on without code changes."
+  },
+  {
+   "api_area": "Command.to_info_dict",
+   "behaviour": "Command.to_info_dict adds a usage key with the usage text built from the command path and the collected usage pieces, without the Usage: prefix. Groups include it for themselves and for each nested command, using the nested command path. Existing keys keep their values.",
+   "category": "introspection",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "info-dict-usage",
+   "issue_refs": [],
+   "levers": [
+    "reach_across_modules",
+    "multi_step_state"
+   ],
+   "modules": [
+    "core.py"
+   ],
+   "new_symbols": [
+    "usage"
+   ],
+   "not_upstream_note": "to_info_dict on main returns name, params, help, epilog, short_help, hidden and deprecated but no usage.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Include the usage line in to_info_dict",
+   "user_need": "Tools that generate docs or man pages from to_info_dict need the usage string without rendering full help."
+  },
+  {
+   "api_area": "Context",
+   "behaviour": "Context accepts a show_envvar setting that is inherited by sub contexts like show_default. An option that sets show_envvar itself overrides the context value. Auto env var names from auto_envvar_prefix are shown when the setting is on.",
+   "category": "help-formatting",
+   "demand": 3,
+   "difficulty": 2,
+   "id": "show-envvar-context-setting",
+   "issue_refs": [
+    2313
+   ],
+   "levers": [
+    "existing_rules",
+    "backward_compat",
+    "multi_step_state"
+   ],
+   "modules": [
+    "core.py"
+   ],
+   "new_symbols": [
+    "Context.show_envvar"
+   ],
+   "not_upstream_note": "Context on main has show_default but no show_envvar attribute.",
+   "realism": 5,
+   "testability": 5,
+   "title": "Allow show_envvar in context_settings for every option",
+   "user_need": "Authors of CLIs with many env-configurable options want to show env var names in help for all of them at once."
+  },
+  {
+   "api_area": "Command.format_help_text",
+   "behaviour": "An opt-in context setting makes help text, short help, epilog and option help replace %(prog)s with the command path. With the setting off, text is printed as written. A literal percent sign is written as %% only when the setting is on.",
+   "category": "help-formatting",
+   "demand": 2,
+   "difficulty": 3,
+   "id": "prog-name-in-help",
+   "issue_refs": [
+    2683
+   ],
+   "levers": [
+    "reach_across_modules",
+    "backward_compat",
+    "edge_semantics"
+   ],
+   "modules": [
+    "core.py",
+    "formatting.py"
+   ],
+   "new_symbols": [
+    "Context.help_substitute_prog"
+   ],
+   "not_upstream_note": "Help text on main is printed as given with no placeholder substitution.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Substitute %(prog)s in help text with the program name",
+   "user_need": "Authors want help and epilog examples to show the real command path even when the script is installed under another name."
+  },
+  {
+   "api_area": "CliRunner",
+   "behaviour": "CliRunner gains a method that takes a command, a list of typed args and the incomplete word, and returns the list of CompletionItem objects click would produce. It uses the same code path as real shell completion and passes the runner env and obj. Errors in callbacks propagate to the test.",
+   "category": "testing-utils",
+   "demand": 3,
+   "difficulty": 2,
+   "id": "completion-test-helper",
+   "issue_refs": [
+    2917,
+    2299
+   ],
+   "levers": [
+    "reach_across_modules",
+    "multi_step_state"
+   ],
+   "modules": [
+    "testing.py",
+    "shell_completion.py"
+   ],
+   "new_symbols": [
+    "CliRunner.complete"
+   ],
+   "not_upstream_note": "Issue 2917 is open and click.testing has no completion helper.",
+   "realism": 5,
+   "testability": 5,
+   "title": "Add a test helper that returns completion candidates",
+   "user_need": "CLI authors want to test their completion callbacks without faking shell environment variables."
+  },
+  {
+   "api_area": "Option",
+   "behaviour": "An opt-in context setting appends an ellipsis to the metavar of options with multiple=True, and to count options it adds nothing. Custom metavars get the same suffix. Usage line and to_info_dict are not changed.",
+   "category": "help-formatting",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "multiple-option-ellipsis",
+   "issue_refs": [
+    2778,
+    3652
+   ],
+   "levers": [
+    "backward_compat",
+    "edge_semantics",
+    "existing_rules"
+   ],
+   "modules": [
+    "core.py",
+    "formatting.py"
+   ],
+   "new_symbols": [
+    "Context.show_multiple"
+   ],
+   "not_upstream_note": "Issues 2778 and 3652 are open and get_help_record on main does not mark multiple options.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Mark options that accept multiple values in help",
+   "user_need": "Users reading help cannot tell which options may be given more than once."
+  },
+  {
+   "api_area": "Option",
+   "behaviour": "Option accepts show_range, default true. When false, the range description such as 0<=x<=10 is left out of the extra help section, while default, envvar and required hints still appear. Validation is unchanged.",
+   "category": "help-formatting",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "hide-range-in-help",
+   "issue_refs": [
+    2679
+   ],
+   "levers": [
+    "backward_compat",
+    "edge_semantics"
+   ],
+   "modules": [
+    "core.py",
+    "types.py"
+   ],
+   "new_symbols": [
+    "show_range"
+   ],
+   "not_upstream_note": "Issue 2679 is open and Option.get_help_extra on main always adds the range for _NumberRangeBase types.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Allow hiding the range text of IntRange and FloatRange in help",
+   "user_need": "Authors who already describe limits in their help text want to avoid the duplicated range hint."
+  },
+  {
+   "api_area": "ClickException",
+   "behaviour": "ClickException gains a class attribute show_notes, default false. When true, show() prints each note from __notes__ on its own line after the Error: line, to the same stream. UsageError keeps the usage and hint order, with notes after the message.",
+   "category": "error-output",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "exception-notes-output",
+   "issue_refs": [
+    2740
+   ],
+   "levers": [
+    "backward_compat",
+    "error_paths",
+    "edge_semantics"
+   ],
+   "modules": [
+    "exceptions.py",
+    "core.py"
+   ],
+   "new_symbols": [
+    "ClickException.show_notes"
+   ],
+   "not_upstream_note": "Issue 2740 is open and show() on main only prints format_message().",
+   "realism": 4,
+   "testability": 5,
+   "title": "Opt-in display of exception notes in ClickException output",
+   "user_need": "Authors who add context with add_note want those notes shown to users instead of lost."
+  },
+  {
+   "api_area": "Context",
+   "behaviour": "Context gains a read-only attribute that lists the names of subcommands invoked below it, in order. For nested groups it holds the full path and for chained groups each name in order. It is filled during invoke so result callbacks and close callbacks can read it; before invoke it is empty.",
+   "category": "context-and-state",
+   "demand": 2,
+   "difficulty": 3,
+   "id": "invoked-command-path",
+   "issue_refs": [
+    680
+   ],
+   "levers": [
+    "multi_step_state",
+    "edge_semantics"
+   ],
+   "modules": [
+    "core.py"
+   ],
+   "new_symbols": [
+    "Context.invoked_subcommands"
+   ],
+   "not_upstream_note": "Issue 680 is open; main only has invoked_subcommand for the direct child.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Record the list of invoked subcommands on the root context",
+   "user_need": "Code in a root group or result callback needs to know which subcommand chain the user ran, for logging or telemetry."
+  },
+  {
+   "api_area": "CliRunner",
+   "behaviour": "CliRunner accepts a terminal_width argument, default None which keeps today's behaviour. When set, help formatting during invoke uses that width unless the context sets terminal_width or max_content_width itself. The previous width source is restored after invoke.",
+   "category": "testing-utils",
+   "demand": 3,
+   "difficulty": 2,
+   "id": "runner-terminal-width",
+   "issue_refs": [
+    1997
+   ],
+   "levers": [
+    "existing_rules",
+    "backward_compat",
+    "edge_semantics"
+   ],
+   "modules": [
+    "testing.py",
+    "formatting.py"
+   ],
+   "new_symbols": [
+    "terminal_width"
+   ],
+   "not_upstream_note": "Issue 1997 is open and CliRunner on main has no width parameter.",
+   "realism": 5,
+   "testability": 5,
+   "title": "Let CliRunner fix the terminal width for help output",
+   "user_need": "Test suites that compare help output fail on machines with different terminal sizes."
+  },
+  {
+   "api_area": "Command.main",
+   "behaviour": "Command.main accepts stdout and stderr streams that are stored on the context. echo with no file, error messages, usage errors and help output use these streams when they are set. Without them behaviour is unchanged.",
+   "category": "terminal-io",
+   "demand": 2,
+   "difficulty": 4,
+   "id": "main-custom-streams",
+   "issue_refs": [
+    2361
+   ],
+   "levers": [
+    "reach_across_modules",
+    "backward_compat",
+    "size_of_change"
+   ],
+   "modules": [
+    "core.py",
+    "utils.py",
+    "exceptions.py",
+    "globals.py"
+   ],
+   "new_symbols": [
+    "Context.stdout",
+    "Context.stderr"
+   ],
+   "not_upstream_note": "Issue 2361 is open and echo on main falls back to sys.stdout without looking at the context.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Allow embedding apps to pass stdout and stderr to Command.main",
+   "user_need": "Applications that embed a click CLI need its output in their own streams without swapping sys.stdout."
+  },
+  {
+   "api_area": "Context",
+   "behaviour": "Context gains a method that builds a list of command line args from the parameters whose source is the command line, using the first long option name, flag names for booleans and repeated options for multiple. Arguments follow options in declaration order. Values from env or defaults are left out unless asked.",
+   "category": "introspection",
+   "demand": 2,
+   "difficulty": 4,
+   "id": "context-normalized-args",
+   "issue_refs": [
+    1279
+   ],
+   "levers": [
+    "edge_semantics",
+    "existing_rules",
+    "size_of_change"
+   ],
+   "modules": [
+    "core.py"
+   ],
+   "new_symbols": [
+    "Context.to_args"
+   ],
+   "not_upstream_note": "Issue 1279 is open and Context on main has no method that rebuilds args.",
+   "realism": 3,
+   "testability": 5,
+   "title": "Return a normalized argument list that reproduces the params",
+   "user_need": "Tools that re-run or log commands need a canonical list of args that gives the same parameter values."
+  },
+  {
+   "api_area": "HelpFormatter",
+   "behaviour": "A context setting makes help text keep single newlines as line breaks while still wrapping long lines. Blank lines still separate paragraphs. With the setting off, text is rewrapped as today.",
+   "category": "help-formatting",
+   "demand": 2,
+   "difficulty": 3,
+   "id": "help-preserve-newlines",
+   "issue_refs": [
+    3010
+   ],
+   "levers": [
+    "backward_compat",
+    "edge_semantics"
+   ],
+   "modules": [
+    "formatting.py",
+    "core.py"
+   ],
+   "new_symbols": [
+    "Context.help_keep_newlines"
+   ],
+   "not_upstream_note": "Issue 3010 is open and wrap_text on main joins single newlines.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Opt-in preservation of single newlines in help text",
+   "user_need": "Authors want single line breaks in help text kept without adding the backspace marker to every paragraph."
+  },
+  {
+   "api_area": "ParamType",
+   "behaviour": "A new Duration type converts strings like 90, 1h30m, 2d or 1.5s into datetime.timedelta, with an optional default unit for bare numbers. A timedelta passes through unchanged. Bad strings fail with a clear message and the metavar is DURATION.",
+   "category": "parameter-types",
+   "demand": 3,
+   "difficulty": 2,
+   "id": "duration-param-type",
+   "issue_refs": [],
+   "levers": [
+    "edge_semantics",
+    "error_paths"
+   ],
+   "modules": [
+    "types.py",
+    "__init__.py"
+   ],
+   "new_symbols": [
+    "Duration"
+   ],
+   "not_upstream_note": "types.py on main has no duration or timedelta type.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Add a Duration parameter type",
+   "user_need": "CLI authors often need timeouts like 1h30m or 45s and write their own parser each time."
+  },
+  {
+   "api_area": "Option",
+   "behaviour": "Option accepts envvar_list_splitter that overrides the type's splitter when a multiple or nargs option reads an env var. Empty parts are dropped. Command line values and defaults are not affected.",
+   "category": "env-and-config",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "option-envvar-separator",
+   "issue_refs": [],
+   "levers": [
+    "existing_rules",
+    "edge_semantics",
+    "backward_compat"
+   ],
+   "modules": [
+    "core.py",
+    "types.py"
+   ],
+   "new_symbols": [
+    "envvar_list_splitter"
+   ],
+   "not_upstream_note": "On main the splitter only lives on ParamType and cannot be set per option.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Let an option set its own env var list separator",
+   "user_need": "Users with multiple-value options read from env vars want comma separated values instead of whitespace."
+  },
+  {
+   "api_area": "Tuple",
+   "behaviour": "Tuple.shell_complete finds the position of the incomplete value among the tokens already given to the option and delegates to the type at that position. Out of range positions return no items. This works for options and arguments.",
+   "category": "completion",
+   "demand": 2,
+   "difficulty": 3,
+   "id": "tuple-positional-completion",
+   "issue_refs": [],
+   "levers": [
+    "multi_step_state",
+    "edge_semantics"
+   ],
+   "modules": [
+    "types.py",
+    "shell_completion.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Tuple on main does not override shell_complete, so it returns nothing.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Complete Tuple values using the type at the current position",
+   "user_need": "Options with nargs and mixed types, like a Choice then a Path, get no completion for their values today."
+  },
+  {
+   "api_area": "Command",
+   "behaviour": "When a command callback is a coroutine function, invoke runs it in a new event loop and returns its result. Group callbacks and result callbacks work the same way. Sync callbacks are unchanged.",
+   "category": "decorators",
+   "demand": 5,
+   "difficulty": 3,
+   "id": "async-command-callbacks",
+   "issue_refs": [
+    2033
+   ],
+   "levers": [
+    "multi_step_state",
+    "reach_across_modules",
+    "error_paths"
+   ],
+   "modules": [
+    "core.py",
+    "decorators.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "Issue 2033 is open and Context.invoke on main calls the callback directly.",
+   "realism": 5,
+   "testability": 5,
+   "title": "Run coroutine function callbacks with asyncio",
+   "user_need": "Developers of async applications want to write async def commands without wrapping each one."
+  },
+  {
+   "api_area": "command",
+   "behaviour": "command and group accept use_signature_defaults. When true, an option or argument without an explicit default takes the Python default of the matching callback parameter. Explicit defaults win, and the value shows in help when show_default is on.",
+   "category": "decorators",
+   "demand": 2,
+   "difficulty": 3,
+   "id": "signature-defaults",
+   "issue_refs": [],
+   "levers": [
+    "existing_rules",
+    "edge_semantics",
+    "backward_compat"
+   ],
+   "modules": [
+    "decorators.py",
+    "core.py"
+   ],
+   "new_symbols": [
+    "use_signature_defaults"
+   ],
+   "not_upstream_note": "Click on main never inspects callback signature defaults.",
+   "realism": 3,
+   "testability": 5,
+   "title": "Opt-in option defaults from callback signature defaults",
+   "user_need": "Authors want to write a default once in the function signature instead of repeating it in the decorator."
+  },
+  {
+   "api_area": "MissingParameter",
+   "behaviour": "A context setting makes parsing collect every missing required parameter before failing. The error lists all of them in declaration order with exit code 2. Other errors raised before are still reported first.",
+   "category": "error-output",
+   "demand": 3,
+   "difficulty": 4,
+   "id": "report-all-missing",
+   "issue_refs": [],
+   "levers": [
+    "error_paths",
+    "backward_compat",
+    "multi_step_state"
+   ],
+   "modules": [
+    "core.py",
+    "exceptions.py"
+   ],
+   "new_symbols": [
+    "Context.report_all_missing"
+   ],
+   "not_upstream_note": "On main process_value raises MissingParameter for the first missing parameter.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Opt-in reporting of all missing required parameters at once",
+   "user_need": "Users who forget several required options must run the command many times to find each one."
+  },
+  {
+   "api_area": "style",
+   "behaviour": "style accepts fg and bg values like #ff8800 or #f80 and turns them into true colour codes. Invalid hex strings raise TypeError like unknown colour names. Existing names, ints and tuples are unchanged.",
+   "category": "terminal-io",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "style-hex-colors",
+   "issue_refs": [],
+   "levers": [
+    "edge_semantics",
+    "error_paths"
+   ],
+   "modules": [
+    "termui.py"
+   ],
+   "new_symbols": [],
+   "not_upstream_note": "_interpret_color on main handles int, tuple and names only.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Accept hex color strings in style and secho",
+   "user_need": "Authors with brand colors want to pass #rrggbb strings instead of RGB tuples."
+  },
+  {
+   "api_area": "BadParameter",
+   "behaviour": "A context setting adds the env var name to BadParameter messages when the source is ENVIRONMENT. Errors from command line values are unchanged. Auto env var names are reported too.",
+   "category": "env-and-config",
+   "demand": 3,
+   "difficulty": 3,
+   "id": "envvar-in-errors",
+   "issue_refs": [],
+   "levers": [
+    "existing_rules",
+    "error_paths",
+    "backward_compat"
+   ],
+   "modules": [
+    "core.py",
+    "exceptions.py"
+   ],
+   "new_symbols": [
+    "Context.show_envvar_in_errors"
+   ],
+   "not_upstream_note": "BadParameter on main only uses the param hint and never mentions the env var.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Opt-in naming of the env var in invalid value errors",
+   "user_need": "Users get errors about an option they never typed because the bad value came from an env var."
+  },
+  {
+   "api_area": "Group",
+   "behaviour": "Group gains a method that yields pairs of command path and command for itself and every nested command, sorted by name at each level. Hidden commands are skipped unless asked. CommandCollection works too.",
+   "category": "introspection",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "group-walk-commands",
+   "issue_refs": [],
+   "levers": [
+    "multi_step_state",
+    "edge_semantics"
+   ],
+   "modules": [
+    "core.py"
+   ],
+   "new_symbols": [
+    "Group.walk_commands"
+   ],
+   "not_upstream_note": "Group on main only has list_commands and get_command for one level.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Add a method to walk all nested commands of a group",
+   "user_need": "Doc generators and tests need to visit every command in a tree without writing their own recursion."
+  },
+  {
+   "api_area": "ParamType",
+   "behaviour": "A new KeyValue type splits on the first = and returns a pair, with an optional value type. With multiple=True an option can opt in to return a dict, where later keys win. Values without = fail with a clear message.",
+   "category": "parameter-types",
+   "demand": 3,
+   "difficulty": 3,
+   "id": "key-value-param-type",
+   "issue_refs": [
+    3036
+   ],
+   "levers": [
+    "edge_semantics",
+    "error_paths"
+   ],
+   "modules": [
+    "types.py",
+    "__init__.py",
+    "core.py"
+   ],
+   "new_symbols": [
+    "KeyValue"
+   ],
+   "not_upstream_note": "types.py on main has no key value type.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Add a KeyValue parameter type for key=value pairs",
+   "user_need": "Many CLIs take settings like --set name=value and each author writes a parser."
+  },
+  {
+   "api_area": "Context",
+   "behaviour": "Context gains a method that returns the value of a named parameter from the nearest context that has it. A default is returned if none has it. A matching decorator passes that value as a keyword argument.",
+   "category": "context-and-state",
+   "demand": 2,
+   "difficulty": 2,
+   "id": "context-lookup-param",
+   "issue_refs": [],
+   "levers": [
+    "multi_step_state",
+    "edge_semantics",
+    "reach_across_modules"
+   ],
+   "modules": [
+    "core.py",
+    "decorators.py"
+   ],
+   "new_symbols": [
+    "Context.lookup_param",
+    "pass_param"
+   ],
+   "not_upstream_note": "Context on main has find_object for objects but no parameter lookup through parents.",
+   "realism": 4,
+   "testability": 5,
+   "title": "Look up a parameter value from the current or parent contexts",
+   "user_need": "Subcommands often need a value from a parent group, like --verbose, and must walk ctx.parent by hand."
+  }
+ ]
+}

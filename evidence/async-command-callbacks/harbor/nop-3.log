@@ -1,0 +1,32 @@
+agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/26  p2p 2434/2436  reward 0.0
+
+--- end of pytest.log ---
+make_pass_decorator]
+FAILED tests/test_async_command_callbacks.py::test_ctx_invoke_and_forward_async_command
+FAILED tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
+FAILED tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
+FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[usage-error]
+FAILED tests/test_async_command_callbacks.py::test_async_click_errors_in_standalone_mode[click-exception]
+FAILED tests/test_async_command_callbacks.py::test_async_ctx_exit_sets_exit_code
+FAILED tests/test_async_command_callbacks.py::test_async_abort_prints_aborted
+FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_command
+FAILED tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
+FAILED tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
+FAILED tests/test_async_command_callbacks.py::test_invoke_async_callback_inside_running_loop_raises_runtime_error
+FAILED tests/test_basic.py::test_float_option[--f=23.5-F:[23.5]] - pytest.Pyt...
+FAILED tests/test_stream_lifecycle.py::test_wrapper_del_does_not_close_underlying_buffer
+ERROR tests/test_async_command_callbacks.py::test_async_group_callback_runs_before_subcommand
+ERROR tests/test_async_command_callbacks.py::test_chain_group_async_callbacks_and_async_result_callback
+ERROR tests/test_async_command_callbacks.py::test_invoke_without_command_async_group_result_goes_to_result_callback
+ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_context]
+ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_obj]
+ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[pass_meta_key]
+ERROR tests/test_async_command_callbacks.py::test_pass_decorators_on_async_receive_extra_argument[make_pass_decorator]
+ERROR tests/test_async_command_callbacks.py::test_async_command_exception_propagates_unchanged
+ERROR tests/test_async_command_callbacks.py::test_context_invoke_async_function_exception_propagates_unchanged
+ERROR tests/test_async_command_callbacks.py::test_get_current_context_inside_async_subcommand
+ERROR tests/test_async_command_callbacks.py::test_group_and_subcommand_use_different_event_loops
+28 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed, 11 errors in 5.84s

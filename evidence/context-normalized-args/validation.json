@@ -1,0 +1,274 @@
+{
+ "gates": {
+  "alignment_judges": {
+   "data": {
+    "verdicts": {
+     "opus": {
+      "open_tests": [],
+      "overspecification": 1,
+      "reasoning": "Every assertion follows from the request text, its examples or its edge-case table. test_to_args_first_example and test_to_args_default_mode_only_commandline_and_include_defaults reproduce the two examples exactly. test_option_name_choice follows the stated naming rule: first '--' name, else first declared name, with a dest name ignored. test_bool_flag_uses_first_primary_or_first_secondary uses '--a/--b', '--c/--d'; the request says the first declared '--' name is used for True and the first secondary name for False, so '--a' and '--b' follow directly. test_shared_name_flag_value_options matches the table row on options sharing one name. test_unexposed_option_sharing_name_with_exposed_option_not_included is an edge combination, but the request says plainly that expose_value=False parameters are never included, so a correct reading passes. test_unparsed_context_returns_empty_list, test_extra_args_not_included and test_group_and_subcommand_contexts_are_separate check stated exclusions. test_to_args_has_no_side_effects_and_returns_new_list checks 'returns a new list' and 'no side effects', both stated. One small dependency is that the shared-name flag tests rely on click itself recording COMMANDLINE as the source for the shared name. That is click's own parsing behaviour, which the request says must not change, so it is not an open decision for the agent. All requirements R1 to R13 have at least one test, and no test depends on wording, formatting or defaults that the request leaves open.",
+      "uncovered_requirements": [],
+      "underspecification": 1
+     },
+     "sonnet": {
+      "open_tests": [
+       "test_option_name_choice",
+       "test_bool_flag_uses_first_primary_or_first_secondary",
+       "test_unexposed_option_sharing_name_with_exposed_option_not_included",
+       "test_values_converted_with_str",
+       "test_group_and_subcommand_contexts_are_separate",
+       "test_shared_name_flag_value_options"
+      ],
+      "overspecification": 2,
+      "reasoning": "Most tests follow the request examples and edge-case table. Several depend on details the request does not state.\n\ntest_option_name_choice: the case (\"-x\",\"--ex\",\"dest\") assumes a bare name like \"dest\" is not a declared name for output. The request says \"first declared name\", and \"dest\" is a parameter name, not an option name, so this is only implied. The case (\"-o\",\"-p\") expects \"-o\" and fits the rule.\n\ntest_bool_flag_uses_first_primary_or_first_secondary: the declaration \"--a/--b\", \"--c/--d\" has two primary/secondary pairs. The request says only \"first secondary name\", and does not say that the secondary list is ordered across declarations. Passing \"--b\" and expecting \"--b\" for False also relies on this ordering. The \"--d\" case expects \"--b\", which follows from the rule but is not shown in the request.\n\ntest_unexposed_option_sharing_name_with_exposed_option_not_included: this uses a name collision and a UserWarning. The request says expose_value=False params are never included, but not how a shared param name should resolve. The test assumes the unexposed option is skipped by identity rather than by name in ctx.params.\n\ntest_values_converted_with_str: it fits the request, but int \"007\" -> \"7\" is a small unstated example. It follows from str() on the converted value.\n\ntest_group_and_subcommand_contexts_are_separate: it builds a sub context with an explicit parent. It follows from the rule that the parent is excluded.\n\ntest_shared_name_flag_value_options: the request covers shared names and flag_value matching. The test uses the 8.5.1 handling of flag_value options sharing one name with no default, and this is not stated.\n\nThe tests cover all requirements R1-R13. The bool False with secondary under default mode is covered by the include_defaults test. There is some risk from the 8.5.1 flag defaults, for example that unset shared flags give None.",
+      "uncovered_requirements": [],
+      "underspecification": 2
+     }
+    }
+   },
+   "detail": "",
+   "name": "alignment_judges",
+   "passed": true
+  },
+  "breakers": {
+   "data": {
+    "caught": 4,
+    "results": [
+     {
+      "caught": true,
+      "description": "Picks the first declared name starting with a single '-' instead of '--', so an option declared as '-n', '--name' is written as '-n'.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "prefer-any-dash-name",
+      "violates": "R4"
+     },
+     {
+      "caught": true,
+      "description": "Skips None values only in default mode, so with include_defaults=True an option whose value is None is written as its name followed by 'None'.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "none-kept-with-defaults",
+      "violates": "R2"
+     },
+     {
+      "caught": true,
+      "description": "A count option with count 0 is written once as its name instead of producing nothing.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "count-zero-emits-once",
+      "violates": "R7"
+     },
+     {
+      "caught": true,
+      "description": "A boolean flag with value False is always omitted, even when it has a secondary name like '--quiet'.",
+      "file": "src/click/core.py",
+      "imports": true,
+      "name": "false-flag-drops-secondary",
+      "violates": "R5"
+     }
+    ],
+    "tooling_failure": false,
+    "total": 4
+   },
+   "detail": "",
+   "name": "breakers",
+   "passed": true
+  },
+  "fail_to_pass": {
+   "data": {
+    "base_runs": 3,
+    "f2p": 39,
+    "f2p_ids": [
+     "tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given0-expected0]",
+     "tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given1-expected1]",
+     "tests/test_context_normalized_args.py::test_argument_nargs_items[2-given2-expected2]",
+     "tests/test_context_normalized_args.py::test_argument_starting_with_dash_written_as_is",
+     "tests/test_context_normalized_args.py::test_bool_flag_default_false_with_secondary_include_defaults",
+     "tests/test_context_normalized_args.py::test_bool_flag_false_without_secondary_gives_nothing",
+     "tests/test_context_normalized_args.py::test_bool_flag_true_without_secondary",
+     "tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given0-expected0]",
+     "tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given1-expected1]",
+     "tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given2-expected2]",
+     "tests/test_context_normalized_args.py::test_count_zero_gives_nothing_and_count_repeats",
+     "tests/test_context_normalized_args.py::test_default_map_values_included_only_with_include_defaults",
+     "tests/test_context_normalized_args.py::test_extra_args_not_included",
+     "tests/test_context_normalized_args.py::test_flag_value_option_not_matching_gives_nothing",
+     "tests/test_context_normalized_args.py::test_group_and_subcommand_contexts_are_separate",
+     "tests/test_context_normalized_args.py::test_help_and_unexposed_params_never_included",
+     "tests/test_context_normalized_args.py::test_include_defaults_is_keyword_only",
+     "tests/test_context_normalized_args.py::test_multiple_empty_tuple_gives_nothing",
+     "tests/test_context_normalized_args.py::test_none_values_left_out_with_include_defaults",
+     "tests/test_context_normalized_args.py::test_option_name_choice[decls0--x--x]",
+     "tests/test_context_normalized_args.py::test_option_name_choice[decls1--x---ex]",
+     "tests/test_context_normalized_args.py::test_option_name_choice[decls2---bb---aa]",
+     "tests/test_context_normalized_args.py::test_option_name_choice[decls3--p--o]",
+     "tests/test_context_normalized_args.py::test_option_name_choice[decls4--x---ex]",
+     "tests/test_context_normalized_args.py::test_option_nargs_two",
+     "tests/test_context_normalized_args.py::test_option_nargs_two_multiple",
+     "tests/test_context_normalized_args.py::test_options_before_arguments_in_declaration_order",
+     "tests/test_context_normalized_args.py::test_prompt_values_included_only_with_include_defaults",
+     "tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given0-expected0]",
+     "tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given1-expected1]",
+     "tests/test_context_normalized_args.py::test_to_args_default_mode_only_commandline_and_include_defaults",
+     "tests/test_context_normalized_args.py::test_to_args_first_example",
+     "tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_and_returns_new_list",
+     "tests/test_context_normalized_args.py::test_unexposed_option_sharing_name_with_exposed_option_not_included",
+     "tests/test_context_normalized_args.py::test_unexposed_params_with_defaults_never_included",
+     "tests/test_context_normalized_args.py::test_unparsed_context_returns_empty_list",
+     "tests/test_context_normalized_args.py::test_values_converted_with_str[float-1.5-1.5]",
+     "tests/test_context_normalized_args.py::test_values_converted_with_str[int-007-7]",
+     "tests/test_context_normalized_args.py::test_values_converted_with_str[int-5-5]"
+    ],
+    "failed_with_patch": [],
+    "feature_tests": 40,
+    "flaky_at_base": [],
+    "patched_runs": 3,
+    "regression_count": 0,
+    "regressions": [],
+    "unchanged_behaviour_guards": [
+     "tests/test_context_normalized_args.py::test_invocation_unchanged_when_feature_not_used"
+    ]
+   },
+   "detail": "39 fail-to-pass, 2435 pass-to-pass (1 of them new guards)",
+   "name": "fail_to_pass",
+   "passed": true
+  },
+  "harbor_lint": {
+   "data": {
+    "findings": [],
+    "ignored_rules": [
+     "shared-verifier"
+    ]
+   },
+   "detail": "",
+   "name": "harbor_lint",
+   "passed": true
+  },
+  "harbor_nop_oracle": {
+   "data": {
+    "k": 3,
+    "nop_errors": [],
+    "nop_rewards": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "oracle_errors": [],
+    "oracle_rewards": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "detail": "",
+   "name": "harbor_nop_oracle",
+   "passed": true
+  },
+  "leak_check": {
+   "data": {
+    "leaks": []
+   },
+   "detail": "",
+   "name": "leak_check",
+   "passed": true
+  },
+  "mutation": {
+   "data": {
+    "killed": 42,
+    "score": 1.0,
+    "stated_gaps": [],
+    "survivors": [],
+    "total": 42
+   },
+   "detail": "42/42 killed",
+   "name": "mutation",
+   "passed": true
+  },
+  "name_check": {
+   "data": {
+    "used": [
+     "Argument",
+     "COMMANDLINE",
+     "CliRunner",
+     "Command",
+     "Context",
+     "DEFAULT_MAP",
+     "Option",
+     "ParameterSource",
+     "argument",
+     "command",
+     "context_settings",
+     "count",
+     "default",
+     "echo",
+     "envvar",
+     "expose_value",
+     "flag_value",
+     "group",
+     "is_flag",
+     "multiple",
+     "nargs",
+     "option",
+     "params",
+     "pass_context",
+     "prompt",
+     "required",
+     "testing",
+     "type"
+    ],
+    "violations": []
+   },
+   "detail": "",
+   "name": "name_check",
+   "passed": true
+  },
+  "patch_shape": {
+   "data": {
+    "files": [
+     "CHANGES.md",
+     "docs/commands-and-groups.md",
+     "src/click/core.py"
+    ],
+    "has_changelog": true,
+    "has_docs": true,
+    "lines_added": 130,
+    "lines_removed": 0,
+    "problems": [],
+    "soft_warnings": [],
+    "source_files": [
+     "src/click/core.py"
+    ]
+   },
+   "detail": "",
+   "name": "patch_shape",
+   "passed": true
+  },
+  "second_solution": {
+   "data": {
+    "cost_usd": 0.21564,
+    "files": [
+     "CHANGES.md",
+     "docs/commands-and-groups.md",
+     "src/click/core.py"
+    ],
+    "lines_added": 132,
+    "patch_lines": 166,
+    "reward": 1.0,
+    "turns": 11
+   },
+   "detail": "independent solution passes all tests",
+   "name": "second_solution",
+   "passed": true
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "behaviours the spec states but no test checks: A parameter that is not exposed as a value must never appear in the output of to_args, even when it has an ordinary name, in both the default mode and with include_defaults=True.",
+   "gate": "mutation_gaps",
+   "n": 1,
+   "note": ""
+  }
+ ]
+}

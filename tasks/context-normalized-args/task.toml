@@ -1,0 +1,23 @@
+schema_version = "1.4"
+
+[task]
+name = "click-task-factory/context-normalized-args"
+description = "Return a normalized argument list that reproduces the params"
+
+[metadata]
+repo = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+license = "BSD-3-Clause"
+category = "introspection"
+difficulty_levers = ["edge_semantics", "existing_rules", "size_of_change"]
+source = "click-task-factory"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0

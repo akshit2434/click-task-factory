@@ -1,0 +1,285 @@
+{
+ "gates": {
+  "alignment_judges": {
+   "data": {
+    "verdicts": {
+     "opus": {
+      "open_tests": [],
+      "overspecification": 1,
+      "reasoning": "Every requirement R1 to R13 has at least one test, and the assertions follow from the request or from existing click 8.5.1 behaviour. The CLI error strings match the examples in the request. Singular wording is checked loosely: the tests only require that 'one of' is absent and that the value and the choice appear, so any singular phrasing passes. The test '--num [INTEGER]' for show_choices=False matches the existing type form, applied to the computed choices as the request says. Completion order follows the order the function returns, which is current behaviour. The repr, info dict and attribute checks match R10 word for word. The convert test that maps '2' to 2 relies on existing str normalization. The prompt tests (test_prompt_text_does_not_list_choices and test_prompt_rejects_invalid_answer_and_asks_again) use a choices function that reads ctx.obj. So the agent must pass the real context into prompt validation, because today termui's convert_type calls the type with ctx=None. They must also avoid joining a callable into the prompt text. Both points follow from 'input is still validated against the computed choices' and 'prompt text does not list the choices', given that the example function needs ctx. The re-prompt count and the 'Error: ...' text come from existing prompt behaviour. These are mild points that a careful reader can infer, so I do not mark any test as open.",
+      "uncovered_requirements": [],
+      "underspecification": 1
+     },
+     "sonnet": {
+      "open_tests": [
+       "test_invalid_choice_wording_follows_computed_count",
+       "test_help_show_choices_false_uses_type_of_computed_choices",
+       "test_missing_message_uses_computed_choices",
+       "test_prompt_text_does_not_list_choices",
+       "test_prompt_rejects_invalid_answer_and_asks_again",
+       "test_enum_class_is_static_sequence"
+      ],
+      "overspecification": 2,
+      "reasoning": "All requirements R1-R13 have at least one test. Most assertions follow from the request or from existing click 8.5.1 behaviour. Some tests depend on details the request leaves open.\n\ntest_invalid_choice_wording_follows_computed_count: it calls get_invalid_choice_message(\"zz\", None) and compares exc_info.value.message to it. The request names no such method and no signature, though it exists in click. It also assumes convert raises with exactly that message. The plural branch asserts the exact string, which is only partly given by the example.\n\ntest_help_show_choices_false_uses_type_of_computed_choices: the request says the type form is used with show_choices=False but not what it is for integer choices. The test expects '[INTEGER]' for choices [1, 2], which is not stated. It follows from click's existing type-name logic, so a reader would have to infer it.\n\ntest_missing_message_uses_computed_choices: the request does not say how the missing message reads, only that the computed choices are used. The test assumes it equals the static message. That is reasonable, but it calls get_missing_message with a Context and an Option, which the request never names.\n\ntest_prompt_text_does_not_list_choices: it asserts the prompt starts with 'Region', contains no '(', and that the last output line is 'us'. These come from default click prompt formatting, not from the request. The request only says the prompt does not list the choices.\n\ntest_prompt_rejects_invalid_answer_and_asks_again: it counts 'Region: ' occurrences, assumes re-prompting after an error, and checks the error text appears in the output. All of this is click's default prompt behaviour and the request does not state it.\n\ntest_enum_class_is_static_sequence: it asserts that convert(\"RED\") returns Color.RED and that choices equals tuple(Color). This follows 'as today', but the request does not spell out that Enum names are matched.\n\nThe singular wording tests check only substrings, which is fair. The two wording tests that call get_invalid_choice_message directly are mildly open. Overall the tests are mostly fair, with small gaps.",
+      "uncovered_requirements": [],
+      "underspecification": 2
+     }
+    }
+   },
+   "detail": "",
+   "name": "alignment_judges",
+   "passed": true
+  },
+  "breakers": {
+   "data": {
+    "caught": 4,
+    "results": [
+     {
+      "caught": true,
+      "description": "get_choices caches the first result of the callable on the instance and returns it on later calls instead of calling the function again.",
+      "file": "src/click/types.py",
+      "imports": true,
+      "name": "cache-callable-result",
+      "violates": "R2"
+     },
+     {
+      "caught": true,
+      "description": "get_metavar no longer returns None early for callable choices when ctx is None, so it calls the function with None.",
+      "file": "src/click/types.py",
+      "imports": true,
+      "name": "metavar-calls-func-without-ctx",
+      "violates": "R7"
+     },
+     {
+      "caught": true,
+      "description": "The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural 'is not one of' wording.",
+      "file": "src/click/types.py",
+      "imports": true,
+      "name": "plural-count-off-by-one",
+      "violates": "R4"
+     },
+     {
+      "caught": true,
+      "description": "Any callable, including an Enum class, is stored as a choices function instead of being converted to a static tuple.",
+      "file": "src/click/types.py",
+      "imports": true,
+      "name": "enum-class-treated-as-callable",
+      "violates": "R9"
+     }
+    ],
+    "tooling_failure": false,
+    "total": 4
+   },
+   "detail": "",
+   "name": "breakers",
+   "passed": true
+  },
+  "fail_to_pass": {
+   "data": {
+    "base_runs": 3,
+    "f2p": 35,
+    "f2p_ids": [
+     "tests/test_choice_callable_choices.py::test_callable_choices_accept_computed_value",
+     "tests/test_choice_callable_choices.py::test_callable_choices_invalid_value_message",
+     "tests/test_choice_callable_choices.py::test_callable_kept_in_attribute_info_dict_and_repr",
+     "tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args0-0]",
+     "tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args1-2]",
+     "tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args2-0]",
+     "tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args3-2]",
+     "tests/test_choice_callable_choices.py::test_cli_default_case_sensitive_rejects_other_case",
+     "tests/test_choice_callable_choices.py::test_cli_single_computed_choice_uses_singular_wording",
+     "tests/test_choice_callable_choices.py::test_completion_filters_computed_choices_by_incomplete",
+     "tests/test_choice_callable_choices.py::test_completion_reads_earlier_option",
+     "tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]",
+     "tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices1-True-Eu-Eu]",
+     "tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices2-True-2-2]",
+     "tests/test_choice_callable_choices.py::test_empty_choices_reject_every_value",
+     "tests/test_choice_callable_choices.py::test_enum_class_is_static_sequence",
+     "tests/test_choice_callable_choices.py::test_function_exception_propagates",
+     "tests/test_choice_callable_choices.py::test_get_choices_not_cached",
+     "tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[dict-keys]",
+     "tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[generator]",
+     "tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[list]",
+     "tests/test_choice_callable_choices.py::test_get_choices_static_returns_tuple",
+     "tests/test_choice_callable_choices.py::test_get_metavar_without_context_returns_none",
+     "tests/test_choice_callable_choices.py::test_help_show_choices_false_uses_type_of_computed_choices",
+     "tests/test_choice_callable_choices.py::test_help_shows_computed_choices",
+     "tests/test_choice_callable_choices.py::test_invalid_choice_wording_follows_computed_count[choices0-False]",
+     "tests/test_choice_callable_choices.py::test_invalid_choice_wording_follows_computed_count[choices1-True]",
+     "tests/test_choice_callable_choices.py::test_invalid_choice_wording_follows_computed_count[choices2-True]",
+     "tests/test_choice_callable_choices.py::test_missing_message_uses_computed_choices",
+     "tests/test_choice_callable_choices.py::test_none_context_passed_to_function",
+     "tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\\nEU\\nus\\n-3-us]",
+     "tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\\neu\\n-2-eu]",
+     "tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\\n-1-eu]",
+     "tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_choices",
+     "tests/test_choice_callable_choices.py::test_token_normalize_func_applies_to_computed_choices"
+    ],
+    "failed_with_patch": [],
+    "feature_tests": 37,
+    "flaky_at_base": [],
+    "patched_runs": 3,
+    "regression_count": 0,
+    "regressions": [],
+    "unchanged_behaviour_guards": [
+     "tests/test_choice_callable_choices.py::test_static_choice_behaviour_unchanged",
+     "tests/test_choice_callable_choices.py::test_static_single_choice_uses_singular_wording"
+    ]
+   },
+   "detail": "35 fail-to-pass, 2436 pass-to-pass (2 of them new guards)",
+   "name": "fail_to_pass",
+   "passed": true
+  },
+  "harbor_lint": {
+   "data": {
+    "findings": [],
+    "ignored_rules": [
+     "shared-verifier"
+    ]
+   },
+   "detail": "",
+   "name": "harbor_lint",
+   "passed": true
+  },
+  "harbor_nop_oracle": {
+   "data": {
+    "k": 3,
+    "nop_errors": [],
+    "nop_rewards": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "oracle_errors": [],
+    "oracle_rewards": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "detail": "",
+   "name": "harbor_nop_oracle",
+   "passed": true
+  },
+  "leak_check": {
+   "data": {
+    "leaks": []
+   },
+   "detail": "",
+   "name": "leak_check",
+   "passed": true
+  },
+  "mutation": {
+   "data": {
+    "killed": 18,
+    "score": 0.947,
+    "stated_gaps": [],
+    "survivors": [
+     {
+      "after": "type is None",
+      "before": "type is not None",
+      "behaviour": "",
+      "file": "src/click/termui.py",
+      "id": "src/click/termui.py:118:compare:833",
+      "killed": false,
+      "kind": "compare",
+      "line": 118,
+      "verdict": "equivalent"
+     }
+    ],
+    "total": 19
+   },
+   "detail": "18/19 killed",
+   "name": "mutation",
+   "passed": true
+  },
+  "name_check": {
+   "data": {
+    "used": [
+     "BadParameter",
+     "Choice",
+     "CliRunner",
+     "Command",
+     "Context",
+     "Option",
+     "ShellComplete",
+     "case_sensitive",
+     "command",
+     "context_settings",
+     "default",
+     "echo",
+     "is_eager",
+     "obj",
+     "option",
+     "shell_completion",
+     "show_choices",
+     "testing",
+     "type"
+    ],
+    "violations": []
+   },
+   "detail": "",
+   "name": "name_check",
+   "passed": true
+  },
+  "patch_shape": {
+   "data": {
+    "files": [
+     "CHANGES.md",
+     "docs/parameter-types.md",
+     "src/click/termui.py",
+     "src/click/types.py"
+    ],
+    "has_changelog": true,
+    "has_docs": true,
+    "lines_added": 111,
+    "lines_removed": 15,
+    "problems": [],
+    "soft_warnings": [],
+    "source_files": [
+     "src/click/termui.py",
+     "src/click/types.py"
+    ]
+   },
+   "detail": "",
+   "name": "patch_shape",
+   "passed": true
+  },
+  "second_solution": {
+   "data": {
+    "cost_usd": 0.34199,
+    "files": [
+     "CHANGES.md",
+     "docs/parameter-types.md",
+     "src/click/termui.py",
+     "src/click/types.py"
+    ],
+    "lines_added": 105,
+    "patch_lines": 225,
+    "reward": 1.0,
+    "turns": 15
+   },
+   "detail": "independent solution passes all tests",
+   "name": "second_solution",
+   "passed": true
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "behaviours the spec states but no test checks: By default, with no case_sensitive argument, a value that differs from a listed choice only in letter case is rejected, for example 'EU' is rejected when 'eu' is the only choice. | When an option with callable choices and prompt=True receives an answer that is not among the computed choices, the prompt rejects it and asks again, and an answer that is among them is accepted.",
+   "gate": "mutation_gaps",
+   "n": 1,
+   "note": ""
+  },
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "wrong versions that the tests do not catch: R4: The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural 'is not one of' wording.",
+   "gate": "breakers",
+   "n": 2,
+   "note": ""
+  }
+ ]
+}

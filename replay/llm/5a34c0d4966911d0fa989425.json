@@ -1,0 +1,63 @@
+{
+ "cost_usd": 0.00046,
+ "key": "5a34c0d4966911d0fa989425",
+ "label": "survivors:envvar-in-errors:r1",
+ "model": "claude-haiku-5-5",
+ "request": {
+  "effort": "low",
+  "max_tokens": 4000,
+  "model": "claude-haiku-5-5",
+  "schema": {
+   "$defs": {
+    "SurvivorVerdict": {
+     "additionalProperties": false,
+     "properties": {
+      "behaviour": {
+       "type": "string"
+      },
+      "index": {
+       "type": "integer"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "stated",
+        "unstated"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "index",
+      "verdict",
+      "behaviour"
+     ],
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/$defs/SurvivorVerdict"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "type": "object"
+  },
+  "system": "You work on a pipeline that builds benchmark tasks for AI coding agents from the Python library pallets/click, release 8.5.1 (Python 3.12, pytest). A task is a feature request written like a good GitHub issue, plus hidden tests that check it. Agents will be graded on whether their change passes the tests, so the text and the tests must be fair and exact.\n\nWrite simple, direct English that non-native speakers can follow. No marketing words (\"robust\", \"seamless\", \"comprehensive\", \"powerful\"), no emoji, no em dashes, no filler such as \"In this task you will\". Never use bullet lists to say what one sentence can say.\n",
+  "user": "A mutation test changed one line of a finished feature and the hidden tests did not notice. For each surviving mutation decide:\n- equivalent: the change does not alter observable behaviour (dead code, same result, internal detail, documentation only).\n- stated: the change alters behaviour that the feature request below states, so the tests have a gap. Then write `behaviour` as one sentence in the request's own terms that a test should check. Do not mention code, line numbers or names that are not in the request.\n- unstated: the change alters behaviour that the request does not state (an implementation choice). Then `behaviour` is empty.\n\n# Feature request\nWhen an option gets a bad value from an environment variable, click 8.5.1 reports it as if the user typed the option. For example `Invalid value for '--port': 'abc' is not a valid integer.` is confusing when the user never passed `--port` and the value really came from `APP_PORT` set in a shell profile. I would like an opt-in setting that makes the error say which environment variable gave the value.\n\nPlease add a context setting `show_envvar_in_errors`. It is a new keyword argument of `Context` (type `bool | None`, default `None`) and is stored as the attribute `Context.show_envvar_in_errors`. Like `show_default`, a value of `None` inherits the parent context's value, so a setting on a group applies to all its subcommands. On a root context, `None` is stored as `False`. It can be set through `context_settings` or passed as an extra keyword to `main()`.\n\nWhen the setting is `True` and a `BadParameter` is raised while processing a parameter whose value source is `ParameterSource.ENVIRONMENT`, the parameter hint in the formatted message gets the suffix `(from env var 'NAME')`, separated by one space, where `NAME` is the variable that actually supplied the value. This covers errors from type conversion and from parameter callbacks, for both options and arguments. The suffix is part of `format_message()` and of the printed error; `e.message` is not changed. The exception stays `BadParameter` and the exit code stays 2.\n\nWith the setting off (the default), or for values from any other source, messages are exactly as in 8.5.1.\n\n## Examples\n\n```python\n@click.command(context_settings={\"show_envvar_in_errors\": True})\n@click.option(\"--port\", type=int, envvar=\"APP_PORT\")\ndef serve(port):\n    click.echo(port)\n```\n\nRunning `serve` with `APP_PORT=abc` exits with code 2 and prints:\n\n```\nError: Invalid value for '--port' (from env var 'APP_PORT'): 'abc' is not a valid integer.\n```\n\nRunning `serve --port abc` (with or without `APP_PORT` set) still prints `Error: Invalid value for '--port': 'abc' is not a valid integer.`\n\nAutomatic env var names are reported too:\n\n```python\n@click.command()\n@click.option(\"--port\", type=int)\ndef serve(port):\n    pass\n\nrunner.invoke(serve, [], auto_envvar_prefix=\"APP\",\n              show_envvar_in_errors=True, env={\"APP_PORT\": \"abc\"})\n# output contains: Invalid value for '--port' (from env var 'APP_PORT'): 'abc' is not a valid integer.\n```\n\nFor a subcommand `run` of a group with prefix `APP`, the reported name is `APP_RUN_PORT`.\n\n## Edge cases\n\n| Case | Result |\n| --- | --- |\n| `envvar` is a list | Name the first non-empty variable, the one whose value was used. |\n| Explicit `envvar` is unset or empty and the auto env var supplied the value | Name the auto env var. |\n| Option also has `show_envvar=True` | The suffix replaces the usual `(env var: ...)` list, so only `(from env var 'NAME')` appears. |\n| Value from command line, prompt, `default_map` or default | No suffix. |\n| `BadParameter` raised with an explicit `param_hint` | The given hint is used unchanged, no suffix. |\n| `MissingParameter` | Unchanged, no suffix. |\n| Setting `False` on a subcommand while the parent has `True` | The subcommand's own `False` wins. |\n| Argument with `envvar=\"SRC\"` and a bad value | `Invalid value for 'SRC' (from env var 'SRC'): ...` using the argument's normal hint. |\n\n# Surviving mutations\n\n[0] src/click/core.py line 3642 (boolop)\nbefore: if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:\nafter:  self.allow_from_autoenv or ctx.auto_envvar_prefix is not None or self.name\n\n"
+ },
+ "seconds": 3.3,
+ "text": "{\"items\":[{\"index\":0,\"verdict\":\"unstated\",\"behaviour\":\"\"}]}",
+ "usage": {
+  "cache_read": 0,
+  "cache_write": 0,
+  "input": 2144,
+  "output": 491
+ }
+}

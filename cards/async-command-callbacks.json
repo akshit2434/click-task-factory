@@ -1,0 +1,143 @@
+{
+ "id": "async-command-callbacks",
+ "title": "Run coroutine function callbacks with asyncio",
+ "category": "decorators",
+ "levers": [
+  "multi_step_state",
+  "reach_across_modules",
+  "error_paths"
+ ],
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "issue_refs": [
+  2033
+ ],
+ "spec_words": 480,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/commands.md",
+   "src/click/core.py",
+   "src/click/decorators.py"
+  ],
+  "lines_added": 139,
+  "lines_removed": 16,
+  "has_docs": true,
+  "has_changelog": true
+ },
+ "tests": {
+  "fail_to_pass": 26,
+  "pass_to_pass": 2436
+ },
+ "harbor": {
+  "runs": 3,
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lint_clean_except": [
+   "shared-verifier"
+  ],
+  "lint_findings": 0
+ },
+ "name_check": {
+  "violations": []
+ },
+ "leak_check": {
+  "leaks": []
+ },
+ "mutation": {
+  "killed": 22,
+  "total": 23,
+  "score": 0.957,
+  "survivors": [
+   {
+    "file": "src/click/decorators.py",
+    "line": 103,
+    "kind": "if-negate",
+    "before": "if ensure:",
+    "after": "if not ensure:",
+    "verdict": "unstated"
+   }
+  ]
+ },
+ "breakers": {
+  "caught": 4,
+  "total": 4,
+  "cases": [
+   {
+    "caught": true,
+    "description": "When result callbacks are chained, the newly added callback is called directly instead of through _run_callback, so an async second callback returns an un-awaited coroutine.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "chained-result-callback-not-awaited",
+    "violates": "R4"
+   },
+   {
+    "caught": true,
+    "description": "The async branch of pass_obj passes the current Context as the first argument instead of ctx.obj.",
+    "file": "src/click/decorators.py",
+    "imports": true,
+    "name": "async-pass-obj-passes-context",
+    "violates": "R6"
+   },
+   {
+    "caught": true,
+    "description": "All async callbacks run on one cached module-level event loop instead of a new loop per callback, so a group and its subcommand share the same loop.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "shared-event-loop",
+    "violates": "R11"
+   },
+   {
+    "caught": true,
+    "description": "A plain def callback that returns a coroutine object has that coroutine run to completion instead of returning the object unchanged.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "sync-returned-coroutine-awaited",
+    "violates": "R5"
+   }
+  ]
+ },
+ "second_solution": {
+  "passed": true,
+  "reward": 1.0,
+  "files": [
+   "CHANGES.md",
+   "docs/commands.md",
+   "src/click/core.py",
+   "src/click/decorators.py"
+  ],
+  "lines_added": 131
+ },
+ "judges": {
+  "opus": {
+   "overspecification": 1,
+   "underspecification": 1,
+   "uncovered": []
+  },
+  "sonnet": {
+   "overspecification": 1,
+   "underspecification": 2,
+   "uncovered": []
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite patch",
+   "blame": "patch",
+   "failure": "the reference patch breaks 1 existing tests, e.g. ['tests/test_basic.py::test_param_named_help[no-collision]']\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1565: in main\n    rv = self.invoke(ctx)\n         ^^^^^^^^^^^^^^^^\nsrc/click/core.py:2059: in invoke\n    return _process_result(sub_ctx.command.invoke(sub_ctx))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:2028: in _process_result\n    value = ctx.invoke(self._result_callback, value, **ctx.params)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:916: in invoke\n    return callback(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:195",
+   "gate": "fail_to_pass",
+   "n": 1,
+   "note": "The request's edge-case table says that when several result callbacks are chained with `result_callback()` (no `replace`), some async and some sync, each one runs in order and receives the awaited result of the previous one. The test checks exactly this and expects \"x123\". The reference only awaits coroutine functions passed directly to `Context.invoke`. The chaining wrapper built by `result_callb"
+  }
+ ],
+ "manual_fixes": [],
+ "calibration": null,
+ "cost_usd": 1.7309
+}

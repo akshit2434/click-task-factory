@@ -1,0 +1,40 @@
+agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/21  p2p 2455/2455  reward 0.0
+
+--- end of pytest.log ---
+FORCE_COLOR", "1")
+        click.secho("hi", fg="red", err=err)
+        captured = capsys.readouterr()
+        out = captured.err if err else captured.out
+>       assert out == STYLED + "\n"
+E       AssertionError: assert 'hi\n' == '\x1b[31mhi\x1b[0m\n'
+E         
+E         - [31mhi[0m
+E         + hi
+
+tests/test_no_color_force_color_env.py:227: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_strips_styles_on_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[1]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[0]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[false]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[no]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[yes]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_keeps_styles_on_non_terminal[ ]
+FAILED tests/test_no_color_force_color_env.py::test_no_color_wins_when_both_set[tty]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_no_color_applies_inside_command_without_context_color
+FAILED tests/test_no_color_force_color_env.py::test_empty_no_color_does_not_block_force_color
+FAILED tests/test_no_color_force_color_env.py::test_environment_is_read_on_each_call
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_force_color
+FAILED tests/test_no_color_force_color_env.py::test_echo_with_prestyled_text_honours_no_color
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stdout]
+FAILED tests/test_no_color_force_color_env.py::test_force_color_on_default_streams[stderr]
+21 failed, 2455 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.91s

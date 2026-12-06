@@ -1,0 +1,132 @@
+{
+ "id": "context-normalized-args",
+ "title": "Return a normalized argument list that reproduces the params",
+ "category": "introspection",
+ "levers": [
+  "edge_semantics",
+  "existing_rules",
+  "size_of_change"
+ ],
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "issue_refs": [
+  1279
+ ],
+ "spec_words": 470,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/commands-and-groups.md",
+   "src/click/core.py"
+  ],
+  "lines_added": 130,
+  "lines_removed": 0,
+  "has_docs": true,
+  "has_changelog": true
+ },
+ "tests": {
+  "fail_to_pass": 39,
+  "pass_to_pass": 2435
+ },
+ "harbor": {
+  "runs": 3,
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lint_clean_except": [
+   "shared-verifier"
+  ],
+  "lint_findings": 0
+ },
+ "name_check": {
+  "violations": []
+ },
+ "leak_check": {
+  "leaks": []
+ },
+ "mutation": {
+  "killed": 42,
+  "total": 42,
+  "score": 1.0,
+  "survivors": []
+ },
+ "breakers": {
+  "caught": 4,
+  "total": 4,
+  "cases": [
+   {
+    "caught": true,
+    "description": "Picks the first declared name starting with a single '-' instead of '--', so an option declared as '-n', '--name' is written as '-n'.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "prefer-any-dash-name",
+    "violates": "R4"
+   },
+   {
+    "caught": true,
+    "description": "Skips None values only in default mode, so with include_defaults=True an option whose value is None is written as its name followed by 'None'.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "none-kept-with-defaults",
+    "violates": "R2"
+   },
+   {
+    "caught": true,
+    "description": "A count option with count 0 is written once as its name instead of producing nothing.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "count-zero-emits-once",
+    "violates": "R7"
+   },
+   {
+    "caught": true,
+    "description": "A boolean flag with value False is always omitted, even when it has a secondary name like '--quiet'.",
+    "file": "src/click/core.py",
+    "imports": true,
+    "name": "false-flag-drops-secondary",
+    "violates": "R5"
+   }
+  ]
+ },
+ "second_solution": {
+  "passed": true,
+  "reward": 1.0,
+  "files": [
+   "CHANGES.md",
+   "docs/commands-and-groups.md",
+   "src/click/core.py"
+  ],
+  "lines_added": 132
+ },
+ "judges": {
+  "opus": {
+   "overspecification": 1,
+   "underspecification": 1,
+   "uncovered": []
+  },
+  "sonnet": {
+   "overspecification": 2,
+   "underspecification": 2,
+   "uncovered": []
+  }
+ },
+ "repairs": [
+  {
+   "action": "rewrite tests",
+   "blame": "test",
+   "failure": "behaviours the spec states but no test checks: A parameter that is not exposed as a value must never appear in the output of to_args, even when it has an ordinary name, in both the default mode and with include_defaults=True.",
+   "gate": "mutation_gaps",
+   "n": 1,
+   "note": ""
+  }
+ ],
+ "manual_fixes": [],
+ "calibration": null,
+ "cost_usd": 1.6493
+}

@@ -1,0 +1,33 @@
+agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/35  p2p 2436/2436  reward 0.0
+
+--- end of pytest.log ---
+llable_choices.py::test_choices_depend_on_earlier_option[args0-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args1-2]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args2-0]
+FAILED tests/test_choice_callable_choices.py::test_choices_depend_on_earlier_option[args3-2]
+FAILED tests/test_choice_callable_choices.py::test_completion_reads_earlier_option
+FAILED tests/test_choice_callable_choices.py::test_completion_filters_computed_choices_by_incomplete
+FAILED tests/test_choice_callable_choices.py::test_get_metavar_without_context_returns_none
+FAILED tests/test_choice_callable_choices.py::test_get_choices_static_returns_tuple
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[list]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[generator]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_returns_tuple_of_result[dict-keys]
+FAILED tests/test_choice_callable_choices.py::test_get_choices_not_cached - T...
+FAILED tests/test_choice_callable_choices.py::test_none_context_passed_to_function
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices0-False-EU-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices1-True-Eu-Eu]
+FAILED tests/test_choice_callable_choices.py::test_convert_returns_original_choice[choices2-True-2-2]
+FAILED tests/test_choice_callable_choices.py::test_cli_default_case_sensitive_rejects_other_case
+FAILED tests/test_choice_callable_choices.py::test_token_normalize_func_applies_to_computed_choices
+FAILED tests/test_choice_callable_choices.py::test_empty_choices_reject_every_value
+FAILED tests/test_choice_callable_choices.py::test_function_exception_propagates
+FAILED tests/test_choice_callable_choices.py::test_enum_class_is_static_sequence
+FAILED tests/test_choice_callable_choices.py::test_callable_kept_in_attribute_info_dict_and_repr
+FAILED tests/test_choice_callable_choices.py::test_prompt_text_does_not_list_choices
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[eu\n-1-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\neu\n-2-eu]
+FAILED tests/test_choice_callable_choices.py::test_prompt_rejects_invalid_answer_and_asks_again[ap\nEU\nus\n-3-us]
+35 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.97s

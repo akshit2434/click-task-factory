@@ -1,0 +1,63 @@
+{
+ "cost_usd": 0.00051,
+ "key": "7b98807077ed8a28d74a5f8c",
+ "label": "survivors:choice-callable-choices:r1",
+ "model": "claude-haiku-5-5",
+ "request": {
+  "effort": "low",
+  "max_tokens": 4000,
+  "model": "claude-haiku-5-5",
+  "schema": {
+   "$defs": {
+    "SurvivorVerdict": {
+     "additionalProperties": false,
+     "properties": {
+      "behaviour": {
+       "type": "string"
+      },
+      "index": {
+       "type": "integer"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "stated",
+        "unstated"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "index",
+      "verdict",
+      "behaviour"
+     ],
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/$defs/SurvivorVerdict"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "type": "object"
+  },
+  "system": "You work on a pipeline that builds benchmark tasks for AI coding agents from the Python library pallets/click, release 8.5.1 (Python 3.12, pytest). A task is a feature request written like a good GitHub issue, plus hidden tests that check it. Agents will be graded on whether their change passes the tests, so the text and the tests must be fair and exact.\n\nWrite simple, direct English that non-native speakers can follow. No marketing words (\"robust\", \"seamless\", \"comprehensive\", \"powerful\"), no emoji, no em dashes, no filler such as \"In this task you will\". Never use bullet lists to say what one sentence can say.\n",
+  "user": "A mutation test changed one line of a finished feature and the hidden tests did not notice. For each surviving mutation decide:\n- equivalent: the change does not alter observable behaviour (dead code, same result, internal detail, documentation only).\n- stated: the change alters behaviour that the feature request below states, so the tests have a gap. Then write `behaviour` as one sentence in the request's own terms that a test should check. Do not mention code, line numbers or names that are not in the request.\n- unstated: the change alters behaviour that the request does not state (an implementation choice). Then `behaviour` is empty.\n\n# Feature request\nIn click 8.5.1, `click.Choice` only takes a fixed sequence, built when the command is defined. My valid values depend on runtime state (a config loaded into `ctx.obj`, or an earlier option), so I need `Choice` to compute its list when it is used.\n\nPlease let `Choice(choices, case_sensitive=True)` accept a callable in place of the sequence. The callable takes one argument, the current `Context` (or `None`), and returns an iterable of choices. A value is treated as a callable only if it is callable and not iterable, so an `Enum` class or a list is still a static sequence. Passing a sequence keeps today's behaviour exactly.\n\nAdd a public method `Choice.get_choices(ctx)` that returns the choices as a tuple. For a static sequence it returns the stored tuple. For a callable it calls the function with `ctx` and returns `tuple(result)`. There is no caching: each call runs the function again. The computed choices are used everywhere the static ones are used today: conversion (with `case_sensitive` and `token_normalize_func` applied as before), the invalid choice message (including the singular/plural wording, based on the computed count), the missing value message, the help metavar (both the value list and the `show_choices=False` type form), and shell completion.\n\nWith a callable, the `choices` attribute and the `\"choices\"` key of `to_info_dict()` hold the callable as given, and `repr()` is `Choice(<repr of the callable>)`.\n\n## Examples\n\n```python\ndef regions(ctx):\n    return ctx.obj[\"regions\"]\n\n@click.command()\n@click.option(\"--region\", type=click.Choice(regions))\ndef cli(region):\n    click.echo(region)\n\nrunner = CliRunner()\nrunner.invoke(cli, [\"--region\", \"eu\"], obj={\"regions\": [\"us\", \"eu\"]}).output\n# 'eu\\n'\nr = runner.invoke(cli, [\"--region\", \"ap\"], obj={\"regions\": [\"us\", \"eu\"]})\n# r.exit_code == 2, output contains:\n# Error: Invalid value for '--region': 'ap' is not one of 'us', 'eu'.\nrunner.invoke(cli, [\"--help\"], obj={\"regions\": [\"us\", \"eu\"]}).output\n# contains '--region [us|eu]'\n```\n\nThe choices can depend on an earlier option, and completion uses them too:\n\n```python\ndef sizes(ctx):\n    if ctx.params.get(\"cloud\") == \"aws\":\n        return [\"t3\", \"m5\"]\n    return [\"small\", \"large\"]\n\n@click.command()\n@click.option(\"--cloud\", default=\"gcp\", is_eager=True)\n@click.option(\"--size\", type=click.Choice(sizes))\ndef cli(cloud, size): ...\n\n# `cli --cloud aws --size m5` succeeds, `cli --size m5` fails with exit code 2.\n# Completing `cli --cloud aws --size ` offers t3 and m5.\n```\n\nCalling the type directly:\n\n```python\nt = click.Choice(lambda ctx: [\"a\", \"b\"])\nt.get_choices(None)                            # ('a', 'b')\nt.get_metavar(click.Option([\"--x\"], type=t), None)  # None, function not called\n```\n\n## Edge cases\n\n| Case | Result |\n| --- | --- |\n| `get_metavar` called with `ctx=None` and callable choices | The function is not called; returns `None`, so an option shows the generic `CHOICE` metavar. Static choices are unchanged. |\n| `convert` or `get_choices` called with `ctx=None` | The function is called with `None`. |\n| Function returns an empty iterable | Every value is rejected with the usual invalid choice error (`BadParameter`, exit code 2 from the CLI). |\n| Function raises an exception | The exception propagates unchanged. |\n| Option with callable choices and `prompt=True` | The prompt text does not list the choices; the input is still validated against the computed choices. |\n| Callable that is also iterable (for example an `Enum` class) | Treated as a static sequence, as today. |\n\nRelated: pallets/click#928\n\n# Surviving mutations\n\n[0] src/click/termui.py line 118 (compare)\nbefore: type is not None\nafter:  type is None\n\n"
+ },
+ "seconds": 3.9,
+ "text": "{\"items\":[{\"index\":0,\"verdict\":\"equivalent\",\"behaviour\":\"\"}]}",
+ "usage": {
+  "cache_read": 0,
+  "cache_write": 0,
+  "input": 2189,
+  "output": 575
+ }
+}

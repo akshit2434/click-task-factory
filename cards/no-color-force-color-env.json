@@ -1,0 +1,123 @@
+{
+ "id": "no-color-force-color-env",
+ "title": "Honour NO_COLOR and FORCE_COLOR environment variables",
+ "category": "terminal-io",
+ "levers": [
+  "existing_rules",
+  "edge_semantics",
+  "reach_across_modules"
+ ],
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "issue_refs": [
+  3022
+ ],
+ "spec_words": 484,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/utils.md",
+   "src/click/_compat.py"
+  ],
+  "lines_added": 27,
+  "lines_removed": 0,
+  "has_docs": true,
+  "has_changelog": true
+ },
+ "tests": {
+  "fail_to_pass": 21,
+  "pass_to_pass": 2455
+ },
+ "harbor": {
+  "runs": 3,
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "lint_clean_except": [
+   "shared-verifier"
+  ],
+  "lint_findings": 0
+ },
+ "name_check": {
+  "violations": []
+ },
+ "leak_check": {
+  "leaks": []
+ },
+ "mutation": {
+  "killed": 5,
+  "total": 6,
+  "score": 0.833,
+  "survivors": [
+   {
+    "file": "src/click/_compat.py",
+    "line": 515,
+    "kind": "return-none",
+    "before": "return False",
+    "after": "return None",
+    "verdict": "equivalent"
+   }
+  ]
+ },
+ "breakers": {
+  "caught": 3,
+  "total": 3,
+  "cases": [
+   {
+    "caught": true,
+    "description": "Checks FORCE_COLOR before NO_COLOR, so when both are non-empty the styles are kept instead of removed.",
+    "file": "src/click/_compat.py",
+    "imports": true,
+    "name": "force-before-no-color",
+    "violates": "R3"
+   },
+   {
+    "caught": true,
+    "description": "Treats FORCE_COLOR values \"0\" and \"false\" as unset, so those values do not keep styles on a non-terminal.",
+    "file": "src/click/_compat.py",
+    "imports": true,
+    "name": "force-color-falsy-strings",
+    "violates": "R9"
+   },
+   {
+    "caught": true,
+    "description": "Applies NO_COLOR only when the stream is not a terminal, so terminal output keeps its styles.",
+    "file": "src/click/_compat.py",
+    "imports": true,
+    "name": "no-color-only-non-tty",
+    "violates": "R1"
+   }
+  ]
+ },
+ "second_solution": {
+  "passed": true,
+  "reward": 1.0,
+  "files": [
+   "CHANGES.md",
+   "src/click/_compat.py"
+  ],
+  "lines_added": 10
+ },
+ "judges": {
+  "opus": {
+   "overspecification": 1,
+   "underspecification": 1,
+   "uncovered": []
+  },
+  "sonnet": {
+   "overspecification": 1,
+   "underspecification": 1,
+   "uncovered": []
+  }
+ },
+ "repairs": [],
+ "manual_fixes": [],
+ "calibration": null,
+ "cost_usd": 0.5772
+}

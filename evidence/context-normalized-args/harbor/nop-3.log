@@ -1,0 +1,33 @@
+agent: nop
+trial: 3
+reward: 0.0
+verifier: f2p 0/39  p2p 2435/2435  reward 0.0
+
+--- end of pytest.log ---
+ted_with_str[float-1.5-1.5]
+FAILED tests/test_context_normalized_args.py::test_values_converted_with_str[int-007-7]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_true_without_secondary
+FAILED tests/test_context_normalized_args.py::test_bool_flag_false_without_secondary_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_uses_first_primary_or_first_secondary[given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_bool_flag_default_false_with_secondary_include_defaults
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_shared_name_flag_value_options[given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_flag_value_option_not_matching_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_count_zero_gives_nothing_and_count_repeats
+FAILED tests/test_context_normalized_args.py::test_multiple_empty_tuple_gives_nothing
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two - Attribu...
+FAILED tests/test_context_normalized_args.py::test_option_nargs_two_multiple
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given0-expected0]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[-1-given1-expected1]
+FAILED tests/test_context_normalized_args.py::test_argument_nargs_items[2-given2-expected2]
+FAILED tests/test_context_normalized_args.py::test_argument_starting_with_dash_written_as_is
+FAILED tests/test_context_normalized_args.py::test_help_and_unexposed_params_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_params_with_defaults_never_included
+FAILED tests/test_context_normalized_args.py::test_unexposed_option_sharing_name_with_exposed_option_not_included
+FAILED tests/test_context_normalized_args.py::test_extra_args_not_included - ...
+FAILED tests/test_context_normalized_args.py::test_group_and_subcommand_contexts_are_separate
+FAILED tests/test_context_normalized_args.py::test_unparsed_context_returns_empty_list
+FAILED tests/test_context_normalized_args.py::test_to_args_has_no_side_effects_and_returns_new_list
+39 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.21s

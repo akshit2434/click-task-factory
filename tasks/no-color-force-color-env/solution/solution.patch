@@ -1,0 +1,57 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..3b9d23b 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- Honor the `NO_COLOR` and `FORCE_COLOR` environment variables when deciding
++  whether to strip ANSI styles from output. An explicit `color` argument or
++  `Context.color` still wins; `NO_COLOR` wins over `FORCE_COLOR`. Empty values
++  count as unset. {issue}`3022`
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/utils.md b/docs/utils.md
+index f5ccae4..9a47fb5 100644
+--- a/docs/utils.md
++++ b/docs/utils.md
+@@ -56,6 +56,20 @@ The {func}`echo` function supports ANSI colors and styles. It will
+ automatically strip ANSI color codes if the stream is not connected to a
+ terminal.
+ 
++Click also honors the `NO_COLOR` and `FORCE_COLOR` environment variables. The
++decision is made in this order:
++
++1. An explicit `color` argument, or `Context.color` if it is `True` or
++   `False`, always wins.
++2. Otherwise, if `NO_COLOR` is set to a non-empty value, styles are removed,
++   even for a terminal.
++3. Otherwise, if `FORCE_COLOR` is set to a non-empty value, styles are kept,
++   even when the stream is not a terminal.
++4. Otherwise, styles are kept for a terminal and removed for anything else.
++
++Any non-empty value counts as set, including `0` or `false`. An empty value is
++the same as not set. The variables are read each time output is written.
++
+ ```{admonition} Older Windows Support
+ :class: note
+ 
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 8507a50..d9b7585 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -509,6 +509,10 @@ def should_strip_ansi(
+             # ._termui_impl._PagerWriter handles stripping ansi itself,
+             # so we don't need to strip it here
+             return False
++        if os.environ.get("NO_COLOR"):
++            return True
++        if os.environ.get("FORCE_COLOR"):
++            return False
+         return not isatty(stream) and not _is_jupyter_kernel_output(stream)
+     return not color
+ 

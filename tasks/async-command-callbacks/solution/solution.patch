@@ -1,0 +1,264 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..1ae6e22 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,13 @@
++## Version 8.6.0
++
++Unreleased
++
++- Callbacks that are coroutine functions (`async def`) are run to completion in
++  a new event loop by {meth}`Context.invoke`, like `asyncio.run()`. This covers
++  command, group and result callbacks. `pass_context`, `pass_obj`,
++  `pass_meta_key` and `make_pass_decorator` keep `async def` functions async.
++  {issue}`2033`
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/commands.md b/docs/commands.md
+index ba064f5..777a851 100644
+--- a/docs/commands.md
++++ b/docs/commands.md
+@@ -45,6 +45,29 @@ Here is what this looks like:
+     invoke(cli, prog_name='tool.py', args=['--debug', 'sync'])
+ ```
+ 
++## Async Callbacks
++
++A callback can be an `async def` function. Click runs the coroutine to
++completion in a new event loop, the same way `asyncio.run()` does, and uses its
++result as the return value. This works for command, group and result callbacks,
++and for {meth}`Context.invoke` and {meth}`Context.forward`. Each async callback
++gets its own event loop, so a group and its subcommand do not share a loop.
++
++```python
++import asyncio
++
++@click.command()
++@click.option("--name", default="world")
++async def hello(name):
++    await asyncio.sleep(1)
++    click.echo(f"Hello {name}!")
++```
++
++The `pass_context`, `pass_obj` and `make_pass_decorator` decorators work on
++`async def` functions too. Because Click starts a new event loop, an async
++callback can't be invoked while an event loop is already running in the
++current thread; that raises a `RuntimeError`.
++
+ ## Nested Handling and Contexts
+ 
+ As you can see from the earlier example, the basic command group accepts a
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..e4a58d8 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -125,6 +125,32 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+ 
++def _run_callback(
++    callback: t.Callable[..., t.Any], /, *args: t.Any, **kwargs: t.Any
++) -> t.Any:
++    """Call ``callback``. If it is a coroutine function, run the coroutine
++    to completion in a new event loop, like :func:`asyncio.run`, and
++    return its result.
++    """
++    if not inspect.iscoroutinefunction(callback):
++        return callback(*args, **kwargs)
++
++    import asyncio
++
++    # Check before creating the coroutine, so that no un-awaited
++    # coroutine is left behind if a loop is already running.
++    try:
++        asyncio.get_running_loop()
++    except RuntimeError:
++        pass
++    else:
++        raise RuntimeError(
++            "Cannot run an async callback while an event loop is running."
++        )
++
++    return asyncio.run(callback(*args, **kwargs))
++
++
+ @contextmanager
+ def augment_usage_errors(
+     ctx: Context, param: Parameter | None = None
+@@ -871,6 +897,14 @@ class Context:
+             (options and click arguments) must be keyword arguments and Click
+             will fill in defaults.
+ 
++        If the callback is a coroutine function, it is run to completion
++        in a new event loop, like :func:`asyncio.run`, and its result is
++        returned. A :exc:`RuntimeError` is raised if an event loop is
++        already running in the current thread.
++
++        .. versionchanged:: 8.6
++            Coroutine function callbacks are run in a new event loop.
++
+         .. versionchanged:: 8.0
+             All ``kwargs`` are tracked in :attr:`params` so they will be
+             passed if :meth:`forward` is called at multiple levels.
+@@ -908,7 +942,7 @@ class Context:
+             ctx = self
+ 
+         with augment_usage_errors(self), ctx:
+-            return callback(*args, **kwargs)
++            return _run_callback(callback, *args, **kwargs)
+ 
+     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+         """Similar to :meth:`invoke` but fills in default keyword
+@@ -1934,6 +1968,10 @@ class Group(Command):
+         :param replace: if set to `True` an already existing result
+                         callback will be removed.
+ 
++        .. versionchanged:: 8.6
++            The callback may be a coroutine function. Each chained
++            callback receives the awaited result of the previous one.
++
+         .. versionchanged:: 8.0
+             Renamed from ``resultcallback``.
+ 
+@@ -1948,8 +1986,8 @@ class Group(Command):
+                 return f
+ 
+             def function(value: t.Any, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+-                inner = old_callback(value, *args, **kwargs)
+-                return f(inner, *args, **kwargs)
++                inner = _run_callback(old_callback, value, *args, **kwargs)
++                return _run_callback(f, inner, *args, **kwargs)
+ 
+             self._result_callback = rv = update_wrapper(t.cast(F, function), f)
+             return rv  # type: ignore[return-value]
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..32c604e 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -6,6 +6,7 @@ from functools import update_wrapper
+ from gettext import gettext as _
+ 
+ from .core import Argument
++from .core import augment_usage_errors
+ from .core import Command
+ from .core import Context
+ from .core import Group
+@@ -28,7 +29,16 @@ FC = t.TypeVar("FC", bound="_AnyCallable | Command")
+ def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]:
+     """Marks a callback as wanting to receive the current context
+     object as first argument.
++
++    .. versionchanged:: 8.6
++        If ``f`` is a coroutine function, the returned callback is one too.
+     """
++    if inspect.iscoroutinefunction(f):
++
++        async def async_func(*args: t.Any, **kwargs: t.Any) -> t.Any:
++            return await f(get_current_context(), *args, **kwargs)
++
++        return update_wrapper(async_func, f)  # type: ignore[return-value]
+ 
+     def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
+         return f(get_current_context(), *args, **kwargs)
+@@ -40,7 +50,16 @@ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]:
+     """Similar to :func:`pass_context`, but only pass the object on the
+     context onwards (:attr:`Context.obj`).  This is useful if that object
+     represents the state of a nested system.
++
++    .. versionchanged:: 8.6
++        If ``f`` is a coroutine function, the returned callback is one too.
+     """
++    if inspect.iscoroutinefunction(f):
++
++        async def async_func(*args: t.Any, **kwargs: t.Any) -> t.Any:
++            return await f(get_current_context().obj, *args, **kwargs)
++
++        return update_wrapper(async_func, f)  # type: ignore[return-value]
+ 
+     def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
+         return f(get_current_context().obj, *args, **kwargs)
+@@ -71,25 +90,43 @@ def make_pass_decorator(
+     :param object_type: the type of the object to pass.
+     :param ensure: if set to `True`, a new object will be created and
+                    remembered on the context if it's not there yet.
++
++    .. versionchanged:: 8.6
++        If the decorated function is a coroutine function, the returned
++        callback is one too.
+     """
+ 
++    def get_obj() -> tuple[Context, T]:
++        ctx = get_current_context()
++
++        obj: T | None
++        if ensure:
++            obj = ctx.ensure_object(object_type)
++        else:
++            obj = ctx.find_object(object_type)
++
++        if obj is None:
++            raise RuntimeError(
++                "Managed to invoke callback without a context"
++                f" object of type {object_type.__name__!r}"
++                " existing."
++            )
++
++        return ctx, obj
++
+     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]:
+-        def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
+-            ctx = get_current_context()
++        if inspect.iscoroutinefunction(f):
+ 
+-            obj: T | None
+-            if ensure:
+-                obj = ctx.ensure_object(object_type)
+-            else:
+-                obj = ctx.find_object(object_type)
++            async def async_func(*args: t.Any, **kwargs: t.Any) -> t.Any:
++                ctx, obj = get_obj()
+ 
+-            if obj is None:
+-                raise RuntimeError(
+-                    "Managed to invoke callback without a context"
+-                    f" object of type {object_type.__name__!r}"
+-                    " existing."
+-                )
++                with augment_usage_errors(ctx), ctx:
++                    return await f(obj, *args, **kwargs)
++
++            return update_wrapper(async_func, f)  # type: ignore[return-value]
+ 
++        def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
++            ctx, obj = get_obj()
+             return ctx.invoke(f, obj, *args, **kwargs)
+ 
+         return update_wrapper(new_func, f)
+@@ -109,10 +146,25 @@ def pass_meta_key(
+         inserted into the decorator's docstring. Defaults to "the 'key'
+         key from Context.meta".
+ 
++    .. versionchanged:: 8.6
++        If the decorated function is a coroutine function, the returned
++        callback is one too.
++
+     .. versionadded:: 8.0
+     """
+ 
+     def decorator(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]:
++        if inspect.iscoroutinefunction(f):
++
++            async def async_func(*args: t.Any, **kwargs: t.Any) -> t.Any:
++                ctx = get_current_context()
++                obj = ctx.meta[key]
++
++                with augment_usage_errors(ctx), ctx:
++                    return await f(obj, *args, **kwargs)
++
++            return update_wrapper(async_func, f)  # type: ignore[return-value]
++
+         def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
+             ctx = get_current_context()
+             obj = ctx.meta[key]

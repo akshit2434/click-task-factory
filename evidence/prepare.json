@@ -1,0 +1,34 @@
+{
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "counts_first_run": {
+  "failed": 0,
+  "passed": 2434,
+  "skipped": 25
+ },
+ "image": "factory-click:cf19179e8e2f",
+ "module_line_counts": [
+  "144 __init__.py",
+  "   590 _compat.py",
+  "   970 _termui_impl.py",
+  "   188 _textwrap.py",
+  "    45 _utils.py",
+  "   292 _winconsole.py",
+  "  3825 core.py",
+  "   625 decorators.py",
+  "   378 exceptions.py",
+  "   320 formatting.py",
+  "    67 globals.py",
+  "   533 parser.py",
+  "   796 shell_completion.py",
+  "  1024 termui.py",
+  "   796 testing.py",
+  "  1437 types.py",
+  "   676 utils.py",
+  " 12706 total"
+ ],
+ "not_passing_ids_skipped_or_xfail": 25,
+ "stable_pass_ids": 2434,
+ "suite_runs": 3,
+ "unstable_ids": []
+}

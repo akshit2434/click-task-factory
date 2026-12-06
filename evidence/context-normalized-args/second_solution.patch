@@ -1,0 +1,166 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..f45fd6a 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add {meth}`Context.to_args`, which returns a canonical list of command line
++  args that gives the same parameter values again. By default only parameters
++  given on the command line are included; pass `include_defaults=True` to
++  include parameters from every source. {issue}`1279`
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/commands-and-groups.md b/docs/commands-and-groups.md
+index 1ce9360..b349e11 100644
+--- a/docs/commands-and-groups.md
++++ b/docs/commands-and-groups.md
+@@ -424,3 +424,22 @@ enum.
+     invoke(cli, prog_name='cli', args=[])
+     println()
+ ```
++
++### Rebuilding the Command Line
++
++{meth}`Context.to_args` turns the values in {attr}`Context.params` back
++into a canonical list of command line args, for example to log or re-run a
++command. Options come first, in declaration order, then arguments. By
++default only parameters given on the command line are included; pass
++`include_defaults=True` to include values from every source.
++
++```python
++@click.command()
++@click.option("--port", type=int, default=8000)
++@click.option("-v", "--verbose", count=True)
++def serve(port, verbose): ...
++
++ctx = serve.make_context("serve", ["-vv"])
++ctx.to_args()                       # ['--verbose', '--verbose']
++ctx.to_args(include_defaults=True)  # ['--port', '8000', '--verbose', '--verbose']
++```
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ccbd4a3 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -956,6 +956,57 @@ class Context:
+         """
+         return self._parameter_source.get(name)
+ 
++    def to_args(self, *, include_defaults: bool = False) -> list[str]:
++        """Build a canonical list of command line args that gives the
++        same parameter values again, using the values in :attr:`params`.
++
++        Options come first, in declaration order, then arguments, in
++        declaration order. Each option is written with its first declared
++        name that starts with ``--`` (or its first declared name if there
++        is none). Each name and each value is a separate item, and values
++        are converted with :func:`str`. Parameters whose value is ``None``
++        are left out, as are the automatic help option, parameters with
++        ``expose_value=False``, the parent context, subcommands,
++        :attr:`info_name` and :attr:`args`.
++
++        This method has no side effects.
++
++        :param include_defaults: By default only parameters whose source
++            is :attr:`ParameterSource.COMMANDLINE` are included. If
++            ``True``, parameters from every source are included.
++
++        .. versionadded:: 8.6.0
++        """
++        options: list[str] = []
++        arguments: list[str] = []
++
++        for param in self.command.params:
++            name = param.name
++
++            if not param.expose_value or name is None or name not in self.params:
++                continue
++
++            if (
++                not include_defaults
++                and self.get_parameter_source(name) is not ParameterSource.COMMANDLINE
++            ):
++                continue
++
++            value = self.params[name]
++
++            if value is None:
++                continue
++
++            if isinstance(param, Option):
++                options.extend(param._to_args(value))
++            elif isinstance(param, Argument):
++                if param.nargs != 1 and isinstance(value, (tuple, list)):
++                    arguments.extend(str(item) for item in value)
++                else:
++                    arguments.append(str(value))
++
++        return options + arguments
++
+ 
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+@@ -3079,6 +3130,59 @@ class Option(Parameter):
+             return True if self.is_flag else None
+         return self.flag_value
+ 
++    def _to_args(self, value: t.Any) -> list[str]:
++        """Turn a processed value of this option back into command line
++        args. Used by :meth:`Context.to_args`.
++        """
++        if value is None:
++            return []
++
++        name = next(
++            (opt for opt in self.opts if opt.startswith("--")),
++            self.opts[0] if self.opts else None,
++        )
++
++        if name is None:
++            return []
++
++        if self.count:
++            try:
++                n = int(value)
++            except (TypeError, ValueError):
++                return []
++            return [name] * max(n, 0)
++
++        if self.multiple and isinstance(value, (tuple, list)):
++            out: list[str] = []
++            for item in value:
++                out.extend(self._single_to_args(name, item))
++            return out
++
++        return self._single_to_args(name, value)
++
++    def _single_to_args(self, name: str, value: t.Any) -> list[str]:
++        if value is None:
++            return []
++
++        if self.is_flag:
++            if self.is_bool_flag:
++                if value is True:
++                    return [name]
++                if value is False:
++                    return [self.secondary_opts[0]] if self.secondary_opts else []
++
++            try:
++                matches = bool(value == self.flag_activation_value)
++            except Exception:
++                matches = False
++
++            return [name] if matches else []
++
++        if self.nargs != 1 and isinstance(value, (tuple, list)):
++            return [name, *(str(item) for item in value)]
++
++        return [name, str(value)]
++
+     def _infer_flag_kind(
+         self, is_flag: bool | None, flag_value: t.Any
+     ) -> tuple[bool, bool]:
