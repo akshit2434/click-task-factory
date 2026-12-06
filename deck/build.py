@@ -29,33 +29,19 @@ def agent(c):
         return "<br>".join(parts) or html.escape(json.dumps(k))[:60]
     return html.escape(str(k))
 
-rows = "".join(f"""<tr><td><b>{c['id']}</b><br><span class=muted>{html.escape(c['title'])}</span></td><td>{c['category']}</td>
-<td class=num>{'0.0 x'+str(len(c['harbor']['nop_rewards']))}</td><td class="num ok">{'1.0 x'+str(len(c['harbor']['oracle_rewards']))}</td>
-<td class=num>{c['tests']['fail_to_pass']} / {c['tests']['pass_to_pass']}</td>
-<td class=num>{c['mutation']['killed']}/{c['mutation']['total']}</td><td class=num>{c['breakers']['caught']}/{c['breakers']['total']}</td>
-<td class=ok>{'passes' if c['second_solution']['passed'] else 'fails'}</td><td>{agent(c)}</td><td class=num>{c['cost_usd']:.2f}</td></tr>""" for c in cards)
-
-funnel = [("Ideas generated", f["ideas"]), ("Pass rule filters", f["after_rules"]), ("Shortlisted", f["shortlist"]),
-          ("Not already upstream", f["after_upstream"]), ("Chosen for diversity", f["chosen"]), ("Built", built), ("Accepted tasks", ok)]
+def chip(v, ok):
+    return f'<span class="chip {"pass" if ok else "fail"}">{v}</span>'
+rows = "".join(f"""<tr><td class=mono>{c['id']}</td><td>{c['category']}</td>
+<td>{chip('0.0', False)}<span class=x>x{len(c['harbor']['nop_rewards'])}</span></td><td>{chip('1.0', True)}<span class=x>x{len(c['harbor']['oracle_rewards'])}</span></td>
+<td class=num>{c['tests']['fail_to_pass']}</td><td class=num>{c['mutation']['killed']}/{c['mutation']['total']}</td><td class=num>{c['breakers']['caught']}/{c['breakers']['total']}</td>
+<td class=num>{'1.0' if c['second_solution']['passed'] else 'fail'}</td><td class=num>{agent(c)}</td><td class=num>${c['cost_usd']:.2f}</td></tr>""" for c in cards)
+funnel = [("ideas", f["ideas"]), ("pass rules", f["after_rules"]), ("shortlist", f["shortlist"]),
+          ("not upstream", f["after_upstream"]), ("chosen", f["chosen"]), ("built", built), ("accepted", ok)]
 fmax = f["ideas"]
-fun = "".join(f'<div class=frow><div class=flab>{a}</div><div class=fbar style="width:{max(4,b/fmax*100):.0f}%"></div><div class=fval>{b}</div></div>' for a, b in funnel)
-model_rows = "".join(f"<tr><td>{m}</td><td class=num>{v['calls']}</td><td class=num>{v['cost_usd']:.2f}</td></tr>" for m, v in bym.items())
-
-def stage(name, file, tool):
-    return f'<div class=st><div class=sn>{name}</div><div class=sf>{file}</div><div class=sm>{tool}</div></div>'
-arch = "".join(stage(*s) for s in [
- ("prepare", "prepare.py", "Docker: base image, suite x3, API index"),
- ("ideate", "ideate.py", "Opus 5.5: 30 ideas from issues + seeds"),
- ("select", "select.py", "Rules, Haiku upstream check, diversity grid"),
- ("spec", "spec.py", "Opus 5.5: instruction.md, requirements"),
- ("reference patch", "agent.py", "Claude Code: Sonnet 5.5, Opus on retry"),
- ("tests", "spec.py", "Opus 5.5: hidden tests from spec only"),
- ("validate", "gates.py, mutate.py, checks.py, harbor_run.py", "Docker + Harbor gates, judges"),
- ("repair", "build.py", "Opus adjudicator, max 3 per task"),
- ("calibrate", "calibrate.py", "Harbor claude-code: Haiku, Sonnet"),
- ("package, report", "report.py, publish.py", "tasks/, cards/, evidence/, report/")])
-
-cal_note = "Agent pass rates (Harbor claude-code, 3 trials per agent and task)." if cal else "Agent pass rates: calibration run not finished at deck time; shown as pending."
+fun = "".join(f'<div class=fcol><div class=fv>{b}</div><div class="fb{" last" if i==len(funnel)-1 else ""}" style="height:{max(3,b/fmax*300):.0f}px"></div><div class=fl>{a}</div></div>' for i,(a, b) in enumerate(funnel))
+model_rows = "".join(f"<tr><td class=mono>{m}</td><td class=num>{v['calls']}</td><td class=num>${v['cost_usd']:.2f}</td></tr>" for m, v in bym.items())
+arch = ""
+cal_note = "agent pass: Harbor claude-code, 3 trials per agent" if cal else "agent pass: calibration pending"
 T = open(os.path.join(R, "deck/template.html")).read()
 for k, v in dict(ROWS=rows, FUNNEL=fun, ARCH=arch, MODELROWS=model_rows, CALNOTE=cal_note,
     NTASK=ok, NIDEAS=f["ideas"], BUILT=built, F2P=f2p, MK=mk, MT=mt, MPCT=f"{100*mk/mt:.1f}", BC=bc, BT=bt, SS=ss,
