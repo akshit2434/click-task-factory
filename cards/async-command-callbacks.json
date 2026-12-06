@@ -137,6 +137,128 @@
   }
  ],
  "manual_fixes": [],
- "calibration": null,
+ "calibration": {
+  "claude-code:claude-haiku-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.0717,
+   "infra_retries": [],
+   "key": "2f662e4ae7574d452228ceaf",
+   "label": "calibrate:async-command-callbacks:claude-code:claude-haiku-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-haiku-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "async-command-callbacks",
+   "task_hash": "35ef853d9c0c0d0677e1",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.022,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 673434,
+      "input": 706745,
+      "output": 22234
+     },
+     "trial": "async-command-callbacks__484MSoZ",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0281,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 1032822,
+      "input": 1079175,
+      "output": 24012
+     },
+     "trial": "async-command-callbacks__KSHt4RX",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0216,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 662846,
+      "input": 694629,
+      "output": 22007
+     },
+     "trial": "async-command-callbacks__eLNZzqT",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    }
+   ]
+  },
+  "claude-code:claude-sonnet-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.2819,
+   "infra_retries": [],
+   "key": "a01e6dd4b4eef7faa7f4ad40",
+   "label": "calibrate:async-command-callbacks:claude-code:claude-sonnet-5-5",
+   "mean_reward": 0.975,
+   "model": "claude-sonnet-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 0.333,
+   "task": "async-command-callbacks",
+   "task_hash": "35ef853d9c0c0d0677e1",
+   "triage": {
+    "reasoning": "The request says that when several result callbacks are chained, some async and some sync, each one runs in order and receives the awaited result of the previous one. The error, a coroutine plus a str, shows that a sync callback got an unawaited coroutine as its input. That means the agent did not await the async callback's result before passing it on, or the chained wrapper hid the coroutine function from the check. This is the behaviour the request states, and all other tests passed, so the failure is fair.",
+    "verdict": "fair_failure"
+   },
+   "trials": [
+    {
+     "cost_usd": 0.0915,
+     "error": "",
+     "failing": [
+      "tests/test_async_command_callbacks.py::test_chained_result_callbacks_mixing_sync_and_async"
+     ],
+     "reward": 0.9629629629629629,
+     "tokens": {
+      "cache": 154640,
+      "input": 163620,
+      "output": 5355
+     },
+     "trial": "async-command-callbacks__RXuaTHm",
+     "verifier": "f2p 26/27  p2p 2436/2436  reward 0.9629629629629629"
+    },
+    {
+     "cost_usd": 0.0875,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 129637,
+      "input": 138353,
+      "output": 5271
+     },
+     "trial": "async-command-callbacks__RdB4bXn",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.1029,
+     "error": "",
+     "failing": [
+      "tests/test_async_command_callbacks.py::test_chained_result_callbacks_mixing_sync_and_async"
+     ],
+     "reward": 0.9629629629629629,
+     "tokens": {
+      "cache": 125517,
+      "input": 140798,
+      "output": 5214
+     },
+     "trial": "async-command-callbacks__aaTJDbB",
+     "verifier": "f2p 26/27  p2p 2436/2436  reward 0.9629629629629629"
+    }
+   ]
+  }
+ },
  "cost_usd": 2.3833
 }

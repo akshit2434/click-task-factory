@@ -33,7 +33,9 @@ Mutation 5/6. Breakers caught 3/3.</p>
 <table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
 <tr><td>force-before-no-color</td><td>R3</td><td>Checks FORCE_COLOR before NO_COLOR, so when both are non-empty the styles are kept instead of removed.</td><td class="ok">True</td></tr><tr><td>force-color-falsy-strings</td><td>R9</td><td>Treats FORCE_COLOR values &#34;0&#34; and &#34;false&#34; as unset, so those values do not keep styles on a non-terminal.</td><td class="ok">True</td></tr><tr><td>no-color-only-non-tty</td><td>R1</td><td>Applies NO_COLOR only when the stream is not a terminal, so terminal output keeps its styles.</td><td class="ok">True</td></tr></table>
 
-
+<h2>Agent runs</h2>
+<table><tr><th>Agent</th><th>pass@1</th><th>mean reward</th><th>trials (reward)</th><th>cost USD</th><th>Failure triage</th></tr>
+<tr><td>claude-code:claude-haiku-5-5</td><td>1.0</td><td>1.0</td><td>1.0 1.0 1.0 </td><td>0.0196</td><td></td></tr><tr><td>claude-code:claude-sonnet-5-5</td><td>1.0</td><td>1.0</td><td>1.0 1.0 1.0 </td><td>0.1135</td><td></td></tr></table>
 
 <h2>Spec (instruction.md)</h2><pre>Many tools follow the `NO_COLOR` and `FORCE_COLOR` conventions, and CI systems set them so that colour can be turned off or on without code changes. Click 8.5.1 ignores both variables: it only looks at the `color` argument, the context&#39;s `color` setting, and whether the output stream is a terminal. I would like click to honour these two variables.
 

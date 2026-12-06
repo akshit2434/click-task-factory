@@ -92,10 +92,10 @@ Candidates are tagged with one of 11 categories, the source files they touch, an
 Every surprising result is read before it is reported. The list is `evidence/anomalies.json` and is shown in the report. Classes: infrastructure (re-run, kept out of scores), agent over-reach, real miss, unfair test or spec (fix the task through the pipeline), harness fault (fix for all tasks).
 
 <!-- anomalies:start -->
-1. **async-command-callbacks: claude-sonnet-5-5 scored 1 of 3 while claude-haiku-5-5 scored 3 of 3 (preliminary calibration, before the grading fix).**  
+1. **async-command-callbacks: claude-sonnet-5-5 scored 1 of 3 (mean reward 0.975) while claude-haiku-5-5 scored 3 of 3: the order looked inverted.**  
    Checked: Read verifier logs and the agent trajectory of both failed Sonnet trials. Both missed the same two feature tests (result callbacks chained with a mix of sync and async functions; ctx.exit inside an async callback). Both are written in the request. The agent's final message says it did not run the request's edge-case table. The reference patch's first draft made the same mistake on the chained result callbacks test (repair 1 in the card).  
    Class: real miss (agent under-verified) and harness fault.  
-   Action: Kept as a real miss. The same trials also showed a harness fault: an un-awaited coroutine leaked by a failing feature test was reported by pytest inside an unrelated existing test (test_param_named_help), which turned a partial score into reward 0.0. Feature tests now run in their own pytest process (tests/test.sh and the pipeline's container script), for all tasks. All tasks were re-validated and re-calibrated after the change; the preliminary numbers are not used.
+   Action: Kept as a real miss. The same trials also showed a harness fault: an un-awaited coroutine leaked by a failing feature test was reported by pytest inside an unrelated existing test (test_param_named_help), which turned a partial score into reward 0.0. Feature tests now run in their own pytest process (tests/test.sh and the pipeline's container script), for all tasks. Calibration was re-run after the fix; the final numbers (1 of 3, mean reward 0.975) are the ones in the report. The failure triage on the final run also calls it fair: the two failed trials fail the same stated rule (chained result callbacks mixing sync and async).
 
 2. **First calibration attempt: pass@1 None for every trial of several task and agent pairs.**  
    Checked: Trial result.json files show AgentSetupTimeoutError (Harbor installing Claude Code in the container timed out after 360 s with 3 trials in parallel) and, at one point, a full root disk on the host.  
@@ -136,6 +136,21 @@ Every surprising result is read before it is reported. The list is `evidence/ano
    Checked: The failing-test list included skipped Windows-only tests, hiding the real failure.  
    Class: harness fault.  
    Action: Only tests with outcome 'failed' are listed, and the first assertion lines from the feature log are given to the triage call.
+
+10. **Haiku 5.5 scored 3 of 3 with mean reward 1.0 on all five tasks, at very low cost (USD 0.02 to 0.07 per task for 3 trials). Too good to be true?**  
+   Checked: For one Haiku trial per task (evidence/calibration-audit.json): the trajectory shows real edits to src/click (Edit or Write calls of 20 to 119 lines, or Bash scripts that write the files); no tool call mentions /tests or /solution; in the task image there is no /tests, no /solution, one commit, no tags, one branch, and the feature test file and solution.patch are not on the disk; the nop run of the same package scores 0.0, so reward 1.0 needs the feature to exist. Cost: the figure Harbor reports (from Claude Code's own usage, including cache reads) matches our recomputation from the token counts at Haiku list price within 6 percent in all five trials.  
+   Class: none: genuinely easy for this agent.  
+   Action: Reported as is. The five tasks are not hard for Haiku 5.5. Low cost comes from short runs (7 to 21 tool calls) and cheap cached input, not from a partial count.
+
+11. **envvar-in-errors: claude-sonnet-5-5 scored 2 of 3 (one trial 25 of 26 feature tests).**  
+   Checked: Failure lines and the spec. The failing test checks that a MissingParameter error is unchanged by the new suffix; the request states this in its edge-case table, and the agent added the suffix there. Triage by Sonnet with the failure lines also says fair failure.  
+   Class: real miss.  
+   Action: Kept in the scores.
+
+12. **Two calibration trials (Haiku on no-color-force-color-env, Sonnet on envvar-in-errors) crashed with NetworkConnectionError while Harbor installed Claude Code (npm install).**  
+   Checked: Trial result.json: exception during agent setup, no agent action taken.  
+   Class: infrastructure.  
+   Action: Excluded and run again; they are listed as infra_retries in calibration.json and not in any score.
 <!-- anomalies:end -->
 
 ## 9. Limits

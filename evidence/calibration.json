@@ -1,0 +1,604 @@
+{
+ "async-command-callbacks": {
+  "claude-code:claude-haiku-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.0717,
+   "infra_retries": [],
+   "key": "2f662e4ae7574d452228ceaf",
+   "label": "calibrate:async-command-callbacks:claude-code:claude-haiku-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-haiku-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "async-command-callbacks",
+   "task_hash": "35ef853d9c0c0d0677e1",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.022,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 673434,
+      "input": 706745,
+      "output": 22234
+     },
+     "trial": "async-command-callbacks__484MSoZ",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0281,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 1032822,
+      "input": 1079175,
+      "output": 24012
+     },
+     "trial": "async-command-callbacks__KSHt4RX",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0216,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 662846,
+      "input": 694629,
+      "output": 22007
+     },
+     "trial": "async-command-callbacks__eLNZzqT",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    }
+   ]
+  },
+  "claude-code:claude-sonnet-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.2819,
+   "infra_retries": [],
+   "key": "a01e6dd4b4eef7faa7f4ad40",
+   "label": "calibrate:async-command-callbacks:claude-code:claude-sonnet-5-5",
+   "mean_reward": 0.975,
+   "model": "claude-sonnet-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 0.333,
+   "task": "async-command-callbacks",
+   "task_hash": "35ef853d9c0c0d0677e1",
+   "triage": {
+    "reasoning": "The request says that when several result callbacks are chained, some async and some sync, each one runs in order and receives the awaited result of the previous one. The error, a coroutine plus a str, shows that a sync callback got an unawaited coroutine as its input. That means the agent did not await the async callback's result before passing it on, or the chained wrapper hid the coroutine function from the check. This is the behaviour the request states, and all other tests passed, so the failure is fair.",
+    "verdict": "fair_failure"
+   },
+   "trials": [
+    {
+     "cost_usd": 0.0915,
+     "error": "",
+     "failing": [
+      "tests/test_async_command_callbacks.py::test_chained_result_callbacks_mixing_sync_and_async"
+     ],
+     "reward": 0.9629629629629629,
+     "tokens": {
+      "cache": 154640,
+      "input": 163620,
+      "output": 5355
+     },
+     "trial": "async-command-callbacks__RXuaTHm",
+     "verifier": "f2p 26/27  p2p 2436/2436  reward 0.9629629629629629"
+    },
+    {
+     "cost_usd": 0.0875,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 129637,
+      "input": 138353,
+      "output": 5271
+     },
+     "trial": "async-command-callbacks__RdB4bXn",
+     "verifier": "f2p 27/27  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.1029,
+     "error": "",
+     "failing": [
+      "tests/test_async_command_callbacks.py::test_chained_result_callbacks_mixing_sync_and_async"
+     ],
+     "reward": 0.9629629629629629,
+     "tokens": {
+      "cache": 125517,
+      "input": 140798,
+      "output": 5214
+     },
+     "trial": "async-command-callbacks__aaTJDbB",
+     "verifier": "f2p 26/27  p2p 2436/2436  reward 0.9629629629629629"
+    }
+   ]
+  }
+ },
+ "choice-callable-choices": {
+  "claude-code:claude-haiku-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.0325,
+   "infra_retries": [],
+   "key": "c9fbca9faea780da62c1b114",
+   "label": "calibrate:choice-callable-choices:claude-code:claude-haiku-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-haiku-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "choice-callable-choices",
+   "task_hash": "470787bd1b8e902b62fd",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.0115,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 296795,
+      "input": 323347,
+      "output": 10487
+     },
+     "trial": "choice-callable-choices__Z6iMtWg",
+     "verifier": "f2p 35/35  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0107,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 336648,
+      "input": 353819,
+      "output": 10419
+     },
+     "trial": "choice-callable-choices__hjWhSxH",
+     "verifier": "f2p 35/35  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0103,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 311197,
+      "input": 328901,
+      "output": 9877
+     },
+     "trial": "choice-callable-choices__kAdAtJc",
+     "verifier": "f2p 35/35  p2p 2436/2436  reward 1.0"
+    }
+   ]
+  },
+  "claude-code:claude-sonnet-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.2412,
+   "infra_retries": [],
+   "key": "0c66516f2e8c658b8ca135d5",
+   "label": "calibrate:choice-callable-choices:claude-code:claude-sonnet-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-sonnet-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "choice-callable-choices",
+   "task_hash": "470787bd1b8e902b62fd",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.0673,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 107310,
+      "input": 111994,
+      "output": 4488
+     },
+     "trial": "choice-callable-choices__4RWVRDT",
+     "verifier": "f2p 35/35  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.1055,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 204758,
+      "input": 218815,
+      "output": 4989
+     },
+     "trial": "choice-callable-choices__BXAGV4y",
+     "verifier": "f2p 35/35  p2p 2436/2436  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0684,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 107063,
+      "input": 111388,
+      "output": 4690
+     },
+     "trial": "choice-callable-choices__t6z9BG3",
+     "verifier": "f2p 35/35  p2p 2436/2436  reward 1.0"
+    }
+   ]
+  }
+ },
+ "context-normalized-args": {
+  "claude-code:claude-haiku-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.0668,
+   "infra_retries": [],
+   "key": "13d5e18a5ab1345609ce7d25",
+   "label": "calibrate:context-normalized-args:claude-code:claude-haiku-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-haiku-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "context-normalized-args",
+   "task_hash": "10cd8058d7111d881570",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.0171,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 406724,
+      "input": 442763,
+      "output": 17092
+     },
+     "trial": "context-normalized-args__F2f7xua",
+     "verifier": "f2p 39/39  p2p 2435/2435  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0161,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 466911,
+      "input": 493651,
+      "output": 16252
+     },
+     "trial": "context-normalized-args__HKvQUUx",
+     "verifier": "f2p 39/39  p2p 2435/2435  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0336,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 1412818,
+      "input": 1462648,
+      "output": 26430
+     },
+     "trial": "context-normalized-args__d22JALR",
+     "verifier": "f2p 39/39  p2p 2435/2435  reward 1.0"
+    }
+   ]
+  },
+  "claude-code:claude-sonnet-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.2049,
+   "infra_retries": [],
+   "key": "47ef4f1bce5a8573d25ace0a",
+   "label": "calibrate:context-normalized-args:claude-code:claude-sonnet-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-sonnet-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "context-normalized-args",
+   "task_hash": "10cd8058d7111d881570",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.063,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 103496,
+      "input": 110165,
+      "output": 3598
+     },
+     "trial": "context-normalized-args__JGGma5d",
+     "verifier": "f2p 39/39  p2p 2435/2435  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0741,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 98121,
+      "input": 109624,
+      "output": 3557
+     },
+     "trial": "context-normalized-args__UQDh3Ja",
+     "verifier": "f2p 39/39  p2p 2435/2435  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0678,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 104081,
+      "input": 111226,
+      "output": 3954
+     },
+     "trial": "context-normalized-args__XQsMQAq",
+     "verifier": "f2p 39/39  p2p 2435/2435  reward 1.0"
+    }
+   ]
+  }
+ },
+ "envvar-in-errors": {
+  "claude-code:claude-haiku-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.0558,
+   "infra_retries": [],
+   "key": "f469847439bc50d3615c30d7",
+   "label": "calibrate:envvar-in-errors:claude-code:claude-haiku-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-haiku-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "envvar-in-errors",
+   "task_hash": "87728d18673fd6da4581",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.0146,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 360422,
+      "input": 388108,
+      "output": 14972
+     },
+     "trial": "envvar-in-errors__22RjRKT",
+     "verifier": "f2p 26/26  p2p 2437/2437  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0214,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 553682,
+      "input": 596392,
+      "output": 20973
+     },
+     "trial": "envvar-in-errors__CkYT6xC",
+     "verifier": "f2p 26/26  p2p 2437/2437  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0198,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 621859,
+      "input": 653845,
+      "output": 19218
+     },
+     "trial": "envvar-in-errors__GPJR4EY",
+     "verifier": "f2p 26/26  p2p 2437/2437  reward 1.0"
+    }
+   ]
+  },
+  "claude-code:claude-sonnet-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.3011,
+   "infra_retries": [
+    {
+     "error": "{'exception_type': 'NetworkConnectionError', 'exception_message': 'Command failed (exit 1): set -euo pipefail; if command -v apk &> /dev/null; then  npm install",
+     "trial": "envvar-in-errors__MCkkoyv"
+    }
+   ],
+   "key": "4db77bfa96de84d8233f9ec7",
+   "label": "calibrate:envvar-in-errors:claude-code:claude-sonnet-5-5",
+   "mean_reward": 0.987,
+   "model": "claude-sonnet-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 0.667,
+   "task": "envvar-in-errors",
+   "task_hash": "87728d18673fd6da4581",
+   "triage": {
+    "reasoning": "The request says explicitly that `MissingParameter` is unchanged and gets no suffix. The failing test expects the message ending in `'--port'.` but the agent's output added `(from env var 'APP_PORT')`. The suffix was applied to a MissingParameter (a BadParameter subclass, probably triggered by an empty or required value from the env), which the edge case table forbids. The behaviour is stated clearly, so the agent's failure to exclude MissingParameter is a fair failure.",
+    "verdict": "fair_failure"
+   },
+   "trials": [
+    {
+     "cost_usd": 0.125,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 192183,
+      "input": 211306,
+      "output": 5803
+     },
+     "trial": "envvar-in-errors__kg4BnHq",
+     "verifier": "f2p 26/26  p2p 2437/2437  reward 1.0"
+    },
+    {
+     "cost_usd": 0.1033,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 128681,
+      "input": 140408,
+      "output": 6108
+     },
+     "trial": "envvar-in-errors__mjXVJg3",
+     "verifier": "f2p 26/26  p2p 2437/2437  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0728,
+     "error": "",
+     "failing": [
+      "tests/test_envvar_in_errors.py::test_missing_parameter_from_env_value_unchanged"
+     ],
+     "reward": 0.9615384615384616,
+     "tokens": {
+      "cache": 112208,
+      "input": 121840,
+      "output": 3749
+     },
+     "trial": "envvar-in-errors__Vwv5UeY",
+     "verifier": "f2p 25/26  p2p 2437/2437  reward 0.9615384615384616"
+    }
+   ]
+  }
+ },
+ "no-color-force-color-env": {
+  "claude-code:claude-haiku-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.0196,
+   "infra_retries": [
+    {
+     "error": "{'exception_type': 'NetworkConnectionError', 'exception_message': 'Command failed (exit 1): set -euo pipefail; if command -v apk &> /dev/null; then  npm install",
+     "trial": "no-color-force-color-env__a7rzY37"
+    }
+   ],
+   "key": "640e54e305d552c294a98c0a",
+   "label": "calibrate:no-color-force-color-env:claude-code:claude-haiku-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-haiku-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "no-color-force-color-env",
+   "task_hash": "4581d07ac9b26efbbe44",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.0064,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 184027,
+      "input": 199167,
+      "output": 5244
+     },
+     "trial": "no-color-force-color-env__4CMbnQ5",
+     "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0068,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 186063,
+      "input": 204200,
+      "output": 5289
+     },
+     "trial": "no-color-force-color-env__uPMebtb",
+     "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0064,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 239433,
+      "input": 249597,
+      "output": 5467
+     },
+     "trial": "no-color-force-color-env__QTdvMGb",
+     "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+    }
+   ]
+  },
+  "claude-code:claude-sonnet-5-5": {
+   "agent": "claude-code",
+   "cost_usd": 0.1135,
+   "infra_retries": [],
+   "key": "c0bd42daab10ca98bb026947",
+   "label": "calibrate:no-color-force-color-env:claude-code:claude-sonnet-5-5",
+   "mean_reward": 1.0,
+   "model": "claude-sonnet-5-5",
+   "n_infra_errors": 0,
+   "n_scored": 3,
+   "n_trials": 3,
+   "pass_at_1": 1.0,
+   "task": "no-color-force-color-env",
+   "task_hash": "4581d07ac9b26efbbe44",
+   "triage": null,
+   "trials": [
+    {
+     "cost_usd": 0.0407,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 70299,
+      "input": 78995,
+      "output": 1196
+     },
+     "trial": "no-color-force-color-env__ARDpVLY",
+     "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0415,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 70079,
+      "input": 78776,
+      "output": 1277
+     },
+     "trial": "no-color-force-color-env__o2RJMkJ",
+     "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+    },
+    {
+     "cost_usd": 0.0313,
+     "error": "",
+     "failing": [],
+     "reward": 1.0,
+     "tokens": {
+      "cache": 96243,
+      "input": 98674,
+      "output": 1557
+     },
+     "trial": "no-color-force-color-env__q5rXBNi",
+     "verifier": "f2p 21/21  p2p 2455/2455  reward 1.0"
+    }
+   ]
+  }
+ }
+}

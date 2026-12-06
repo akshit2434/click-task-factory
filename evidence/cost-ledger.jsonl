@@ -154,3 +154,8 @@
 {"cost_usd": 0.02099, "kind": "llm", "label": "judge-sonnet:async-command-callbacks:r2", "model": "claude-sonnet-5-5", "usage": {"cache_read": 0, "cache_write": 0, "input": 6719, "output": 755}}
 {"cost_usd": 0.2412, "kind": "calibration", "label": "calibrate:choice-callable-choices:claude-code:claude-sonnet-5-5", "model": "claude-sonnet-5-5"}
 {"cost_usd": 0.0196, "kind": "calibration", "label": "calibrate:no-color-force-color-env:claude-code:claude-haiku-5-5", "model": "claude-haiku-5-5"}
+{"cost_usd": 0.0668, "kind": "calibration", "label": "calibrate:context-normalized-args:claude-code:claude-haiku-5-5", "model": "claude-haiku-5-5"}
+{"cost_usd": 0.1135, "kind": "calibration", "label": "calibrate:no-color-force-color-env:claude-code:claude-sonnet-5-5", "model": "claude-sonnet-5-5"}
+{"cost_usd": 0.2049, "kind": "calibration", "label": "calibrate:context-normalized-args:claude-code:claude-sonnet-5-5", "model": "claude-sonnet-5-5"}
+{"cost_usd": 0.00594, "kind": "llm", "label": "triage2:async-command-callbacks:claude-sonnet-5-5", "model": "claude-sonnet-5-5", "usage": {"cache_read": 0, "cache_write": 0, "input": 2142, "output": 166}}
+{"cost_usd": 0.00613, "kind": "llm", "label": "triage2:envvar-in-errors:claude-sonnet-5-5", "model": "claude-sonnet-5-5", "usage": {"cache_read": 0, "cache_write": 0, "input": 2166, "output": 180}}

@@ -34,7 +34,9 @@ Mutation 18/19. Breakers caught 4/4.</p>
 <table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
 <tr><td>cache-callable-result</td><td>R2</td><td>get_choices caches the first result of the callable on the instance and returns it on later calls instead of calling the function again.</td><td class="ok">True</td></tr><tr><td>metavar-calls-func-without-ctx</td><td>R7</td><td>get_metavar no longer returns None early for callable choices when ctx is None, so it calls the function with None.</td><td class="ok">True</td></tr><tr><td>plural-count-off-by-one</td><td>R4</td><td>The invalid choice message passes the computed count plus one to ngettext, so a single computed choice uses the plural &#39;is not one of&#39; wording.</td><td class="ok">True</td></tr><tr><td>enum-class-treated-as-callable</td><td>R9</td><td>Any callable, including an Enum class, is stored as a choices function instead of being converted to a static tuple.</td><td class="ok">True</td></tr></table>
 
-
+<h2>Agent runs</h2>
+<table><tr><th>Agent</th><th>pass@1</th><th>mean reward</th><th>trials (reward)</th><th>cost USD</th><th>Failure triage</th></tr>
+<tr><td>claude-code:claude-haiku-5-5</td><td>1.0</td><td>1.0</td><td>1.0 1.0 1.0 </td><td>0.0325</td><td></td></tr><tr><td>claude-code:claude-sonnet-5-5</td><td>1.0</td><td>1.0</td><td>1.0 1.0 1.0 </td><td>0.2412</td><td></td></tr></table>
 
 <h2>Spec (instruction.md)</h2><pre>In click 8.5.1, `click.Choice` only takes a fixed sequence, built when the command is defined. My valid values depend on runtime state (a config loaded into `ctx.obj`, or an earlier option), so I need `Choice` to compute its list when it is used.
 

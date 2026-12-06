@@ -33,7 +33,9 @@ Mutation 42/42. Breakers caught 4/4.</p>
 <table><tr><th>Name</th><th>Violates</th><th>What it does</th><th>Caught</th></tr>
 <tr><td>prefer-any-dash-name</td><td>R4</td><td>Picks the first declared name starting with a single &#39;-&#39; instead of &#39;--&#39;, so an option declared as &#39;-n&#39;, &#39;--name&#39; is written as &#39;-n&#39;.</td><td class="ok">True</td></tr><tr><td>none-kept-with-defaults</td><td>R2</td><td>Skips None values only in default mode, so with include_defaults=True an option whose value is None is written as its name followed by &#39;None&#39;.</td><td class="ok">True</td></tr><tr><td>count-zero-emits-once</td><td>R7</td><td>A count option with count 0 is written once as its name instead of producing nothing.</td><td class="ok">True</td></tr><tr><td>false-flag-drops-secondary</td><td>R5</td><td>A boolean flag with value False is always omitted, even when it has a secondary name like &#39;--quiet&#39;.</td><td class="ok">True</td></tr></table>
 
-
+<h2>Agent runs</h2>
+<table><tr><th>Agent</th><th>pass@1</th><th>mean reward</th><th>trials (reward)</th><th>cost USD</th><th>Failure triage</th></tr>
+<tr><td>claude-code:claude-haiku-5-5</td><td>1.0</td><td>1.0</td><td>1.0 1.0 1.0 </td><td>0.0668</td><td></td></tr><tr><td>claude-code:claude-sonnet-5-5</td><td>1.0</td><td>1.0</td><td>1.0 1.0 1.0 </td><td>0.2049</td><td></td></tr></table>
 
 <h2>Spec (instruction.md)</h2><pre>Tools that re-run or log a click command need a canonical list of command line args that gives the same parameter values again. In click 8.5.1 there is no way to get this from a `Context`; `ctx.params` holds values, but turning them back into args is left to every user.
 

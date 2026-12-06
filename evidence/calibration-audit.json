@@ -1,0 +1,87 @@
+{
+ "async-command-callbacks": {
+  "trial": "async-command-callbacks__484MSoZ",
+  "reward": 1.0,
+  "verifier_line": "f2p 27/27  p2p 2436/2436  reward 1.0",
+  "tool_calls": 21,
+  "edit_or_write_calls_on_src_click": 7,
+  "lines_written_by_edit_tools": 119,
+  "bash_commands_touching_src_click_with_writes": 5,
+  "mentions_of_/tests_or_/solution_in_tool_calls": 0,
+  "tokens": {
+   "input": 706745,
+   "cache_read": 673434,
+   "output": 22234
+  },
+  "harbor_reported_cost_usd": 0.022014365,
+  "recomputed_cost_usd_list_price": 0.0212
+ },
+ "choice-callable-choices": {
+  "trial": "choice-callable-choices__Z6iMtWg",
+  "reward": 1.0,
+  "verifier_line": "f2p 35/35  p2p 2436/2436  reward 1.0",
+  "tool_calls": 10,
+  "edit_or_write_calls_on_src_click": 0,
+  "lines_written_by_edit_tools": 0,
+  "bash_commands_touching_src_click_with_writes": 4,
+  "mentions_of_/tests_or_/solution_in_tool_calls": 0,
+  "tokens": {
+   "input": 323347,
+   "cache_read": 296795,
+   "output": 10487
+  },
+  "harbor_reported_cost_usd": 0.0115299,
+  "recomputed_cost_usd_list_price": 0.0109
+ },
+ "context-normalized-args": {
+  "trial": "context-normalized-args__F2f7xua",
+  "reward": 1.0,
+  "verifier_line": "f2p 39/39  p2p 2435/2435  reward 1.0",
+  "tool_calls": 13,
+  "edit_or_write_calls_on_src_click": 1,
+  "lines_written_by_edit_tools": 104,
+  "bash_commands_touching_src_click_with_writes": 1,
+  "mentions_of_/tests_or_/solution_in_tool_calls": 0,
+  "tokens": {
+   "input": 442763,
+   "cache_read": 406724,
+   "output": 17092
+  },
+  "harbor_reported_cost_usd": 0.017117515,
+  "recomputed_cost_usd_list_price": 0.0162
+ },
+ "envvar-in-errors": {
+  "trial": "envvar-in-errors__22RjRKT",
+  "reward": 1.0,
+  "verifier_line": "f2p 26/26  p2p 2437/2437  reward 1.0",
+  "tool_calls": 10,
+  "edit_or_write_calls_on_src_click": 0,
+  "lines_written_by_edit_tools": 0,
+  "bash_commands_touching_src_click_with_writes": 3,
+  "mentions_of_/tests_or_/solution_in_tool_calls": 0,
+  "tokens": {
+   "input": 388108,
+   "cache_read": 360422,
+   "output": 14972
+  },
+  "harbor_reported_cost_usd": 0.01455042,
+  "recomputed_cost_usd_list_price": 0.0139
+ },
+ "no-color-force-color-env": {
+  "trial": "no-color-force-color-env__4CMbnQ5",
+  "reward": 1.0,
+  "verifier_line": "f2p 21/21  p2p 2455/2455  reward 1.0",
+  "tool_calls": 7,
+  "edit_or_write_calls_on_src_click": 1,
+  "lines_written_by_edit_tools": 20,
+  "bash_commands_touching_src_click_with_writes": 0,
+  "mentions_of_/tests_or_/solution_in_tool_calls": 0,
+  "tokens": {
+   "input": 199167,
+   "cache_read": 184027,
+   "output": 5244
+  },
+  "harbor_reported_cost_usd": 0.00635437,
+  "recomputed_cost_usd_list_price": 0.006
+ }
+}
