@@ -57,9 +57,10 @@ def read_job(job_dir: Path) -> list[Trial]:
         if so.exists():
             log = so.read_text()[-500:]
         report: dict[str, str] = {}
-        rp = t / "verifier" / "report.json"
-        if rp.exists():
-            report = json.loads(rp.read_text())
+        for name in ("report.json", "report-existing.json", "report-feature.json"):
+            rp = t / "verifier" / name
+            if rp.exists():
+                report.update(json.loads(rp.read_text()))
         trials.append(Trial(t.name, reward, err, log, report))
     return trials
 

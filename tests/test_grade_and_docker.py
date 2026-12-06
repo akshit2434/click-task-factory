@@ -37,3 +37,10 @@ def test_container_script_applies_patch_only_when_asked():
     assert "git apply /solution/solution.patch" in with_patch
     assert "git apply" not in without
     assert "cp /tests/test_x.py tests/test_x.py" in with_patch
+
+
+def test_feature_tests_run_in_their_own_process_with_the_suite():
+    s = pytest_script("test_x.py", True, "tests")
+    assert "--ignore=tests/test_x.py" in s and s.count("pytest -p harbor_report") == 2
+    single = pytest_script("test_x.py", False, "tests/test_x.py")
+    assert single.count("pytest -p harbor_report") == 1

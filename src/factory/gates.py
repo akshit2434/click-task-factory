@@ -150,10 +150,10 @@ def gate_harbor(ctx: Ctx, st: State, repeats: int, tag: str) -> Gate:
     for agent, job in (("nop", nop), ("oracle", ora)):
         for i, t in enumerate(job.trials):
             body = f"agent: {agent}\ntrial: {i + 1}\nreward: {t.reward}\nverifier: {t.verifier_log.strip()}\n"
-            pl = job.job_dir / t.name / "verifier" / "pytest.log" if job.job_dir else None
-            if pl and pl.exists():
-                txt = pl.read_text(errors="replace")
-                body += "\n--- end of pytest.log ---\n" + txt[-2500:]
+            vd = job.job_dir / t.name / "verifier" if job.job_dir else None
+            for name in ("pytest-feature.log", "pytest-existing.log"):
+                if vd and (vd / name).exists():
+                    body += f"\n--- end of {name} ---\n" + (vd / name).read_text(errors="replace")[-1500:]
             (logs / f"{agent}-{i + 1}.log").write_text(body)
     data = {"nop_rewards": nop.rewards, "oracle_rewards": ora.rewards, "k": repeats,
             "nop_errors": [t.error for t in nop.trials if t.error],

@@ -36,18 +36,36 @@ def parse_report(stdout: str) -> dict[str, str]:
 
 
 def pytest_script(feature_file: str | None, patch: bool, targets: str = "tests") -> str:
-    """Shell run inside the container; prints the report between markers."""
+    """Shell run inside the container; prints the report between markers.
+
+    Mirrors tests/test.sh: when the feature file runs together with the whole suite, the two
+    run in separate pytest processes and their reports are merged.
+    """
     parts = ["cd /app"]
     if patch:
         parts.append("git apply /solution/solution.patch || { echo PATCH-FAILED; exit 3; }")
     if feature_file:
         parts.append(f"cp /tests/{feature_file} tests/{feature_file}")
-    parts += [
-        "export HARBOR_REPORT=/tmp/report.json PYTHONPATH=/tests PYTHONDONTWRITEBYTECODE=1",
-        f"pytest -p harbor_report -p no:cacheprovider -q --tb=short {targets} > /tmp/pytest.log 2>&1",
-        "tail -c 9000 /tmp/pytest.log",
-        f"echo {MARK_A}; cat /tmp/report.json 2>/dev/null; echo; echo {MARK_B}",
-    ]
+    base = "pytest -p harbor_report -p no:cacheprovider -q --tb=short"
+    parts.append("export PYTHONPATH=/tests PYTHONDONTWRITEBYTECODE=1")
+    if feature_file and targets == "tests":
+        merge = (
+            "python - <<'PY'\nimport json\nd = {}\nfor f in ('/tmp/r1.json', '/tmp/r2.json'):\n"
+            "    try:\n        d.update(json.load(open(f)))\n    except (OSError, ValueError):\n"
+            "        pass\njson.dump(d, open('/tmp/report.json', 'w'))\nPY"
+        )
+        parts += [
+            f"HARBOR_REPORT=/tmp/r1.json {base} tests --ignore=tests/{feature_file} > /tmp/p1.log 2>&1",
+            f"HARBOR_REPORT=/tmp/r2.json {base} tests/{feature_file} > /tmp/p2.log 2>&1",
+            merge,
+            "tail -c 4000 /tmp/p1.log; tail -c 6000 /tmp/p2.log",
+        ]
+    else:
+        parts += [
+            f"HARBOR_REPORT=/tmp/report.json {base} {targets} > /tmp/pytest.log 2>&1",
+            "tail -c 9000 /tmp/pytest.log",
+        ]
+    parts.append(f"echo {MARK_A}; cat /tmp/report.json 2>/dev/null; echo; echo {MARK_B}")
     return "\n".join(parts)
 
 
