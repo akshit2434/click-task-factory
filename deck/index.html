@@ -1,0 +1,188 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Langचेन: click task factory</title>
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter","Noto Sans","DejaVu Sans",sans-serif;color:#1b2430;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:1280px;height:720px;padding:56px 72px 48px;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+.s:after{content:"Langचेन  ·  Innodata AI Hackathon 2026  ·  Track 1: Coding Task Factory";position:absolute;left:72px;bottom:22px;font-size:13px;color:#8a94a3}
+.n{position:absolute;right:72px;bottom:22px;font-size:13px;color:#8a94a3}
+h1{font-size:40px;margin:0 0 6px;letter-spacing:-.5px}
+h2{font-size:32px;margin:0 0 22px;letter-spacing:-.3px}
+h2 small{display:block;font-size:15px;font-weight:500;color:#5b6676;margin-top:6px;letter-spacing:0}
+.k{color:#1f6feb}
+p,li{font-size:19px;line-height:1.5}
+ul{margin:0;padding-left:22px} li{margin-bottom:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.box{border:1px solid #d6dde6;border-radius:10px;padding:18px 22px;background:#f7f9fb}
+.box h3{margin:0 0 8px;font-size:19px;color:#1f6feb}
+.box p,.box li{font-size:16.5px;margin:0 0 6px}
+.mono{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace}
+.muted{color:#6b7685}
+.title{background:#0f1b2d;color:#fff}
+.title:after{color:#7f8da3}
+.title h1{font-size:64px;margin-top:120px}
+.title .sub{font-size:26px;color:#a9c4ec;margin-top:6px}
+.meta{margin-top:70px;display:grid;grid-template-columns:220px 1fr;row-gap:12px;font-size:21px}
+.meta div:nth-child(odd){color:#7f8da3}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat{border:1px solid #d6dde6;border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-size:34px;color:#1f6feb}
+.stat span{font-size:14.5px;color:#4a5564}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{background:#eef2f7;text-align:left;padding:8px 9px;font-weight:600;border-bottom:1px solid #cfd7e2}
+td{padding:7px 9px;border-bottom:1px solid #e4e9ef;vertical-align:top}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:#137333;font-weight:600}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:18px 0 8px}
+.fb{border:2px solid #1f6feb;border-radius:9px;padding:10px 10px;font-size:15px;text-align:center;background:#f2f7ff;min-width:96px}
+.fb b{display:block;font-size:16px}
+.fb.g{border-color:#137333;background:#effaf2}
+.fb.o{border-color:#b35c00;background:#fff6ec}
+.ar{font-size:22px;color:#8a94a3}
+.loop{border:2px dashed #b35c00;border-radius:12px;padding:12px 10px 8px;display:flex;align-items:center;gap:8px;position:relative}
+.loop:before{content:"repeat up to 3 times per task: failure routed to the stage that caused it";position:absolute;top:-12px;left:14px;background:#fff;padding:0 6px;font-size:13px;color:#b35c00}
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.st{border:1px solid #c5d3e6;border-left:5px solid #1f6feb;border-radius:8px;padding:10px 12px;background:#f7f9fb;height:112px}
+.sn{font-weight:700;font-size:17px}.sf{font-family:"DejaVu Sans Mono",monospace;font-size:12.5px;color:#1f6feb;margin:4px 0}.sm{font-size:13.5px;color:#3d4756}
+.io{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.io .box{padding:12px 16px}.io .box p{font-size:14.5px}
+.frow{display:grid;grid-template-columns:220px 1fr 40px;align-items:center;gap:10px;margin:7px 0}
+.flab{font-size:16px}.fbar{height:24px;background:#1f6feb;border-radius:4px}.fval{font-weight:700;font-size:17px}
+img.shot{width:100%;border:1px solid #cfd7e2;border-radius:8px}
+</style></head><body>
+
+<section class="s title"><h1>click task factory</h1>
+<div class="sub">An automated pipeline that turns a real open-source repo into validated Harbor coding tasks</div>
+<div class="meta"><div>Team name</div><div>Langचेन</div><div>Problem statement</div><div>Track 1: Coding Task Factory</div>
+<div>Team leader</div><div>Nitya Arora</div><div>Member</div><div>Akshit Kumar Singh</div>
+<div>Target repo</div><div>pallets/click 8.5.1 <span class="mono" style="font-size:16px;color:#a9c4ec">cf19179e8e2f</span></div></div></section>
+
+<section class="s"><h2>Brief about the idea</h2>
+<div class="cols"><div>
+<p>AI coding agents need fresh, realistic tasks to be measured on. Writing them by hand is slow, and public benchmarks leak into training data.</p>
+<p>Our factory reads <b>pallets/click</b> at a fixed release and produces <b>feature-development tasks</b>: an issue-style request, a reference patch, hidden tests and a Docker environment, packaged for <b>Harbor 0.25</b>.</p>
+<p>A task is kept only if real test runs prove it is fair and strict. Models write; Docker and Harbor decide.</p></div>
+<div class="box"><h3>One task package</h3><ul class="mono" style="font-size:15px;list-style:none;padding:0">
+<li>instruction.md &nbsp;<span class="muted">issue-style feature request</span></li>
+<li>task.toml &nbsp;<span class="muted">base_commit (40 chars), limits</span></li>
+<li>environment/Dockerfile &nbsp;<span class="muted">click at base commit</span></li>
+<li>solution/ &nbsp;<span class="muted">reference patch</span></li>
+<li>tests/ &nbsp;<span class="muted">feature tests, fail_to_pass.json, pass_to_pass.json, test.sh</span></li></ul>
+<p style="margin-top:12px">Rule: untouched repo (nop) scores <b>0.0</b>, reference patch (oracle) scores <b>1.0</b>.</p></div></div></section>
+
+<section class="s"><h2>Opportunity</h2>
+<div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:20px">
+<div class="box"><h3>How it differs</h3><ul>
+<li>Every task is checked by execution, not by a model's opinion</li>
+<li>Tests are written from the spec only, never from the patch</li>
+<li>Mutation testing and "breaker" patches prove the tests reject wrong code</li>
+<li>A second, independent solution proves the tests accept other correct code</li></ul></div>
+<div class="box"><h3>How it solves the problem</h3><ul>
+<li>Ideas come from real click issues and a seed list, then filtered against click main so the feature does not exist upstream</li>
+<li>A diversity grid picks tasks from different areas of the library</li>
+<li>Failures are routed back to the stage that caused them and repaired automatically</li></ul></div>
+<div class="box"><h3>USP</h3><ul>
+<li>Fully reproducible: every model call is cached, so judges re-run the whole pipeline with no API key and no cost</li>
+<li>Every task ships with a card of evidence and an HTML report</li>
+<li>Zero manual fixes in the accepted tasks</li></ul></div></div></section>
+
+<section class="s"><h2>Features</h2>
+<div class="cols"><ul>
+<li><b>Grounded ideation</b>: 30 candidate features from a snapshot of real click issues</li>
+<li><b>Upstream check</b>: drops ideas already in click main</li>
+<li><b>Diversity selection</b>: categories, API areas and difficulty levers</li>
+<li><b>Spec writer</b>: issue-style instruction and atomic requirements</li>
+<li><b>Reference patch</b> by Claude Code in a one-commit checkout, with docs and changelog</li>
+<li><b>Hidden tests</b> plus stable pass-to-pass list from 3 suite runs</li></ul>
+<ul>
+<li><b>Validation gates</b>: Harbor lint, nop x3, oracle x3, name and leak checks</li>
+<li><b>Changed-line mutation testing</b> with model triage of survivors</li>
+<li><b>Breakers</b>: wrong patches that each break one requirement</li>
+<li><b>Second solution</b> and two spec/test alignment judges</li>
+<li><b>Repair loop</b> with an adjudicator, at most 3 repairs</li>
+<li><b>Replay cache, cost ledger, task cards, HTML report</b>; <span class="mono">make verify</span>, <span class="mono">make demo</span></li></ul></div></section>
+
+<section class="s"><h2>Process flow<small>One command: <span class="mono">uv run factory run</span>. Each candidate goes through the build loop; only tasks that pass every gate are packaged.</small></h2>
+<div class="flow"><div class="fb"><b>prepare</b>base image,<br>suite x3</div><div class="ar">&rarr;</div>
+<div class="fb"><b>ideate</b>30 ideas</div><div class="ar">&rarr;</div>
+<div class="fb"><b>select</b>rules, upstream,<br>diversity</div><div class="ar">&rarr;</div>
+<div class="loop"><div class="fb"><b>spec</b></div><div class="ar">&rarr;</div><div class="fb"><b>patch</b>Claude Code</div><div class="ar">&rarr;</div><div class="fb"><b>tests</b>from spec</div><div class="ar">&rarr;</div><div class="fb o"><b>validate</b>gates</div></div>
+<div class="ar">&rarr;</div><div class="fb g"><b>calibrate</b><br>package</div></div>
+<div class="cols" style="margin-top:26px;grid-template-columns:1.2fr 1fr">
+<div class="box"><h3>Validation gates (all must pass)</h3><ol style="margin:0;padding-left:20px">
+<li>Feature tests fail before the patch, pass after it</li><li>Existing tests stay green (stable pass-to-pass)</li>
+<li>Harbor lint; nop = 0.0 and oracle = 1.0, 3 runs each</li><li>Name and leak checks on instruction and tests</li>
+<li>Mutation of changed lines; survivors triaged</li><li>Every breaker caught by a feature test</li><li>Second independent solution scores 1.0</li></ol></div>
+<div class="box"><h3>Repair</h3><p>A failing feature test goes to an Opus adjudicator that reads spec, output, tests and patch and blames the test, the patch or the spec. That stage is redone. Infrastructure errors are retried and not counted.</p>
+<h3 style="margin-top:12px">Output</h3><p class="mono" style="font-size:14px">tasks/&lt;id&gt;/ &nbsp;cards/&lt;id&gt;.json &nbsp;evidence/ &nbsp;report/index.html</p></div></div></section>
+
+<section class="s"><h2>Architecture<small>Python package <span class="mono">src/factory/</span>. Each box is a real stage and file.</small></h2>
+<div class="arch"><div class=st><div class=sn>prepare</div><div class=sf>prepare.py</div><div class=sm>Docker: base image, suite x3, API index</div></div><div class=st><div class=sn>ideate</div><div class=sf>ideate.py</div><div class=sm>Opus 5.5: 30 ideas from issues + seeds</div></div><div class=st><div class=sn>select</div><div class=sf>select.py</div><div class=sm>Rules, Haiku upstream check, diversity grid</div></div><div class=st><div class=sn>spec</div><div class=sf>spec.py</div><div class=sm>Opus 5.5: instruction.md, requirements</div></div><div class=st><div class=sn>reference patch</div><div class=sf>agent.py</div><div class=sm>Claude Code: Sonnet 5.5, Opus on retry</div></div><div class=st><div class=sn>tests</div><div class=sf>spec.py</div><div class=sm>Opus 5.5: hidden tests from spec only</div></div><div class=st><div class=sn>validate</div><div class=sf>gates.py, mutate.py, checks.py, harbor_run.py</div><div class=sm>Docker + Harbor gates, judges</div></div><div class=st><div class=sn>repair</div><div class=sf>build.py</div><div class=sm>Opus adjudicator, max 3 per task</div></div><div class=st><div class=sn>calibrate</div><div class=sf>calibrate.py</div><div class=sm>Harbor claude-code: Haiku, Sonnet</div></div><div class=st><div class=sn>package, report</div><div class=sf>report.py, publish.py</div><div class=sm>tasks/, cards/, evidence/, report/</div></div></div>
+<div class="io">
+<div class="box"><h3>Inputs</h3><p>pallets/click @ 8.5.1, <span class="mono">data/issues-snapshot.json</span>, <span class="mono">data/seeds.json</span>, <span class="mono">data/upstream-main.txt.gz</span></p></div>
+<div class="box"><h3>Shared services</h3><p><span class="mono">replay/</span> cache keyed by request hash (models, Claude Code runs, calibration); <span class="mono">evidence/cost-ledger.jsonl</span>; Docker; Harbor 0.25.0</p></div>
+<div class="box"><h3>Outputs</h3><p><span class="mono">tasks/</span> Harbor packages, <span class="mono">cards/</span> per-task evidence, <span class="mono">evidence/run.json</span>, <span class="mono">report/</span> HTML</p></div></div></section>
+
+<section class="s"><h2>Results: the 5 tasks<small>From <span class="mono">cards/*.json</span>. Mutation = killed/total mutants on changed lines. F2P/P2P = fail-to-pass / pass-to-pass tests. Agent pass rates: calibration run not finished at deck time; shown as pending.</small></h2>
+<table><tr><th>Task</th><th>Category</th><th>nop</th><th>oracle</th><th>F2P / P2P</th><th>Mutation</th><th>Breakers</th><th>2nd solution</th><th>Agent pass</th><th>Cost USD</th></tr><tr><td><b>async-command-callbacks</b><br><span class=muted>Run coroutine function callbacks with asyncio</span></td><td>decorators</td>
+<td class=num>0.0 x3</td><td class="num ok">1.0 x3</td>
+<td class=num>26 / 2436</td>
+<td class=num>22/23</td><td class=num>4/4</td>
+<td class=ok>passes</td><td><span class="muted">pending</span></td><td class=num>1.73</td></tr><tr><td><b>choice-callable-choices</b><br><span class=muted>Let Choice take a callable that returns the choices from the context</span></td><td>parameter-types</td>
+<td class=num>0.0 x3</td><td class="num ok">1.0 x3</td>
+<td class=num>35 / 2436</td>
+<td class=num>18/19</td><td class=num>4/4</td>
+<td class=ok>passes</td><td><span class="muted">pending</span></td><td class=num>2.40</td></tr><tr><td><b>context-normalized-args</b><br><span class=muted>Return a normalized argument list that reproduces the params</span></td><td>introspection</td>
+<td class=num>0.0 x3</td><td class="num ok">1.0 x3</td>
+<td class=num>39 / 2435</td>
+<td class=num>42/42</td><td class=num>4/4</td>
+<td class=ok>passes</td><td><span class="muted">pending</span></td><td class=num>1.65</td></tr><tr><td><b>envvar-in-errors</b><br><span class=muted>Opt-in naming of the env var in invalid value errors</span></td><td>env-and-config</td>
+<td class=num>0.0 x3</td><td class="num ok">1.0 x3</td>
+<td class=num>27 / 2436</td>
+<td class=num>35/36</td><td class=num>4/4</td>
+<td class=ok>passes</td><td><span class="muted">pending</span></td><td class=num>1.78</td></tr><tr><td><b>no-color-force-color-env</b><br><span class=muted>Honour NO_COLOR and FORCE_COLOR environment variables</span></td><td>terminal-io</td>
+<td class=num>0.0 x3</td><td class="num ok">1.0 x3</td>
+<td class=num>21 / 2455</td>
+<td class=num>5/6</td><td class=num>3/3</td>
+<td class=ok>passes</td><td><span class="muted">pending</span></td><td class=num>0.58</td></tr></table></section>
+
+<section class="s"><h2>Results: funnel and validation totals</h2>
+<div class="stats"><div class="stat"><b>5 / 6</b><span>built candidates accepted; 1 dropped at the repair limit</span></div>
+<div class="stat"><b>122/126</b><span>mutants killed (96.8%)</span></div>
+<div class="stat"><b>19/19</b><span>breaker patches caught</span></div>
+<div class="stat"><b>5/5</b><span>second solutions score 1.0</span></div></div>
+<div class="cols" style="grid-template-columns:1.25fr 1fr"><div><h3 style="margin:0 0 8px;font-size:19px">Ideas in, tasks out</h3><div class=frow><div class=flab>Ideas generated</div><div class=fbar style="width:100%"></div><div class=fval>30</div></div><div class=frow><div class=flab>Pass rule filters</div><div class=fbar style="width:97%"></div><div class=fval>29</div></div><div class=frow><div class=flab>Shortlisted</div><div class=fbar style="width:47%"></div><div class=fval>14</div></div><div class=frow><div class=flab>Not already upstream</div><div class=fbar style="width:37%"></div><div class=fval>11</div></div><div class=frow><div class=flab>Chosen for diversity</div><div class=fbar style="width:23%"></div><div class=fval>7</div></div><div class=frow><div class=flab>Built</div><div class=fbar style="width:20%"></div><div class=fval>6</div></div><div class=frow><div class=flab>Accepted tasks</div><div class=fbar style="width:17%"></div><div class=fval>5</div></div></div>
+<div class="box"><h3>Also</h3><ul><li>nop 0.0 and oracle 1.0 on every task, 3 Harbor runs each</li><li>148 feature tests in total</li><li>5 automatic repairs in accepted tasks, 0 manual fixes</li><li>Failures and every repair are logged in <span class="mono">evidence/failures.json</span> and the report</li></ul></div></div></section>
+
+<section class="s"><h2>Results: the HTML report<small>Generated by <span class="mono">report.py</span> from committed files; per-task pages show spec, patch, tests and logs.</small></h2>
+<img class="shot" src="img/report.png" style="height:520px;object-fit:cover;object-position:top"></section>
+
+<section class="s"><h2>Technologies</h2>
+<div class="cols"><div class="box"><h3>Models (Anthropic API)</h3><table>
+<tr><td class="mono">claude-opus-5-5</td><td>ideas, specs, tests, breakers, adjudicator, judge A; Claude Code for hard or repaired patches</td></tr>
+<tr><td class="mono">claude-sonnet-5-5</td><td>Claude Code reference patch and second solution, judge B, failure triage, calibration agent</td></tr>
+<tr><td class="mono">claude-haiku-5-5</td><td>upstream check, mutant triage, calibration agent</td></tr></table></div>
+<div class="box"><h3>Tools</h3><ul>
+<li>Python 3.12, uv, Typer, Rich, Pydantic, Jinja2, Anthropic SDK</li>
+<li>Claude Code 2.1, headless</li><li>Harbor 0.25.0: task format, nop, oracle, lint, claude-code agent</li>
+<li>Docker (python:3.12-slim task images), git</li><li>pytest 8.4.1, ruff</li>
+<li>Own AST mutation tester (<span class="mono">mutate.py</span>), no external mutation library</li><li>No agent framework</li></ul></div></div></section>
+
+<section class="s"><h2>Estimated cost<small>Real API cost from <span class="mono">evidence/run.json</span> and the cost ledger. Budget was 60 USD (stop at 50).</small></h2>
+<div class="stats"><div class="stat"><b>$14.59</b><span>total API spend, all runs (ledger)</span></div>
+<div class="stat"><b>$8.13</b><span>cost of the 5 accepted tasks (cards)</span></div>
+<div class="stat"><b>$1.63</b><span>average per accepted task</span></div>
+<div class="stat"><b>$0</b><span>to re-run from the replay cache</span></div></div>
+<div class="cols"><div><h3 style="margin:0 0 8px;font-size:19px">Final run, by model (73 calls)</h3><table><tr><th>Model</th><th>Calls</th><th>USD</th></tr><tr><td>claude-haiku-5-5</td><td class=num>21</td><td class=num>0.00</td></tr><tr><td>claude-opus-5-5</td><td class=num>43</td><td class=num>7.54</td></tr><tr><td>claude-sonnet-5-5</td><td class=num>9</td><td class=num>0.25</td></tr></table>
+<p class="muted" style="font-size:14px">Build stage took about 58 minutes on one laptop.</p></div>
+<div class="box"><h3>Why it stays cheap</h3><ul><li>Opus only where a mistake is costly; Haiku for high-volume checks</li><li>Every response cached by request hash; reruns are free</li><li>Docker and Harbor do the grading, not paid model calls</li></ul></div></div></section>
+
+<section class="s"><h2>What's next</h2>
+<div class="cols"><ul>
+<li>Run more candidates per batch to reach tens of tasks per release</li>
+<li>Point the factory at the other allowed repos (zod, jsoncpp) through the same stage interfaces</li>
+<li>Larger agent calibration: more trials and more agents, to place each task on a difficulty curve</li>
+<li>Harbor "separate" verifier mode once artifact collection fits the flow</li></ul>
+<div class="box"><h3>Try it</h3><p class="mono" style="font-size:15px">make doctor<br>make verify &nbsp;<span class="muted"># nop 0.0, oracle 1.0 on 5 tasks</span><br>make demo &nbsp;&nbsp;&nbsp;<span class="muted"># full rerun from cache, no key</span></p>
+<p style="margin-top:12px">github.com/akshit2434/click-task-factory</p></div></div></section>
+</body></html>
