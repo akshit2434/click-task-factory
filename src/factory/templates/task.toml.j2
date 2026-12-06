@@ -1,0 +1,23 @@
+schema_version = "1.4"
+
+[task]
+name = "click-task-factory/{{ slug }}"
+description = {{ description | tojson }}
+
+[metadata]
+repo = "https://github.com/pallets/click"
+base_commit = "{{ base_commit }}"
+base_tag = "{{ base_tag }}"
+license = "BSD-3-Clause"
+category = "{{ category }}"
+difficulty_levers = {{ levers | tojson }}
+source = "click-task-factory"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0

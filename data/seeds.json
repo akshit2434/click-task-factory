@@ -1,0 +1,32 @@
+{
+ "note": "Seed features from real click demand, checked absent on click main on 2026-12-06. Source: docs/inspiration.md and research notes. Used to ground ideation; the pipeline also invents its own candidates.",
+ "seeds": [
+  {"name": "Completion callbacks see earlier values", "issues": [2303, 2184, 1574], "text": "In a shell_complete callback, ctx.params holds the values typed before the cursor (today None)."},
+  {"name": "Context-aware Choice", "issues": [928], "text": "Choice accepts a callable taking ctx that returns the choices, for conversion and completion."},
+  {"name": "Styled ClickException", "issues": [944], "text": "ClickException.show() styles the Error: line when colour is on, plain otherwise."},
+  {"name": "Epilog without indentation", "issues": [2881], "text": "Opt-in flush-left epilog in help output."},
+  {"name": "Parameter source through ctx.invoke and forward", "issues": [2753], "text": "get_parameter_source reports a real source, not None, for values passed through ctx.invoke or ctx.forward."},
+  {"name": "Typed Context", "issues": [2493], "text": "Context is generic over obj."},
+  {"name": "NO_COLOR and FORCE_COLOR", "issues": [3022], "text": "Environment variables decide colour when it is not set explicitly."},
+  {"name": "usage in info dict", "issues": [], "text": "to_info_dict includes usage."},
+  {"name": "show_envvar in context_settings", "issues": [2313], "text": "Applies to every option, like show_default."},
+  {"name": "%(prog)s in help text", "issues": [2683], "text": "Help text substitutes the program name."},
+  {"name": "Completion test helper", "issues": [2917], "text": "click.testing returns completion candidates."}
+ ],
+ "rejected_or_addon": [
+  "mutually exclusive options", "option groups", "command aliases", "default subcommand", "config files",
+  "enum matching by value in Choice", "nargs=-1 options", "hidden or prompting arguments",
+  "path non-existence check", "progress-bar hiding", "rich help", "REPL", "JSON errors", "syslog",
+  "XDG paths", "env _FILE", "nushell completion", "callable epilog", "version_option parameters"
+ ],
+ "already_upstream": [
+  "did-you-mean for commands and options", "Path(executable=True)", "partial Path completion",
+  "PowerShell completion", "Argument(help=)", "custom_version_option", "ClickException show_color",
+  "custom invalid-choice message (get_invalid_choice_message)", "CliRunner.invoke(context_settings=)",
+  "help hyphen wrapping"
+ ],
+ "in_flight": [
+  "parser rewrite PR 3924 (negative numbers)", "dynamic parameters PR 2784", "PromptBuilder PR 2880",
+  "formatter system issue 561"
+ ]
+}

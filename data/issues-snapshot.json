@@ -1,0 +1,1331 @@
+{
+ "snapshot_date": "2026-12-06",
+ "repo": "pallets/click",
+ "note": "open issues plus the 100 most recently updated closed issues; bodies cut to 500 characters",
+ "issues": [
+  {
+   "number": 2033,
+   "state": "open",
+   "title": "[Feature] Basic `async` support",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 53,
+   "comments": 23,
+   "state_reason": null,
+   "created": "2021-08-04",
+   "body": "This is a resumption of #85 which was closed more than _7 years ago_ when `asyncio` was at a _completely_ different stage in the python ecosystem. The goal of this issue is basically to enable users to do the following:\n\n```python3\n@click.command()\nasync def cli():\n    await asyncio.sleep(1)\n    click.echo(\"Hello World\")\n\nif __name__ == \"__main__\":\n    cli()\n```\n\nCurrently a workaround is to wrap every such function with a decorator like the following:\n\n```python3\ndef make_sync(fu"
+  },
+  {
+   "number": 561,
+   "state": "open",
+   "title": "[Feature] Add Custom Formatter System",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 14,
+   "comments": 3,
+   "state_reason": null,
+   "created": "2016-04-15",
+   "body": "Right now there is just one way to format everything and it does not make everybody happy. Also it makes it hard for us to change it without potentially breaking things. So I propose the following:\n- add a context setting to override a formatter class\n- that formatter has attributes and methods to customize how things are emitted\n- we have two classes for this: a default formatter that we keep improving and a legacy formatter that is as it looked like in click 5 which is super stable if you need"
+  },
+  {
+   "number": 2303,
+   "state": "open",
+   "title": "Context different in `click.pass_context`  and `shell_complete`",
+   "labels": [
+    "shell completion"
+   ],
+   "plus_one": 14,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2022-06-03",
+   "body": "### Discussed in https://github.com/pallets/click/discussions/2302\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **amal-thundiyil** June  2, 2022</sup>\n\n## Description\n- The `click.core.Context` is different in `click.pass_context`  and `shell_complete`.\n- Related to [click (issue) #942](https://github.com/pallets/click/issues/942) and [click (discussion) #2170](https://github.com/pallets/click/discussions/2170)\n\n## Steps to reproduce\n1. Run `pip install .` in the folde"
+  },
+  {
+   "number": 2493,
+   "state": "open",
+   "title": "Make `click.Context` generic for `obj`",
+   "labels": [
+    "typing"
+   ],
+   "plus_one": 13,
+   "comments": 5,
+   "state_reason": null,
+   "created": "2023-04-16",
+   "body": "To add some type safety to the `obj` attribute of the `Context` class, I was thinking maybe it could be made generic with respect to `obj` attribute. It could then be used this way (with a `TypedDict` but it could be any user defined object):\n\n```python\nclass ContextObj(TypedDict):\n    attr: int\n\ndef subcommand(\n    ctx: click.Context[ContextObj],\n    ...\n) -> None:\n    reveal_type(ctx.obj[\"attr\"])  # Revealed type is \"int\"\n```\n\nThat might be a bit cumbersome, so I'd understand if t"
+  },
+  {
+   "number": 1428,
+   "state": "open",
+   "title": "allow checking for path non-existance",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 8,
+   "comments": 5,
+   "state_reason": null,
+   "created": "2019-11-21",
+   "body": "right now, using click.Path() allows a user to set the following params:\n`exists=True`: aborts if path does not exists\n`dir_okay=False`: aborts if path (exists and) is a dir\n`file_okay=False`: aborts if path (exists and) is a file\n(notice that for the each case, the opposite value will make the check to be simply skipped)\n\nHowever, I believe that in many times, the programmer will want to write a program that verifies that a given path does not exists, (e.g. for purpose of creating it with"
+  },
+  {
+   "number": 928,
+   "state": "open",
+   "title": "dynamic choice options",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 8,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2018-02-10",
+   "body": "We have [dynamic default values](http://click.pocoo.org/dev/options/#dynamic-defaults-for-prompts) via lambda, I'd see myself often hacking around what could be achieved with dynamic types, ideally with the context available to react upon already parsed options/arguments:\n\n```\n@click.group()\n@click.option('--foo')\ndef cmd(foo):\n    pass\n\n@cmd.command()\n@click.option('--bar')\n@click.option('--tag', type=lambda ctx: click.Choice(dynamic_list_depending_on_foo_and_bar))\n```\nWith the abov"
+  },
+  {
+   "number": 1997,
+   "state": "open",
+   "title": "Testing output is dependent on terminal width",
+   "labels": [
+    "test runner"
+   ],
+   "plus_one": 3,
+   "comments": 8,
+   "state_reason": null,
+   "created": "2021-07-07",
+   "body": "~After https://github.com/pallets/click/pull/1829~, while using \n```py\n        runner = CliRunner()\n        result = runner.invoke(...)\n```\n`result.output` contains the newline introduced by the wrappings due to auto detected terminal width. This is undesirable in test cases. As the docs says that these tools are made for testing only, IMO it would be better if the terminal width wrapping could be avoided in the output.\nFor now, I'm using `runner.invoke(terminal_width=1000, ...)` in my tes"
+  },
+  {
+   "number": 944,
+   "state": "open",
+   "title": "[Feature] Color support for Exceptions",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 3,
+   "comments": 6,
+   "state_reason": null,
+   "created": "2018-03-05",
+   "body": "Right now, the click module gives us the option of using colors only through click.echo and click.secho commands. I was thinking that if we can tweak the classes inside the exceptions.py file and use secho inside them in place of echo, then we can give the users an option of colorizing error/exception messages.\n\n "
+  },
+  {
+   "number": 2881,
+   "state": "open",
+   "title": "Allow epilog without indentation.",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 3,
+   "comments": 3,
+   "state_reason": null,
+   "created": "2025-04-09",
+   "body": "When adding an epilog to a group, the text appears to be indented under the commands list.\n\n```python\n@click.group(\n    context_settings={\"max_content_width\": 100, \"show_default\": True},\n    epilog=\"\"\"\\b\n    Example Usage:\n        # Run this stuff first\n        $ some-command\n        \n        # Then run this command\n        my-click-script go\n    \"\"\",\n)\ndef regression() -> None:\n    \"\"\"This is a tool with lots of commands.\"\"\"\n    pass\n```\n\n```txt\n$ regression --help\n\nUsage: regression [OPTIONS] "
+  },
+  {
+   "number": 531,
+   "state": "open",
+   "title": "customizable augment_usage_errors",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 3,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2016-03-07",
+   "body": "I was looking for a global and clean way to process exception raised inside the command callback. Something like [flask.errorhandler](http://flask.pocoo.org/docs/0.10/api/#flask.Flask.errorhandler).\n\nI read a lot of click code and actually it is not easy to customize because it is all built to be use with decorator.\n\nFinally I found `augment_usage_errors`, a contextmanager used to wrap the command callback.\nI think that will be nice to have a way to customize the exception handling and maybe `au"
+  },
+  {
+   "number": 680,
+   "state": "open",
+   "title": "Subcommand path from a top/root context",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 2,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2016-11-02",
+   "body": "I have a blocked issue https://github.com/platformio/platformio/issues/349 that depends on `ctx.args` option that was broken/removed? in Click 6 ( https://github.com/pallets/click/issues/473 ).\n\n@mitsuhiko proposed to use Click 5 and what I've been doing last year. I don't see any progress on #473 and thought that maybe is something wrong with implementation?\n\nReally, I need `ctx.args` leftover arguments on TOP level to determine different options from subcomamnds. For example, if deep subco"
+  },
+  {
+   "number": 2778,
+   "state": "open",
+   "title": "Indicate multiple use options in help",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 2,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2024-09-18",
+   "body": "I think it would be nice to append a `...` to the metavar when `multiple` is true. Using curl as an example, `-H TEXT` would become `-H TEXT...`."
+  },
+  {
+   "number": 742,
+   "state": "open",
+   "title": "Allow for prohibiting the no-blank way of specifying short option with option argument",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 1,
+   "comments": 8,
+   "state_reason": null,
+   "created": "2017-02-22",
+   "body": "The command line parsing implemented by Click allows for specifying a short option followed directly by its option argument without an intervening blank. Click also supports grouping short options behind a single hyphen. These two features together (although they are backed by the POSIX-1.2008 \"Command Syntax Guidelines\") result in a confusing number of ways to specify short options, that can easily be misunderstood.\n\nRequest: I'd like to have a way to define a click option such that it requir"
+  },
+  {
+   "number": 2771,
+   "state": "open",
+   "title": "Allow `nargs=-1` in options with a non-whitespace separator",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 1,
+   "comments": 7,
+   "state_reason": null,
+   "created": "2024-09-02",
+   "body": "# What should this feature do?\nAllow parsing command line *options* with an arbitrary number of values. This would allow to type\n```bash\ncli arg1 arg2 --option 1, 2, 3\n```\ninstead of the more tedious and less familiar\n```bash\ncli arg1 arg2 --option 1 --option 2 --option 3\n```\n\nThis has been suggested in #2537. This request is different in that options with `nargs=-1` would require an additional `separator` parameter, that has to be set to a non-whitespace character. This would mitigate"
+  },
+  {
+   "number": 2676,
+   "state": "open",
+   "title": "Support for Automatically Parsing Negative Number Arguments",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 1,
+   "comments": 4,
+   "state_reason": null,
+   "created": "2024-02-13",
+   "body": "I would like to re-open the discussion from issue #555 and #1624.\n\nMy program makes heavy use of numeric arguments, including negative numbers, special float values (NaN, Infinity..), negative hex numbers, etc.\n\nAt the moment I'm using the following monkey patch as a work-around:\n\n```python\nfrom click.parser import OptionParser, ParsingState\n\n\ndef _is_number(arg: str) -> bool:\n    try:\n        _ = int(arg, 0)\n    except ValueError:\n        try:\n            _ = float(arg)\n        "
+  },
+  {
+   "number": 2706,
+   "state": "open",
+   "title": "Better i18n with gettext: use class-based API",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 1,
+   "comments": 3,
+   "state_reason": null,
+   "created": "2024-04-16",
+   "body": "Hi lovely Click maintainers,\n\nCurrently, Click implements gettext using the classic GNU gettext API. That looks like this:\n\n```python\nfrom gettext import _\n\nprint(_(\"Hello, world!\"))\n```\n\nThis API depends on a global state in the gettext module. By calling [`gettext.textdomain()`](https://docs.python.org/3/library/gettext.html#gettext.textdomain), the active translation domain is changed for _all_ Python modules that use the classic GNU gettext API.\n\nThis side effect is usually desir"
+  },
+  {
+   "number": 2740,
+   "state": "open",
+   "title": "Display exception notes when raising `ClickException`",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 1,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2024-06-05",
+   "body": "Since 3.11 Python supports [adding notes on exceptions](https://docs.python.org/3/tutorial/errors.html#enriching-exceptions-with-notes). Basically this is completion of the exception message, and it can be useful to add context.\n\nNotes are currently not displayed when `ClickException` are raised:\n\n```python\nimport click\n\n@click.command()\ndef foobar():\n    exc = click.ClickException(\"foo\")\n    exc.add_note(\"bar\")\n    raise exc\n\nif __name__ == '__main__':\n    foobar()\n```\n\n```shel"
+  },
+  {
+   "number": 2299,
+   "state": "open",
+   "title": "missing documentation: testing of shell completion",
+   "labels": [
+    "docs"
+   ],
+   "plus_one": 1,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2022-05-28",
+   "body": "I currently migrate an application to click 8.x and have to migrate all the completion functions as well as the test code for shell completion.\n\nMy working code for click 7.x shell completion testing is based on @davidism answer on this post https://github.com/pallets/click/issues/1453 2 years ago and worked fine.\n\nHowever, with click 8.x, there is no [`get_choices`](https://github.com/pallets/click/blob/7.1.2/src/click/_bashcomplete.py#L272) anymore and the documentation at\nhttps://click.p"
+  },
+  {
+   "number": 730,
+   "state": "open",
+   "title": "[Feature] Allow client to specify declaration order for parameter-handling precedence",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 1,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2017-02-10",
+   "body": "Since Click changed its parameter-handling precedence to invocation order rather than declaration order, I've had to apply hideous hacks to force declaration-order precedence. To be clear, I have absolutely no use for invocation-order precedence, and I need completely fine-grained control over parameter precedence (I have a couple dozen options to one of my CLI commands, with tricky dependencies). I'll have to fork Click to work around this if there's no supported way to force declaration-order "
+  },
+  {
+   "number": 2184,
+   "state": "open",
+   "title": "Click option completion callback doesn't have access to context.params for parsed values of already typed arguments.",
+   "labels": [
+    "shell completion",
+    "typing"
+   ],
+   "plus_one": 1,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2022-02-04",
+   "body": "Click option completion callback doesn't have access to context.params for parsed values of already typed arguments during shell completion:\n\n```python\nimport click\n\ndef test_completer(ctx, param, incomplete):\n    import sys\n    print(f\"1: {param= }\", file=sys.stderr)\n    print(f\"2: {incomplete= }\", file=sys.stderr)\n    print(f\"3: {ctx.params = }\", file=sys.stderr)\n    return []\n\n@click.command()\n@click.argument('type', shell_complete=test_completer)\n@click.option('--test', shell_c"
+  },
+  {
+   "number": 3022,
+   "state": "open",
+   "title": "Support `FORCE_COLOR` and `NO_COLOR` environment variables",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 1,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2025-07-30",
+   "body": "It would be great if the `FORCE_COLOR` and `NO_COLOR` environment variables could be used during calls to `click.echo`/`click.secho` to determine the default preference for colouring of stdout/stderr when an explicit preference for outputting colour is not set.\n\nIt appears that currently, click simply inspects whether the output stream considers itself to be a physical TTY. This is problematic on build systems such as GitLab or Jenkins or GitHub Actions, as logs that could be output in colour wi"
+  },
+  {
+   "number": 3406,
+   "state": "open",
+   "title": "Migrate sentinels to use Python 3.15's PEP 661 `sentinel` built-in with typing_extensions backport",
+   "labels": [
+    "typing"
+   ],
+   "plus_one": 1,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2026-05-04",
+   "body": "Migrate sentinel values like at `src/click/_utils.py` to use the introduced `sentinel` built-in coming in Python 3.15. For older versions we can use [`typing_extenions.sentinel`](https://typing-extensions.readthedocs.io/en/latest/index.html#typing_extensions.sentinel)."
+  },
+  {
+   "number": 2361,
+   "state": "open",
+   "title": "[Feature] for embedding Click with custom stdout/stderr instances",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 1,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2022-09-24",
+   "body": "Along with #2360, I also encountered another issue that there is no public API to override the stdout/stderr instances used by Click *contextually and globally*.  The only way found is that manually replacing [`click.utils._default_text_stdout` and `click.utils._default_text_stderr` private functions](https://github.com/pallets/click/blob/fb4327216543d751e2654a0d3bf6ce3d31c435cc/src/click/utils.py#L8-L9) internally used by `click.echo()` and other console output handlers in Click.\n\nCould we ha"
+  },
+  {
+   "number": 473,
+   "state": "open",
+   "title": "The leftover arguments are empty in Click 6.0 Context",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 28,
+   "state_reason": null,
+   "created": "2015-12-01",
+   "body": "According to [documentation](http://click.pocoo.org/5/api/#context) args were accessed until Click < 6. \n\n> args = None\n> the leftover arguments.\n\nIs this API removed in 6.0?\n"
+  },
+  {
+   "number": 373,
+   "state": "open",
+   "title": "Equivalent of argparse's add_argument_group, help sections",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 28,
+   "state_reason": null,
+   "created": "2015-07-12",
+   "body": "Is this possible to have some kind of help sections? I have a rather long list of options and arguments, I'd like to classify them somehow in the rendered help.\n\nargparse has a add_argument_group which renders [like this](http://subliminal.readthedocs.org/en/latest/api/cli.html#module-subliminal.cli)\n\nIs it possible to achieve the same behavior?\n"
+  },
+  {
+   "number": 3076,
+   "state": "open",
+   "title": "Introduction to the command line tutorial",
+   "labels": [
+    "docs"
+   ],
+   "plus_one": 0,
+   "comments": 21,
+   "state_reason": null,
+   "created": "2025-09-21",
+   "body": "Developers coming to Click docs may or may not have command line experience. The command line is a big subject with a lot of cross platform differences. A tutorial which targets basic things you can do would be very helpful. The goal is the minimal amount to get started. \n\nRequirements \n- Written in myst\n- uses Diataxis principles \n- Uses docs tabs so can eventually add multiple oses and shells\n- roughly 15 minutes for user to complete tutorial \n- shows getting operating system information, dire"
+  },
+  {
+   "number": 3081,
+   "state": "open",
+   "title": "Add Screenshot workflow",
+   "labels": [
+    "docs"
+   ],
+   "plus_one": 0,
+   "comments": 18,
+   "state_reason": null,
+   "created": "2025-09-22",
+   "body": "In a few places in the docs, it would be really nice to be able to run some code take a screen shot, and draw boxes around different parts. For example setup an example click app with multiple sub commands, options, epilog help, and arguments and then draw boxes and label the various blocks. Requirements: \n- run locally  for doc generation (actually locally not calling out to api)\n- run in ci job (not calling out to external service)\n- No added dependencies that are not pip installable \n- have t"
+  },
+  {
+   "number": 2834,
+   "state": "open",
+   "title": "Meta Issue for Future Parser Changes",
+   "labels": [
+    "docs",
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 16,
+   "state_reason": null,
+   "created": "2025-01-04",
+   "body": "We are not adding anything to #2205. This is for changes after #2205 is merge. \n\nWe need to have a grasp on the parser as a whole. For each requested new parser change we need:\n-  a minimal example of the desired behavior\n- can it be done with current parser\n- If it can be, it is documented\n\nIssues already slated for addition in parser rewrite are not included in the list.\n\n# In-Progress Rewrite\n- #2205 \n\n# Preparation for Future Additions\n- #2835 \n\n# Issues\n- [ ] #2771 \n    - h"
+  },
+  {
+   "number": 3154,
+   "state": "open",
+   "title": "Click 9.0",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 10,
+   "state_reason": null,
+   "created": "2025-11-22",
+   "body": "Theme: reduce overhead and actually fix hacks that we had to make to patch bugs \n\nTentative Guidelines: \n- make sure to add guidance to the upgrade guide \n- Remove deprecations made in 8.5.0\n- https://github.com/pallets/click/pull/3827\n- https://github.com/pallets/click/discussions/3147#discussioncomment-14998543"
+  },
+  {
+   "number": 3847,
+   "state": "open",
+   "title": "More private utilities that need to be marked and public api deprecated",
+   "labels": [
+    "typing"
+   ],
+   "plus_one": 0,
+   "comments": 9,
+   "state_reason": null,
+   "created": "2026-09-06",
+   "body": "In types.py\n- [ ]  `convert_type` - rename to _convert_type - currently has no top level import\n- [ ] `FuncParamType` - maybe typing thing? - currently has no top level import\n\nIn _ ?,\n- [ ] consider deprecating 'open_file'"
+  },
+  {
+   "number": 3010,
+   "state": "open",
+   "title": "Impossible to get single newlines in help text",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 9,
+   "state_reason": "reopened",
+   "created": "2025-07-22",
+   "body": "The expected format is:\n```\n  --annotations [disabled|comment]\n                                  Specify the type of annotations to include in the XML output.\n                                  'Disabled' - no annotations.\n                                  'Comment' - annotations as comments.\n```\nThe actual format is either:\n```\n  --annotations [disabled|comment]\n                                  Specify the type of annotations to include in the XML output.\n\n                                  'Dis"
+  },
+  {
+   "number": 1411,
+   "state": "closed",
+   "title": "Allow a type to customize the prompt",
+   "labels": [
+    "prompt"
+   ],
+   "plus_one": 0,
+   "comments": 9,
+   "state_reason": "not_planned",
+   "created": "2019-10-20",
+   "body": "As of Click 7, `click.Choice` appears only to support choice prompting by string, i.e. the user must specify the exact string (modulo case sensitivity) from the choices. It would be nice if Click could support two additional modes of selection:\n\nNumeric:\n```bash\nChoose from:\n[1] Choice A...\n[2] Choice B...\n[3] Choice C...\nEnter the index for one of the above choices: 2\n\"Choice B...\" was selected\n```\n\nor partial matches as long as what the user enters is unique:\n\n```bash\nChoose fro"
+  },
+  {
+   "number": 3156,
+   "state": "open",
+   "title": "Remove deprecated code for 9.0",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 7,
+   "state_reason": "reopened",
+   "created": "2025-11-22",
+   "body": "<!--\nReplace this comment with a description of what the feature should do.\nInclude details such as links to relevant specs or previous discussions.\n-->\n\n<!--\nReplace this comment with an example of the problem which this feature\nwould resolve. Is this problem solvable without changes to Click, such\nas by subclassing or using an extension?\n-->"
+  },
+  {
+   "number": 2205,
+   "state": "open",
+   "title": "rewrite the parser",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 6,
+   "state_reason": null,
+   "created": "2022-02-23",
+   "body": "Click currently uses a modified copy of optparse to parse command line arguments. In order to use it, Click creates an entire optparse class structure mirroring the structure that users write, which seems like unnecessary overhead. Click also goes beyond what optparse was intended for, which means there's a lot of working around how optparse works. There are old issues about the processing being an issue, and newer features are also affected because it's hard to manage whether the parser or the "
+  },
+  {
+   "number": 3036,
+   "state": "open",
+   "title": "Add support for `set` and `frozenset` (and `dict`?) as native Click types",
+   "labels": [
+    "typing",
+    "tests"
+   ],
+   "plus_one": 0,
+   "comments": 6,
+   "state_reason": null,
+   "created": "2025-08-13",
+   "body": "### Context\n\nThis is a follow-up on https://github.com/pallets/click/issues/2610. Half of the latter has been solved by #3030. This ticket contain the other half that was not fixed by #3030.\n\nCC @drunkwcodes"
+  },
+  {
+   "number": 3882,
+   "state": "closed",
+   "title": "Support redirecting `--help` to a man page",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 6,
+   "state_reason": "not_planned",
+   "created": "2026-10-05",
+   "body": "### Context\n\nWe have a rather complicated `--help` documentation which would like to forward it to sphinx for the generation. We would still like to have the complete help shown initially, and the closest thing would be to redirect it to a `man ...` call similar to how `git ... --help` does.\n\n### Current state\n\nIt can be hacked around to support this by manually handling the `--help`, but a first-party integration would be more appreciated. Probably also a plugin could be made to support in the "
+  },
+  {
+   "number": 3077,
+   "state": "open",
+   "title": "Add glossary of terms to click reference docs",
+   "labels": [
+    "docs"
+   ],
+   "plus_one": 0,
+   "comments": 5,
+   "state_reason": null,
+   "created": "2025-09-21",
+   "body": "Add a section to the general reference docs for glossary of terms. \nShould contain ambiguous terms that defines how we use them in our docs. It allows us to be internally consistent in our usage \n- Option \n- flag \n- command line application \n- command line utility \n- terminal"
+  },
+  {
+   "number": 1370,
+   "state": "open",
+   "title": "click.confirm fails when piping input",
+   "labels": [
+    "prompt"
+   ],
+   "plus_one": 0,
+   "comments": 5,
+   "state_reason": null,
+   "created": "2019-08-15",
+   "body": "I string a lot of my programs together through piping, but some of them work best with confirmation prompting. However, if I pipe program A's output into program B and B asks for confirmation, click.confirm will not be able to get keyboard input since stdin is the pipe, not the terminal.\n\nIt seems that a work around would be to use click.getchar, which uses the terminal no matter what, but this would mean a few lines of code + an if statement to get the the same functionality.\n\nWould it be p"
+  },
+  {
+   "number": 2154,
+   "state": "open",
+   "title": "xdg-open zombie process remains by default in WSL2 after click.launch()",
+   "labels": [
+    "docs"
+   ],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": null,
+   "created": "2021-12-16",
+   "body": "### Description\nWhen calling `click.launch(<url>)` from within WSL2 (specifically Ubuntu-20.04 in my case), a zombie process is left behind for `xdg-open`. Setting `wait=True` avoids this, meaning that the docs for `launch`: \n```\nwait (bool) \u2013 Wait for the program to exit before returning. This only works if the launched program blocks. In particular, xdg-open on Linux does not block.\n```\nare perhaps not fully accurate when it comes to WSL2. \n\nAs an aside, I believe this is an issue that "
+  },
+  {
+   "number": 3652,
+   "state": "open",
+   "title": "Automatically append ellipsis (`...`) to metavars when `multiple=True` in options",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": null,
+   "created": "2026-06-29",
+   "body": "When building a command-line interface with `click.option(..., multiple=True)`, the auto-generated usage string does not visually signal to the user that the option can be repeated. For instance, an option --foo=FOO looks identical whether it accepts single or multiple arguments. This is different from the common convention for multi-value items in shell interfaces often suggests adding an ellipsis like `--foo=FOO...`\n\nExpected behavior if option \"foo\" has `multiple=True`:\n```\nUsage: script.py ["
+  },
+  {
+   "number": 2917,
+   "state": "open",
+   "title": "Add e2e completion testing",
+   "labels": [
+    "shell completion",
+    "tests"
+   ],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": null,
+   "created": "2025-05-14",
+   "body": "Currently it's a bit hard to know whether our completions actually work end-to-end. Whether when it's all installed, that we actually get the completions we're expecting in our API. It would be nice if we added some way that we could test this. This would've been helpful in #2846.\n\nWe might be able to use [scrut](https://github.com/facebookincubator/scrut?rgh-link-date=2025-05-14T21%3A48%3A40Z) to create a test for it. My team created this tool for our work and it basically allows you to easily "
+  },
+  {
+   "number": 2679,
+   "state": "open",
+   "title": "Allow Hiding of Range Values for IntRange Option in --help",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": null,
+   "created": "2024-02-22",
+   "body": "Related to #1525 \n\nWould it be possible to add a parameter or option that would disable the range output in the help message when using type `click.IntRange`.  It looks like it was introduced as a fix and is always present, but in the expected behavior it seemed to indicate some desire to be able to toggle that on or off as needed.  Maybe I'm misreading that though.\n\nFor example, I'm using count to set a log level / increase verbosity and I want to have a min/max range that I can specify, bu"
+  },
+  {
+   "number": 3045,
+   "state": "closed",
+   "title": "Allow optional argument(s) to precede mandatory argument(s)",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": "completed",
+   "created": "2025-08-21",
+   "body": "I would like to be able to define a command that takes two arguments, of which the _first_ is optional, like this:\n\n```python\nimport click\n@click.command()\n@click.argument(\"foo\", required=False)\n@click.argument(\"bar\", required=True)\ndef main(*, bar: str, foo: str | None = None) -> None:\n    click.echo(f\"foo={foo!r} bar={bar!r}\")\nif __name__ == \"__main__\": main()\n```\n\nThis program behaves as expected when two arguments are provided, and the `--help` output of this program correctly reflects my in"
+  },
+  {
+   "number": 3362,
+   "state": "closed",
+   "title": "`HelpFormatter.write_usage` breaks options at a hyphen",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": "completed",
+   "created": "2026-04-21",
+   "body": "If an option containing a hyphen in its name is printed at the line break limit, it\u2019s broken at the hyphen.\n\n### Reproduction\n\n```python\nimport click\n\noptions = [\n    \"--enable-verbose-logging\",\n    \"--output-file-path\",\n    \"--max-retry-count\",\n    \"--disable-cache-mode\",\n    \"--config-file-location\",\n    \"--user-auth-token\",\n    \"--auto-update-interval\",\n    \"--force-overwrite-existing\",\n    \"--network-timeout-seconds\",\n    \"--debug-trace-enabled\",\n]\n\nf = click.HelpFormatter(width=65)\nf.write_"
+  },
+  {
+   "number": 3888,
+   "state": "closed",
+   "title": "use the path_type to perform the other click.Path checks",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": "not_planned",
+   "created": "2026-10-20",
+   "body": "click.Path exposes a path_type but does currently not use it for path sanity checks such as exists, file_okay, dir_okay etc.\nIf path_type is for instance a cloudpathlib.AnyPath and the cli user points to a S3 those checks will always go wrong since they expect path_type to handle only local paths.\nIssue #2661 addressed similar thoughts but when the path_type itself is pathlib compliant, I would hope that click.Path would honor the users wish to supply their own path_type.\n"
+  },
+  {
+   "number": 3886,
+   "state": "closed",
+   "title": "Prevent Click from terminating when less is interrupted",
+   "labels": [
+    "docs",
+    "prompt"
+   ],
+   "plus_one": 0,
+   "comments": 4,
+   "state_reason": "completed",
+   "created": "2026-10-14",
+   "body": "Today, if I stream output to `less` from Click, I can enter follow mode (`F`):\n> ```\n>        F      Scroll  forward,  and  keep  trying to read when the end of file is reached.  Normally this command would be used when already at the end of the file.  It is a way to monitor the\n>               tail of a file which is growing while it is being viewed.  (The behavior is similar to the \"tail -f\" command.)  To stop waiting for more data, enter the interrupt character (usu\u2010\n>               ally ^C)."
+  },
+  {
+   "number": 1279,
+   "state": "open",
+   "title": "provide access to a normalized list of args that will result in the same params",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 3,
+   "state_reason": null,
+   "created": "2019-04-18",
+   "body": "In pip-tools I want to be able to store the args that pip-compile was called with in its output. However I want to normalize the output so that syntactic arg changes are ignored.\n\nEffectively, I want to be able to serialize a Context object into a list of args, such that all equivalent Context objects generate the same list of arg strings.\n\nhttps://github.com/jazzband/pip-tools/issues/788"
+  },
+  {
+   "number": 3696,
+   "state": "open",
+   "title": "Increasing utilities quality and documentation",
+   "labels": [
+    "docs",
+    "typing"
+   ],
+   "plus_one": 0,
+   "comments": 3,
+   "state_reason": null,
+   "created": "2026-07-16",
+   "body": "The existing utilities are here to stay, but are feature complete. This needs to be documented, the doc strings need updating, the typing need checking, the test coverage is incomplete. Some also need notes points to projects that have fuller versions of what we have like TQDM, Rich, Prompt Toolkit, and others. This would be a good issue  for someone that I have met at a python meetup to start with if they have a desire to contribute in a more long term way. "
+  },
+  {
+   "number": 1269,
+   "state": "open",
+   "title": "Chained command with argument and option results in \"No such command\"",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 3,
+   "state_reason": null,
+   "created": "2019-03-31",
+   "body": "Chained command with argument *and* option results in \"No such command\"; according to [the documentation](https://click.palletsprojects.com/en/7.x/commands/#multi-command-chaining),\n\n> Other than that [`nargs=-1` being allowed only on the last chained command] there are no restrictions on how they [chained commands] work. They can accept options and arguments as normal.\n\nReproduced on Ubuntu 18.04 with Python 3.5, 3.6 and 3.7, for all tagged Click versions between 3.0 and 7.0 (`chain=` does "
+  },
+  {
+   "number": 3089,
+   "state": "open",
+   "title": "Help (--help) page customization high level design",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 3,
+   "state_reason": null,
+   "created": "2025-09-24",
+   "body": "# Intro\n\nThis is a possible high level design for help page(passing in --help) customization. I hope to come to an ideal design that supports the standard and advanced user. I will put together my thoughts then try to work with the community to improve it.\n\n# Design\n\nHelp pages are basically an infinite space for customization with a large number of edge cases. The edge cases stem from the historical development of terminals and the very many shells and terminal emulators, each running on one or"
+  },
+  {
+   "number": 2419,
+   "state": "closed",
+   "title": "[Feature] `ClickException` message without color would be helpful",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 3,
+   "state_reason": "completed",
+   "created": "2022-12-20",
+   "body": "Similar to how some runtime environments don't support colors, it may be helpful to programmers that the non-colorized rendering of the `ClickException` message was available... something I was thinking when encountering and working around #2193.\n\nColor shouldn't matter, nor should creating subclasses be necessary for verifying that the correct user-facing `ClickException` was raised with a certain message, for example in a test:\n\n```python\n\"\"\"Tests for ClickException and exception handling"
+  },
+  {
+   "number": 2110,
+   "state": "closed",
+   "title": "`testing.CliRunner.invoke` cannot pass `color` for Context instantiation",
+   "labels": [
+    "test runner"
+   ],
+   "plus_one": 0,
+   "comments": 3,
+   "state_reason": "completed",
+   "created": "2021-10-26",
+   "body": "## TL;DR\n\n[`click.testing.CliRunner.invoke`](https://click.palletsprojects.com/en/8.0.x/api/?highlight=color#click.testing.CliRunner.invoke) and [`click.Context`](https://click.palletsprojects.com/en/8.0.x/api/?highlight=color#click.Context) signatures shares a common `color` parameter.\n\nSo [when the former call the later](https://github.com/pallets/click/blob/0c85d80b07742b9f9ed4d583d694c37fce1d1292/src/click/testing.py#L408) via [`click.BaseCommand.main`](https://click.palletsprojects.com/"
+  },
+  {
+   "number": 3887,
+   "state": "closed",
+   "title": "ANSI escape codes break style()",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 3,
+   "state_reason": "not_planned",
+   "created": "2026-10-15",
+   "body": "When using `style()` or `secho()` to write colored logs on the shell, it can sometimes be short-circuited if the log we try to apply color to is already colored with ANSI escape codes. \n\nThis is an issue when trying to color output from a file for example, when you want to highlight certain words (think of grep).\n\n## Replicate\n```\nansi_red = \"\\033[0;31m\"\nansi_endcolor = \"\\033[0m\"\nclick.secho(f\"{ansi_red}This should be blue{ansi_endcolor}\", fg=\"blue\")\n```\n### output :\n$\\color{red}\\textsf{This sho"
+  },
+  {
+   "number": 3928,
+   "state": "open",
+   "title": "issues with variadatics and optional arguments after them",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2026-12-06",
+   "body": "For required variadatics: \n\n\n| Situation                                                               | Expected behavior | argparse behavior                                                                                                                                                                                                 |\n|-------------------------------------------------------------------------|-------------------|--------------------------------------------------------------------"
+  },
+  {
+   "number": 2835,
+   "state": "open",
+   "title": "Document existing parser fully",
+   "labels": [
+    "docs",
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2025-01-06",
+   "body": "The existing Click API is very large and a lot of edge cases are undocumented. Additionally there are lots of combinations between parameters and options. \n\nI am not sure what is the best way to document all the combinations. There are enough combinations that it is hard to remember them all. Maybe a table with with tests that correlate to the table entry?  "
+  },
+  {
+   "number": 2801,
+   "state": "open",
+   "title": "Invoking a command does not fail on missing arguments",
+   "labels": [
+    "docs"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2024-11-07",
+   "body": "If I invoke a command with an required argument (nargs=1) from within another one without passing the argument it still works.\nNone is passed as default, although I do no set some.\nIf I invoke the callback I get the expected exception.\n\nShort example\n```\nimport click\n\n@click.group()\ndef group():\n    pass\n\n@group.command()\n@click.argument(\"arg\", nargs=1, required=True)\ndef withparam(arg):\n    print(\n        f\"INVOKED with argument {arg}\"\n    )\n\n@group.command()\ndef withoutpara"
+  },
+  {
+   "number": 2853,
+   "state": "open",
+   "title": "The call stack is displayed when an exception is returned when an invalid parameter is displayed during command line association.",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2025-02-05",
+   "body": "```python\ndef resolve_command(\n        self, ctx: Context, args: list[str]\n    ) -> tuple[str | None, Command | None, list[str]]:\n        cmd_name = make_str(args[0])\n        original_cmd_name = cmd_name\n\n        # Get the command\n        cmd = self.get_command(ctx, cmd_name)\n```\n\nwhen `get_command` return `ctx.fail`\uff0cthe call stack is displayed \n\n```pytb\nTraceback (most recent call last):\n  File \"/usr/local/bin/config\", line 8, in <module>\n    sys.exit(config())\n  File \"/usr/local/lib/python3.9/"
+  },
+  {
+   "number": 3097,
+   "state": "open",
+   "title": "WIP: Help page customization low level api",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2025-09-28",
+   "body": "# Work in Progress ...\n\n# General \n\n- help kwarg stays as is.\n- for Commands and Groups, there are new kwargs \n    - custom_help : None | Subclass of CustomHelp  = a custom help class\n    - custom_help_settings : None | Subclass of CustomHelpLoad = for lightly customized custom help classes\n    - custom_help_settings_call: None | function = for heavily customized help classes\n\n- There are two general types of help page, Group help page and Command help page. \n- Help pages may be invoked directly"
+  },
+  {
+   "number": 2823,
+   "state": "open",
+   "title": "Meta Issue for Project Opinions",
+   "labels": [
+    "docs"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": null,
+   "created": "2024-12-15",
+   "body": "In rewriting the documentation, I have seen a number of opinions that shaped the project. The opinions don't have to do with arbitrary nesting of command, automatic help page generation, or lazy loading of sub commands, and so are really up for discussion.  I will try to give reasoning for why that opinion appears to be held. I will also try to give a feature which might be unlocked if we don't hold it. Opinions about parsing behavior will not be discussed because they will be discussed separate"
+  },
+  {
+   "number": 3907,
+   "state": "closed",
+   "title": "Release 8.5.1",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": "completed",
+   "created": "2026-11-06",
+   "body": "[Pallets release steps](https://palletsprojects.com/contributing/release)\n\n- [x] Decide to make a release.\n- [x] Ensure the change log has entries for each user-facing non-docs change, with links to the related issue reports.\n- [x] Ensure each issue and PR is in the milestone. \n- [x] verify or trigger [nightly tests](https://github.com/pallets/click/actions/workflows/nightly.yaml)\n- [x] Create a release-A.B.C branch.\n- [x] Change \"Unreleased\" to \"Released YYYY-MM-DD\" in CHANGES.md.\n- [x] Remove "
+  },
+  {
+   "number": 3904,
+   "state": "closed",
+   "title": "[rejected AI] `IntRange`/`INT`/`FLOAT` leak `TypeError` and `OverflowError` instead of refusing with `BadParameter`",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": "not_planned",
+   "created": "2026-11-05",
+   "body": "**Versions:** click 8.1.7 (tested), still present in 8.5.0.\n**Component:** `click/types.py`, `_NumberParamTypeBase.convert` \u2014 so `click.INT`,\n`click.FLOAT`, `click.IntRange`, `click.FloatRange` and every subclass.\n**Python:** 3.14 (the three exception classes are CPython's own, so the version only\nchanges which values reach `int()`; the bug is version-independent).\n\n## What happens\n\n`_NumberParamTypeBase.convert` wraps the numeric cast in a `try` that catches **only**\n`ValueError`:\n\n```python\n  "
+  },
+  {
+   "number": 3879,
+   "state": "closed",
+   "title": "[rejected AI] Case-insensitive Choice completion misses Unicode case-folding matches",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 2,
+   "state_reason": "not_planned",
+   "created": "2026-09-24",
+   "body": "### Description\n\n`Choice` uses `casefold()` for case-insensitive conversion, but `shell_complete()` lowercases the incomplete value and compares it with `lower()`. This makes completion fail for Unicode case-folding expansions.\n\nFor example, `Choice([\"\u1e9e\"], case_sensitive=False)` accepts `\"\u00df\"` during conversion because both values case-fold to `\"ss\"`, but completion for the incomplete value `\"\u00df\"` returns no suggestion because `\"ss\".lower().startswith(\"\u00df\")` is false.\n\n### Steps to reproduce\n\n```py"
+  },
+  {
+   "number": 2847,
+   "state": "open",
+   "title": "Long option completion with = broken",
+   "labels": [
+    "shell completion"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2025-01-23",
+   "body": "When using Click shell completion in bash and zsh, long option completion is not working properly when = is used to separate the option from the value (e.g., `command --long-option=value` vs. `command --long-option value`). In zsh, the option being completed is replaced with the incomplete value or matched value, essentially \"gobbling\" up the option. In bash, the option isn't completed at all. I did not test fish.\n\n## Steps to reproduce the issue\n\n1. Create the following script and place it in t"
+  },
+  {
+   "number": 3840,
+   "state": "open",
+   "title": "`click.edit` on Windows throws WinError 14001 or 87",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2026-09-05",
+   "body": "I found this bug while testing my own Click application. In about half the times `click.edit()` is attempted on Windows, `notepad.exe` will fail to launch with one of these two error messages (output under spoilers):\n\n<details>\n<summary>OSError: [WinError 87] The parameter is incorrect</summary>\n\n```\nPS C:\\Users\\Emory> python .\\click-notepad-me.py\nTraceback (most recent call last):\n  File \"C:\\Users\\Emory\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\click\\_termui_impl.py\", line 729, "
+  },
+  {
+   "number": 2429,
+   "state": "open",
+   "title": "for argument type File, `lazy` does not work on Windows",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2023-01-08",
+   "body": "`\n@click.argument(\n    \"csv_file\",\n    default=\"goodreads_library_export.csv\",\n    type=click.File(\n        \"r\",\n        lazy=True,\n    ),\n    nargs=1,\n)\n`\n\nThat work as expected in Linux - if I do not open the file it works even if there is no such file.\nBut in Windows it fails\nhttps://github.com/andgineer/goodreads-export/actions/runs/3867907090/jobs/6593008354\n`Usage: main [OPTIONS] [CSV_FILE]\n  Try 'main --help' for help.\n  \n  Error: Invalid value for '[CSV_FILE]': 'goodrea"
+  },
+  {
+   "number": 3094,
+   "state": "open",
+   "title": "Document help page generation for maintainers",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2025-09-27",
+   "body": "After reading the code, it is not clear to me how exactly help pages are generated. Before any changes can be considered, we should have a shared understanding of the exact path for generating help pages. \n\nAt some point, I will play around in a debugger and work this out. If anyone knows, feel free to chime in."
+  },
+  {
+   "number": 2882,
+   "state": "open",
+   "title": "Add help string formatters that don't use escaped characters.",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2025-04-09",
+   "body": "I'd love to use the `\\f` and `\\b` in my docstrings to have a single source of help text. However, [Ruff D301](https://docs.astral.sh/ruff/rules/escape-sequence-in-docstring/)  enforces [PEP 257](https://peps.python.org/pep-0257/#what-is-a-docstring) which requires docstrings to be raw (`r\"\"\"\u2026\"\"\"`) if they have any backslashes in them. Doing _that_ breaks the VS Code syntax highlighting to no longer treat the string as a docstring.\n\nSo, I've had to move documentation out of the docstring for the "
+  },
+  {
+   "number": 2875,
+   "state": "open",
+   "title": "Method used to build prompts under the hood does not allow for full format customization",
+   "labels": [
+    "prompt"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2025-03-27",
+   "body": "Currently method [`_build_prompt`](https://github.com/pallets/click/blob/main/src/click/termui.py#L60-L73) is implemented in very opinionated way regarding formatting how to display choices or default value. Considering how good of a job the rest of the features do in regards to potential extensions and customizations, I am surprised that the best way I found to customize this method is to overwrite it before use, for example as follows:\n\n```python\nimport click\n\ndef my_own_build_prompts(*args, *"
+  },
+  {
+   "number": 2824,
+   "state": "open",
+   "title": "Opinion: Arguments should not be required for Variadics",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2024-12-15",
+   "body": "Docs: \n- Arguments: \nIf you come from argparse, you might be missing support for setting nargs to + to indicate that at least one argument is required.\nThis is supported by setting required=True. However, this should not be used if you can avoid it as we believe scripts should gracefully degrade into becoming noops if a variadic argument is empty. The reason for this is that very often, scripts are invoked with wildcard inputs from the command line and they should not error out if the wildcar"
+  },
+  {
+   "number": 2786,
+   "state": "open",
+   "title": "Multi-value options override the value returned from `callback` when not all specified",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2024-10-09",
+   "body": "I discovered this when I wanted to add a `flag_value`-style option to shortcut a custom `str` parameter option.\n\nI want to have 2 options:\n1. one that accepts a parameter of any `str` value like the name of a file or something\n2. another that is a flag that fetches the value from a remote server instead of me specifying it\n\nSince these both represent the same thing, my initial thought was just to pass them under the same parameter name to the function, which seems to almost work.\n\nthe pr"
+  },
+  {
+   "number": 2753,
+   "state": "open",
+   "title": "get_parameter_source does not work with invoke or forward",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2024-07-15",
+   "body": "When invoking one Click command from another using either `invoke` or `forward`, `get_parameter_source` does not appear to work as it does if the command were called directly.\n\nSample code:\n```\nimport click\n\ncli = click.Group()\n\n@cli.command()\n@click.option('--count', default=1)\n@click.pass_context\ndef test(ctx, count):\n    click.echo(f'Count: {count}')\n    click.echo(f'ctx.get_parameter_source: {ctx.get_parameter_source(\"count\")}')\n    click.echo(f'ctx.parent.get_parameter_source:"
+  },
+  {
+   "number": 2360,
+   "state": "open",
+   "title": "[Feature] embedding Click inside asyncio-based apps",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2022-09-24",
+   "body": "#2033 and #85 addresses how to run \"self-contained\" async functions inside Click commands and it is easily achievable by using `asyncio.run()`.  Here \"self-contained\" means that each function runs to the completion of the entire event loop's lifecycle (i.e., when Click serves a CLI app).\n\nThough, I feel there is lack of support from Click when I try to *embed* Click inside an asyncio event loop that is already established and invoke coroutines inside the synchronous command functions (e.g., in"
+  },
+  {
+   "number": 1378,
+   "state": "open",
+   "title": "Feature to only update atomic file when changed",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2019-08-25",
+   "body": "I have various programs that are generating source files for use in a C project build.  Often these files get generated the same each time but since they are written regardless they trigger cascading rebuilds of that file and those that depend on it.\n\nhttps://github.com/pallets/click/blob/38a2712d596a5df9288c1817748b71197d8c7c57/click/_compat.py#L536-L546\n\nI didn't implement it yet but it seems like it wouldn't be particularly difficult to add a changed check right after `self._f.close()`.  "
+  },
+  {
+   "number": 1574,
+   "state": "open",
+   "title": "Context.params isn't setup in the MultiCommand.list_commands method",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2020-06-07",
+   "body": "### Expected Behavior\n\nI can refer parsed options in MultiCommand.list_commands method. \n\n### Actual Behavior\n\nI can't. Options aren't initialized in the list_commands.\n\nI'm creating a CLI tool that dynamically loads subcommands from a file. And the location of the file is specified by an option of the CLI tool. I can refer the parsed option in MultiCommand.get_command but I can't refer it in MultiCommand.list_commands method.\n\nI think the list_command method is called before finishing"
+  },
+  {
+   "number": 590,
+   "state": "open",
+   "title": "Click Processing Pipeline Rewrite",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2016-05-26",
+   "body": "Click evolved unfortunately really badly the last two releases because the internal logic just grew too complex and it's totally not sound.  This needs to be cleaned up but I'm not yet sure how.\n\nClick needs to somehow become a pipeline that is clearly separated to be able to work better. Starting with parsing, handling of value callbacks and then invoking the callbacks. Maybe we need to split this pipeline into more steps where we can have args that are not yet processed by callbacks somehow?\n\n"
+  },
+  {
+   "number": 1322,
+   "state": "open",
+   "title": "Subcommands prefixed with a forward slash are seemingly ignored",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2019-05-25",
+   "body": "I don't actually have any clue what's going on here, but I've tracked the misbehavior down to a specific commit, with a failing test fails on this commit, but succeeds on the previous commit.\n\nLet's start with the test case:\n\n```python\ndef test_bad_command(runner):\n    @click.group()\n    def cli():\n        pass\n\n    @cli.command()\n    def wups():\n        pass\n\n    result = runner.invoke(cli, ['other'])\n    assert 'No such command' in result.output\n\n    result = runner.invoke(cli"
+  },
+  {
+   "number": 304,
+   "state": "open",
+   "title": "Should prompts work when the input file is stdin?",
+   "labels": [
+    "prompt"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2015-03-05",
+   "body": "I'm trying to use the confirmation_option decorator. When I add an argument of type click.File('r') and give it '-' on the command line - the confirmation prompt is reading stdin instead of /dev/tty\n\nI expect the confirmation prompt to be read from /dev/tty when the input file is stdin. \n\nIs there a way to do this? \n\nApologies if I missed it in the documentation.\n\nI understand there's getchar to read characters from the terminal.\n"
+  },
+  {
+   "number": 2768,
+   "state": "open",
+   "title": "Unexposed option name is `None` when the parameter name is not a python identifier",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": null,
+   "created": "2024-08-26",
+   "body": "I would like to have dots in option names. As click requires option names to be valid python identifiers, I\u00a0would like to use unexposed options to make dots in option names possible, and a custom callback to store the option name somewhere:\n\n```python\nimport click\n\n\ndef option_callback(ctx, param, value):\n    ctx.ensure_object(dict)\n    ctx.obj.setdefault(\"params\", {})[param.name] = value\n\n    return value\n\n\n@click.command()\n@click.option(\"--foo.foo\", expose_value=False, callback=o"
+  },
+  {
+   "number": 3923,
+   "state": "closed",
+   "title": "[rejected AI] Choice fails with unhashable choices such as dataclasses",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-11-17",
+   "body": "### Describe the bug\n\n`click.Choice` raises `TypeError` when its choices include an unhashable object, such as a mutable dataclass. `Choice._normalized_mapping()` uses each original choice as a dictionary key, although the normalized values are used to display and match choices. This causes command parsing and help output to fail.\n\nUsing dictionary keys also collapses distinct choices that compare equal, for example `0` and `False`, so one option can disappear from the mapping.\n\n### Minimal repr"
+  },
+  {
+   "number": 3925,
+   "state": "closed",
+   "title": "[rejected AI] Accidental test issue (please ignore/delete)",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-12-01",
+   "body": "Opened while troubleshooting a GitHub API 403/404 permission error; closing immediately. Sorry for the noise."
+  },
+  {
+   "number": 3922,
+   "state": "closed",
+   "title": "[rejected AI] PowerShell completion breaks when a completion value contains newlines",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-11-15",
+   "body": "## Bug description\n\nPowerShell shell completion breaks when a completion item's value contains newline characters.\n\n`PowerShellComplete.format_completion()` sanitizes newline characters in the help text but does not sanitize them in the completion value.\n\nThe PowerShell completion parser expects exactly three lines per completion item:\n1. Completion type\n2. Completion value\n3. Help text\n\nWhen the value contains a newline, it produces additional lines and breaks the three-line protocol.\n\n## Steps"
+  },
+  {
+   "number": 3903,
+   "state": "closed",
+   "title": "Atomic file writes replace the original file when the context exits with an exception",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-11-03",
+   "body": "## Summary\n\nWhen using `click.open_file(..., atomic=True)`, an exception raised inside the file context still causes the temporary file to replace the original destination file.\n\nThis means a failed write can overwrite previously valid data with incomplete content.\n\n## Steps to reproduce\n\nRun this code:\n\n```python\nimport click\nfrom pathlib import Path\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as directory:\n    target = Path(directory) / \"important.txt\"\n    target.write_text(\"ORIGINAL D"
+  },
+  {
+   "number": 3894,
+   "state": "closed",
+   "title": "[rejected AI] Short options with attached `=` (e.g. `-u=admin`) corrupt the parsed value to include the `=` sign",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-10-23",
+   "body": "#### Outline\nStandard POSIX CLI conventions and Python's `argparse` allow passing short options with attached arguments using `=` (e.g. `-u=admin` or `-f=file.txt`). In Click, passing `-u=admin` when `-u` is declared as an option taking a value results in `u` being assigned the string `'=admin'` with a leading equals sign. Furthermore, if `-v` is a boolean flag, passing `-v=foo` fails with `NoSuchOption: No such option: -=` rather than reporting that the option does not accept a value.\n\n#### Ste"
+  },
+  {
+   "number": 3895,
+   "state": "closed",
+   "title": "[rejected AI] `Choice.shell_complete` Unicode case-folding mismatch under `case_sensitive=False`",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-10-23",
+   "body": "#### Outline\nWhen `case_sensitive=False`, `Choice.normalize_choice` normalizes choice values using `.casefold()`. However, `Choice.shell_complete` normalizes the user's `incomplete` input string using `.lower()`. In Unicode, `.lower()` and `.casefold()` diverge for non-ASCII characters (e.g. `'\u00df'.lower() == '\u00df'`, while `'\u00df'.casefold() == 'ss'`). Consequently, completing a word containing such characters fails completely because the prefix comparison is performed between a casefolded choice and a"
+  },
+  {
+   "number": 3893,
+   "state": "closed",
+   "title": "[rejected AI] `click.Path.to_info_dict()` omits `executable` and `resolve_path` configurations",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-10-23",
+   "body": "#### Outline\n`click.Path` accepts `executable: bool` (added in Click 8.1) and `resolve_path: bool`. However, `PathInfoDict` and `Path.to_info_dict()` were never updated to include either attribute. When introspecting or serializing CLI metadata via `param.type.to_info_dict()` or `Context.to_info_dict()`, both `executable` and `resolve_path` are dropped from the dictionary.\n\n#### Steps to Reproduce\n```python\nimport click\n\npath_param = click.Path(executable=True, resolve_path=True)\ninfo = path_par"
+  },
+  {
+   "number": 3892,
+   "state": "closed",
+   "title": "[rejected AI] `HelpFormatter.write_dl`: raises `TypeError: Expected two columns for definition list` on empty sequence",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-10-23",
+   "body": "#### Outline\nCalling `HelpFormatter.write_dl(rows)` with an empty sequence `rows = []` crashes with `TypeError: Expected two columns for definition list`. An empty definition list should be a valid no-op. Because `write_dl` lacks an empty-sequence guard, internal callers (`format_options`, `format_commands`) and third-party extensions are forced to maintain redundant `if records:` guards to avoid crashing.\n\n#### Steps to Reproduce\n```python\nfrom click.formatting import HelpFormatter\n\nformatter ="
+  },
+  {
+   "number": 3891,
+   "state": "closed",
+   "title": "[rejected AI] `wrap_text` collapses paragraphs into a single line when blank lines contain whitespace",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-10-23",
+   "body": "#### Outline\nWhen formatting docstrings or command help texts with `wrap_text(text, preserve_paragraphs=True)`, empty lines that contain whitespace characters (e.g. trailing spaces or tabs on an otherwise blank line) fail to trigger paragraph flushing. Instead of separating paragraphs, Click treats the whitespace line as an indented continuation of the active paragraph, strips the line to `\"\"`, and joins the surrounding paragraphs with a space. This causes multi-paragraph documentation to be col"
+  },
+  {
+   "number": 3890,
+   "state": "closed",
+   "title": "[rejected AI] Test explicit envvar list priority when multiple names are set",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-10-22",
+   "body": "The `Parameter.resolve_envvar_value` contract says an explicit `envvar` list returns its first non-empty value. Existing tests exercise the spelling of each name separately but do not set two entries at the same time. Reversing the list iteration in an isolated worktree leaves the unchanged suite green (2,262 passed), so the priority behavior is not protected by a regression test.\n\nI have a test-only change ready that checks both the priority when two entries are set and fallback when the first "
+  },
+  {
+   "number": 3875,
+   "state": "closed",
+   "title": "[rejected AI] test permission probe please ignore",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 1,
+   "state_reason": "not_planned",
+   "created": "2026-09-17",
+   "body": "Sorry \u2014 this was an accidental API permission probe while trying to open a pull request for #3362. Closing immediately.\n\nThe real work is on branch Pitchfork-and-Torch:fix/usage-hyphen-wrap (cannot open the PR via API from this token; will open via the web UI)."
+  },
+  {
+   "number": 3927,
+   "state": "open",
+   "title": "Document about optional argument before variadatics",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2026-12-06",
+   "body": "- explain why optional arguments before required variadatics are disallowed due to ambiguous parsing \n- explain and warn about optional arguments before optional variadatics, and that they should be used sparingly"
+  },
+  {
+   "number": 3016,
+   "state": "open",
+   "title": "Improve text wrapping",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2025-07-25",
+   "body": "[Currently click has 2 modes to display a help text](https://click.palletsprojects.com/en/stable/documentation/#escaping-click-s-wrapping):\n1. Word-wrap the entire blob, and remove all other whitespaces\n2. Preserve newlines, but disable word-wrapping\n\n\n1) with a console width of 60, visualized with the `*`:\n```\n************************************************************\nUsage: click_wrapping.py [OPTIONS]\n\nOptions:\n  --test [value1|value2]  Example text to show word\n                          wra"
+  },
+  {
+   "number": 3915,
+   "state": "open",
+   "title": "PowerShell completion mangles Windows paths: arguments are split with POSIX rules",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2026-11-10",
+   "body": "### Bug description\n\n`PowerShellComplete.get_completion_args()` splits the `COMP_WORDS` environment\nvariable with `split_arg_string()`, which is implemented on top of\n`shlex` with `posix=True`. In PowerShell a backslash is an ordinary character\n(it is the path separator on Windows), while in POSIX shells it escapes the next\ncharacter, so every backslash in an unquoted Windows path is dropped before the\ncompletion code ever sees the argument. Completion for a path argument therefore\nreceives a di"
+  },
+  {
+   "number": 3914,
+   "state": "open",
+   "title": "`show_envvar=True` Drops Environment Variable from Error Messages When Using `auto_envvar_prefix`",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2026-11-09",
+   "body": "<!--\nThis issue tracker is a tool to address bugs in Click itself. Please use the\nPallets Discord (https://discord.gg/pallets) for questions about your own code.\n\nReplace this comment with a clear outline of what the bug is.\n-->\n### Bug Description\n\nWhen an option is configured with `show_envvar=True` and the command or context defines an `auto_envvar_prefix`, the help output correctly lists the derived environment variable (e.g. `[env var: MYAPP_PORT]`). However, if that option is omitted or ha"
+  },
+  {
+   "number": 2645,
+   "state": "open",
+   "title": "Eager open/close of a LazyFile for error handling can make fifo reading fail",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2023-12-04",
+   "body": "### Overview\n\nWhen a `click.File('rb', lazy=True)` is used on Linux named pipes (fifos), the results are not guaranteed to be a simple \"lazy read\".\nLazyFile opens and closes the file eagerly to check for errors (I presume permissions and existence, primarily). If too long passes between the open/close and the subsequent open for reading, the fifo contents may be emptied. If the period between the two open calls is short, _something I don't quite understand happens_ and the read will succeed."
+  },
+  {
+   "number": 2992,
+   "state": "open",
+   "title": "Add output of get_usage() to get_info_dict()",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2025-07-04",
+   "body": "## Context \n\nI am generating some of my user-facing documentation using `get_info_dict()`, and was looking for a way to automate the usage as well without having to hardcode it in the docstrings. \n\n## Potential solution\n\nUsing the calls of `get_info_dict()` to add a `usage` key with the value being the output of `get_usage()`.\n\nOther relevant issues: #2762 \n\n## Workaround\n\nFor now I'm using `get_info_dict()`, then looping through the context to get groups and commands, and using `get_usage()` on"
+  },
+  {
+   "number": 2614,
+   "state": "open",
+   "title": "Click evaluates default callbacks during tab-completion",
+   "labels": [
+    "shell completion"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2023-09-28",
+   "body": "In our app we pass certain defaults via callbacks because they are expensive to calculate. Specifically we want a snappy tab completion. However, it seems that since Click 8.0 the defaults are evaluated even during the tab-autocompletion. I am not sure if this is an expected behaviour or a bug?\n\nIt seems that before v8 the behaviour was different. You can see that in the API docs, in an (apparently outdated) comment about `resilient_parsing` context parameter. https://click.palletsprojects.com"
+  },
+  {
+   "number": 2402,
+   "state": "open",
+   "title": "resolve_command fails if cmd is None",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2022-11-09",
+   "body": "On the documentation, an example is given for how to implement [AliasedGroups](https://click.palletsprojects.com/en/8.1.x/advanced/#command-aliases)\n\nWe have a command, which is intended to be run like this\n\n```console\naxii workspace add\n```\n\ntab completion should then suggest the package names, which works. However, if there is a typo in the command, the command errors out with an ugly stack-trace if implemented according to the documentation.\n\n```console\naxii workspaceTYPO add\n```"
+  },
+  {
+   "number": 2683,
+   "state": "open",
+   "title": "feature: allow substituting command_path in command help and epilog text ",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2024-02-29",
+   "body": "Given:\n\n```\n@click.command(help=\"Example: %(prog)s --do-this\")\ndef cli(): pass\n```\n\nWill result in:\n\n```\n$ ./command --help\nExample: ./command --do-this\n$ python -m command --help\nExample: python -m command --do-this\n```\n\nThe problem is that it is not possible to template the command from within the help text itself. There is `%(prog)s` for version string, but not for help or epilog. It would be nice to have them there, also `%(version)s`.\n\nThank you, click is great."
+  },
+  {
+   "number": 2783,
+   "state": "open",
+   "title": "Allow attaching dynamic parameters to contexts",
+   "labels": [
+    "parsing"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": null,
+   "created": "2024-09-28",
+   "body": "The use case I have is for plugins that have configuration to be able to get user input. Here is an example: https://ofek.dev/msgspec-click/usage/#example\n\nIn the example, global state is modified which is bad for test scenarios."
+  },
+  {
+   "number": 3926,
+   "state": "closed",
+   "title": "[rejected AI] __probe__",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": "completed",
+   "created": "2026-12-04",
+   "body": "probe"
+  },
+  {
+   "number": 2781,
+   "state": "closed",
+   "title": "[Feature Request] Allow to to emit colored click.secho() text to a pipeline.",
+   "labels": [
+    "help output"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": "duplicate",
+   "created": "2024-09-27",
+   "body": "<!--\nReplace this comment with a description of what the feature should do.\nInclude details such as links to relevant specs or previous discussions.\n-->\n\nCurrently ``click.secho()`` strips the color information when the output stream is a pipe and not a terminal.  With this feature, it will be possible to force ``click.secho()`` to preserve the colors even if writing to a pipe.  This can be done at several levels and each one of them should work. For example having the functions below, at a"
+  },
+  {
+   "number": 3885,
+   "state": "closed",
+   "title": "Click shell completion can trigger parameter callbacks unexpectedly",
+   "labels": [],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": "duplicate",
+   "created": "2026-10-08",
+   "body": "### Description\n\nShell completion can execute parameter callbacks while Click is only trying to\ndetermine completion information.\n\nThis can cause application code to run during tab completion even though the\ncommand has not been invoked.\n\n### Minimal reproduction\n\n```python\nimport click\n\ndef callback(ctx, param, value):\n    print(\"CALLBACK EXECUTED\", file=__import__(\"sys\").stderr)\n    return value\n\n@click.command()\n@click.option(\"--name\", callback=callback)\ndef cli(name):\n    click.echo(name)\n\ni"
+  },
+  {
+   "number": 3881,
+   "state": "closed",
+   "title": "[rejected AI] click.Path.to_info_dict() and PathInfoDict omit resolve_path and executable",
+   "labels": [
+    "rejected AI"
+   ],
+   "plus_one": 0,
+   "comments": 0,
+   "state_reason": "not_planned",
+   "created": "2026-09-24",
+   "body": "`click.Path.to_info_dict()` and its typing definition `PathInfoDict` in `src/click/types.py` do not serialize the `resolve_path` and `executable` attributes.\n\nWhile the other boolean parameters (`exists`, `file_okay`, `dir_okay`, `writable`, `readable`, `allow_dash`) are included, `resolve_path` and `executable` are missing from both `Path.to_info_dict()` and `PathInfoDict`.\n\n### Reproduction\n\n```python\nimport click\n\np = click.Path(executable=True, resolve_path=True)\ninfo = p.to_info_dict()\n\n# M"
+  }
+ ]
+}
